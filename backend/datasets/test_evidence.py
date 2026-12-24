@@ -1,6 +1,7 @@
 """One vocabulary for trust: how levels combine, and that every page uses it."""
 
 from django.test import SimpleTestCase, TestCase
+from django.utils import translation
 
 from datasets import evidence
 from datasets.evidence import EXAMPLE, MEASURED, MODELLED, UNKNOWN, combine
@@ -65,6 +66,14 @@ class PagesUseTheSameWordsTests(InputsBase):
     def test_example_data_is_named_on_every_page(self):
         for path in ("", "measures/", "measures/m/", "data/", "methodology/", "map/"):
             self.assertIn("ev-example", self.html(path), path)
+
+    def test_both_methodology_pages_explain_all_four_words(self):
+        for path in ("/en/methodology/", "/en/town/methodology/"):
+            html = self.client.get(path).content.decode()
+            with translation.override("en"):
+                hints = [evidence.level_hint(level) for level in evidence.LEVELS]
+            for hint in hints:
+                self.assertIn(hint, html, path)
 
     def test_a_goal_without_a_source_is_unknown(self):
         self.assertIn("ev-unknown", self.html(""))

@@ -114,6 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "assumption", "snapshot" and "demo" badges are replaced by the four words
   above. A data source that has not delivered anything is now called "unknown"
   instead of "live".
+- The general methodology page explains the four words too, and city
+  methodology pages use them instead of "confidence" and "illustrative demo".
 - **Pages resting on example data can no longer be cited with one click.**
   Target-area plans built on made-up crashes say so at the top.
 - **Real and invented data are never mixed.** As soon as a real source has
@@ -165,6 +167,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- The methodology page no longer lists the CKAN, WFS and REST connectors as
+  "planned"; they have been available for a while.
 - **Goals to reduce something were shown the wrong way round.** Traffic deaths
   or car traffic above the target could appear as nearly achieved.
 - **Vision Zero figures corrected from official statistics**: 8 deaths in

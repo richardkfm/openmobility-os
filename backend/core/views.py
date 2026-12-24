@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from datasets.evidence import LEVELS
 from workspaces.models import Workspace
 
 
@@ -50,5 +51,7 @@ def about_view(request):
 
 def methodology_view(request):
     return render(
-        request, "core/methodology.html", {"page_title": _("Methodology & Transparency")}
+        request,
+        "core/methodology.html",
+        {"page_title": _("Methodology & Transparency"), "evidence_levels": LEVELS},
     )

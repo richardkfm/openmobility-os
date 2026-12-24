@@ -305,7 +305,7 @@ Each measure page shows:
 - Title, summary, full description (markdown)
 - Category, effort level, current status
 - **Scoring table** — all nine dimensions with raw value (0–1), display value
-  (0–100), confidence level, rationale, and the data sources each score is
+  (0–100), [evidence word](STREET_CARD.md#the-four-words), rationale, and the data sources each score is
   derived from. Nothing is hidden; every number is traceable.
 - The priority score formula: `Σ(display_value × weight) / Σ(weights)`, where
   weights come from the active strategy.

@@ -35,15 +35,7 @@
   {# The four evidence words used on every page #}
   <section id="evidence" class="rounded-lg border bg-white p-6">
     <h2 class="text-lg font-semibold mb-3">{% trans "How well is a figure supported?" %}</h2>
-    <p class="text-sm text-slate-600 mb-3">{% trans "Every figure carries one of four words. A result is only as good as its weakest input: one made-up input makes it an example, one assumption makes it modelled." %}</p>
-    <dl class="text-sm divide-y">
-      {% for level in evidence_levels %}
-      <div class="py-2 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-3">
-        <dt>{% include "ui/_evidence_mark.html" with ev=None %}</dt>
-        <dd class="text-slate-600">{{ level|evidence_hint }}</dd>
-      </div>
-      {% endfor %}
-    </dl>
+    {% include "ui/_evidence_words.html" %}
   </section>
 
   {# Data sources #}
@@ -53,9 +45,9 @@
     {# Honest "what is this built on?" summary so readers can calibrate trust. #}
     {% if data_basis.total %}
     <p class="text-sm text-slate-600 mb-3">
-      {% blocktrans with live=data_basis.live snapshot=data_basis.snapshot demo=data_basis.demo %}This workspace draws on {{ live }} live source(s), {{ snapshot }} official snapshot(s), and {{ demo }} illustrative demo source(s).{% endblocktrans %}
+      {% blocktrans trimmed with measured=data_basis.measured demo=data_basis.demo empty=data_basis.no_data %}Sources with real data: {{ measured }}. Sources with example data: {{ demo }}. Sources that have not delivered anything yet: {{ empty }}.{% endblocktrans %}
       {% if data_basis.has_demo %}
-      <span class="text-amber-800">{% trans "Layers marked “Illustrative demo” use placeholder data and are not real measurements." %}</span>
+      <span class="text-amber-800">{% trans "Sources marked “Example” hold made-up data. Do not quote them." %}</span>
       {% endif %}
     </p>
     {% endif %}
@@ -125,7 +117,7 @@
             <tr>
               <th class="py-1.5 pr-3">{% trans "Intervention" %}</th>
               <th class="py-1.5 pr-3">{% trans "Range" %}</th>
-              <th class="py-1.5 pr-3">{% trans "Confidence" %}</th>
+              <th class="py-1.5 pr-3">{% trans "Evidence" %}</th>
               <th class="py-1.5">{% trans "Source" %}</th>
             </tr>
           </thead>
@@ -138,7 +130,8 @@
                 <span class="text-slate-500">({{ factor.central }})</span>
               </td>
               <td class="py-1.5 pr-3">
-                {{ factor.confidence }}
+                {% include "ui/_evidence_mark.html" with level="modelled" ev=None %}
+                {% if factor.confidence == "low" %}<span class="block text-slate-500">{% trans "little evidence" %}</span>{% endif %}
                 {% if factor.needs_review %}
                 <span class="block text-amber-700">{% trans "placeholder, unchecked" %}</span>
                 {% endif %}

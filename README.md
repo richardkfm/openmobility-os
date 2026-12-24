@@ -3,7 +3,7 @@
 
 # OpenMobility OS
 
-**Version:** 0.59.0 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
+**Version:** 0.59.1 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
 **License:** See [LICENSE](LICENSE)
 
 > The open, free, self-hostable operating system between open mobility data
@@ -344,7 +344,7 @@ by `ADMIN_TOKEN`. In short, you can:
   with toggleable layers, accident view modes, one-click story views, district
   score choropleths, PNG export, and saved views.
 - **Read measures** — a filterable list and a fully transparent detail page where
-  every score exposes its inputs, formula, confidence, and data sources.
+  every score exposes its inputs, formula, evidence, and data sources.
 - **Administer** (with the admin token) — log in, add a workspace via the
   geocoding wizard, manage and sync data sources in the data hub, browse upstream
   catalogs, import Unfallatlas accident data, and generate rule-based measures.

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenMobility OS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:03+0000\n"
+"POT-Creation-Date: 2026-12-24 21:20+0000\n"
 "PO-Revision-Date: 2026-06-01 00:00+0000\n"
 "Last-Translator: OpenMobility OS contributors\n"
 "Language-Team: German\n"
@@ -45,43 +45,43 @@ msgctxt "date format"
 msgid "j M Y"
 msgstr "j. M Y"
 
-#: core/views.py:26
+#: core/views.py:27
 msgid "OpenMobility OS — Open Platform for Municipal Mobility"
 msgstr "OpenMobility OS — Offene Plattform für kommunale Mobilität"
 
-#: core/views.py:36
+#: core/views.py:37
 msgid "Municipalities"
 msgstr "Kommunen"
 
-#: core/views.py:37
+#: core/views.py:38
 msgid "City planners"
 msgstr "Stadtplanung"
 
-#: core/views.py:38
+#: core/views.py:39
 msgid "Local politics"
 msgstr "Kommunalpolitik"
 
-#: core/views.py:39
+#: core/views.py:40
 msgid "NGOs"
 msgstr "NGOs"
 
-#: core/views.py:40
+#: core/views.py:41
 msgid "Journalists"
 msgstr "Journalismus"
 
-#: core/views.py:41
+#: core/views.py:42
 msgid "Researchers"
 msgstr "Forschung"
 
-#: core/views.py:42
+#: core/views.py:43
 msgid "Citizens"
 msgstr "Bürgerinnen und Bürger"
 
-#: core/views.py:47
+#: core/views.py:48
 msgid "About OpenMobility OS"
 msgstr "Über OpenMobility OS"
 
-#: core/views.py:53 templates/core/methodology.html:6
+#: core/views.py:56 templates/core/methodology.html:6
 msgid "Methodology & Transparency"
 msgstr "Methodik & Transparenz"
 
@@ -1970,7 +1970,7 @@ msgid "Dimension"
 msgstr "Dimension"
 
 #: templates/core/methodology.html:17 templates/workspaces/methodology.html:18
-#: templates/workspaces/methodology.html:227
+#: templates/workspaces/methodology.html:220
 msgid "Weight"
 msgstr "Gewicht"
 
@@ -1980,45 +1980,51 @@ msgstr ""
 "Gewichte können pro Arbeitsbereich über das Feld scoring_weights "
 "überschrieben werden."
 
-#: templates/core/methodology.html:33
+#: templates/core/methodology.html:33 templates/workspaces/methodology.html:37
+msgid "How well is a figure supported?"
+msgstr "Wie gut ist eine Zahl belegt?"
+
+#: templates/core/methodology.html:36
 msgid "Strategy presets"
 msgstr "Strategie-Voreinstellungen"
 
-#: templates/core/methodology.html:35
+#: templates/core/methodology.html:38
 msgid "weights feasibility and cost higher"
 msgstr "gewichtet Umsetzbarkeit und Kosten höher"
 
-#: templates/core/methodology.html:36
+#: templates/core/methodology.html:39
 msgid "weights traffic safety and social equity higher"
 msgstr "gewichtet Verkehrssicherheit und soziale Gerechtigkeit höher"
 
-#: templates/core/methodology.html:37
+#: templates/core/methodology.html:40
 msgid "weights climate and goal alignment higher"
 msgstr "gewichtet Klima und Zielübereinstimmung höher"
 
-#: templates/core/methodology.html:38
+#: templates/core/methodology.html:41
 msgid "weights social and quality of life higher"
 msgstr "gewichtet Soziales und Lebensqualität höher"
 
-#: templates/core/methodology.html:41
+#: templates/core/methodology.html:44
 msgid "Connectors"
 msgstr "Connectoren"
 
-#: templates/core/methodology.html:43 templates/core/methodology.html:44
+#: templates/core/methodology.html:46 templates/core/methodology.html:47
+#: templates/core/methodology.html:53 templates/core/methodology.html:54
+#: templates/core/methodology.html:55
 msgid "fully implemented"
 msgstr "vollständig implementiert"
 
-#: templates/core/methodology.html:45
+#: templates/core/methodology.html:48
 msgid "fully implemented with eight built-in query templates"
 msgstr "vollständig umgesetzt, mit acht eingebauten Abfragevorlagen"
 
-#: templates/core/methodology.html:46
+#: templates/core/methodology.html:49
 msgid "fully implemented; accepts pre-normalized GeoJSON from config"
 msgstr ""
 "vollständig implementiert; akzeptiert vornormiertes GeoJSON aus der "
 "Konfiguration"
 
-#: templates/core/methodology.html:47
+#: templates/core/methodology.html:50
 msgid ""
 "fully implemented; emits transit_stops, transit_routes, or transit_coverage "
 "layers from a static GTFS zip"
@@ -2026,7 +2032,7 @@ msgstr ""
 "vollständig umgesetzt; erzeugt aus einem statischen GTFS-ZIP die Ebenen "
 "transit_stops, transit_routes oder transit_coverage"
 
-#: templates/core/methodology.html:48
+#: templates/core/methodology.html:51
 msgid ""
 "fully implemented; emits shared_vehicles or shared_stations layers from a "
 "GBFS auto-discovery feed (bikes, scooters, cars); supports GBFS v2 and v3"
@@ -2035,18 +2041,13 @@ msgstr ""
 "Autos) die Ebenen shared_vehicles oder shared_stations; unterstützt GBFS v2 "
 "und v3"
 
-#: templates/core/methodology.html:49
+#: templates/core/methodology.html:52
 msgid ""
 "fully implemented for German Destatis data and generic international CSV "
 "imports"
 msgstr ""
 "vollständig umgesetzt für deutsche Destatis-Daten und allgemeine "
 "internationale CSV-Importe"
-
-#: templates/core/methodology.html:50 templates/core/methodology.html:51
-#: templates/core/methodology.html:52
-msgid "planned"
-msgstr "geplant"
 
 #: templates/datasets/_catalog_results.html:11
 msgid "Formats:"
@@ -2232,7 +2233,7 @@ msgstr "Deaktiviert"
 #: templates/datasets/data_hub.html:67
 #: templates/workspaces/health_dashboard.html:86
 #: templates/workspaces/measure_detail.html:140
-#: templates/workspaces/methodology.html:75
+#: templates/workspaces/methodology.html:67
 msgid "records"
 msgstr "Datensätze"
 
@@ -2567,6 +2568,16 @@ msgstr "abgerufen"
 #: templates/ui/_evidence.html:43
 msgid "Download the data"
 msgstr "Daten herunterladen"
+
+#: templates/ui/_evidence_words.html:3
+msgid ""
+"Every figure carries one of four words. A result is only as good as its "
+"weakest input: one made-up input makes it an example, one assumption makes "
+"it modelled."
+msgstr ""
+"Neben den Zahlen steht eines von vier Wörtern. Ein Ergebnis ist nur so gut "
+"wie seine schwächste Grundlage: Eine erfundene Angabe macht es zum Beispiel, "
+"eine Annahme macht es modelliert."
 
 #: templates/workspaces/_accident_kpi_cards.html:8
 #: templates/workspaces/_street_card.html:115
@@ -2943,7 +2954,7 @@ msgid "Expected effect"
 msgstr "Erwartete Wirkung"
 
 #: templates/workspaces/area_detail.html:176
-#: templates/workspaces/methodology.html:130
+#: templates/workspaces/methodology.html:122
 msgid "Source"
 msgstr "Quelle"
 
@@ -3163,7 +3174,7 @@ msgstr "Ziele"
 #: templates/workspaces/dashboard.html:41
 #: templates/workspaces/health_dashboard.html:18
 #: templates/workspaces/health_dashboard.html:54
-#: templates/workspaces/methodology.html:51
+#: templates/workspaces/methodology.html:43
 msgid "Data sources"
 msgstr "Datenquellen"
 
@@ -4329,7 +4340,7 @@ msgid "as of"
 msgstr "Stand"
 
 #: templates/workspaces/measure_detail.html:151
-#: templates/workspaces/methodology.html:79
+#: templates/workspaces/methodology.html:71
 msgid "Download:"
 msgstr "Herunterladen:"
 
@@ -4402,48 +4413,33 @@ msgstr ""
 "Jede Dimensionsbewertung liegt zwischen 0–100. Gewichte für diesen "
 "Arbeitsbereich:"
 
-#: templates/workspaces/methodology.html:37
-msgid "How well is a figure supported?"
-msgstr "Wie gut ist eine Zahl belegt?"
-
-#: templates/workspaces/methodology.html:38
-msgid ""
-"Every figure carries one of four words. A result is only as good as its "
-"weakest input: one made-up input makes it an example, one assumption makes "
-"it modelled."
-msgstr ""
-"Neben den Zahlen steht eines von vier Wörtern. Ein Ergebnis ist nur so gut "
-"wie seine schwächste Grundlage: Eine erfundene Angabe macht es zum Beispiel, "
-"eine Annahme macht es modelliert."
-
-#: templates/workspaces/methodology.html:56
+#: templates/workspaces/methodology.html:48
 #, python-format
 msgid ""
-"This workspace draws on %(live)s live source(s), %(snapshot)s official "
-"snapshot(s), and %(demo)s illustrative demo source(s)."
+"Sources with real data: %(measured)s. Sources with example data: %(demo)s. "
+"Sources that have not delivered anything yet: %(empty)s."
 msgstr ""
-"Dieser Arbeitsbereich nutzt %(live)s Live-Quelle(n), %(snapshot)s "
-"amtliche(n) Datenstand/-stände und %(demo)s Quelle(n) mit Beispieldaten."
+"Quellen mit echten Daten: %(measured)s. Quellen mit Beispieldaten: %(demo)s. "
+"Quellen, die noch nichts geliefert haben: %(empty)s."
 
-#: templates/workspaces/methodology.html:58
-msgid ""
-"Layers marked “Illustrative demo” use placeholder data and are not real "
-"measurements."
-msgstr "Ebenen mit dem Hinweis „Beispieldaten“ sind keine echten Messungen."
+#: templates/workspaces/methodology.html:50
+msgid "Sources marked “Example” hold made-up data. Do not quote them."
+msgstr ""
+"Quellen mit „Beispiel“ enthalten erfundene Daten. Bitte nicht zitieren."
 
-#: templates/workspaces/methodology.html:74
+#: templates/workspaces/methodology.html:66
 msgid "not synced"
 msgstr "nicht synchronisiert"
 
-#: templates/workspaces/methodology.html:89
+#: templates/workspaces/methodology.html:81
 msgid "No data sources configured."
 msgstr "Keine Datenquellen konfiguriert."
 
-#: templates/workspaces/methodology.html:99
+#: templates/workspaces/methodology.html:91
 msgid "Area targets and impact projection"
 msgstr "Gebietsziele und Wirkungsprognose"
 
-#: templates/workspaces/methodology.html:102
+#: templates/workspaces/methodology.html:94
 msgid ""
 "A target area combines a polygon with a goal. The baseline is counted from "
 "this workspace's own accident records inside that polygon; the projection "
@@ -4458,11 +4454,11 @@ msgstr ""
 "ausgewiesener Spanne, keine Vorhersage einzelner Ereignisse, und Regression "
 "zur Mitte wird nicht herausgerechnet."
 
-#: templates/workspaces/methodology.html:112
+#: templates/workspaces/methodology.html:104
 msgid "Targets for people killed or seriously injured are always zero."
 msgstr "Ziele für Getötete und Schwerverletzte sind immer null."
 
-#: templates/workspaces/methodology.html:113
+#: templates/workspaces/methodology.html:105
 #, python-format
 msgid ""
 "A target such as “90 %% fewer road deaths” declares the remaining deaths "
@@ -4477,35 +4473,39 @@ msgstr ""
 "null ankommt, nennt es die Zahl der Menschen, die voraussichtlich weiterhin "
 "zu Schaden kommen, statt eines Prozentwerts, der sie verbirgt."
 
-#: templates/workspaces/methodology.html:123
+#: templates/workspaces/methodology.html:115
 msgid "Effect factors in use"
 msgstr "Verwendete Wirkungsfaktoren"
 
-#: templates/workspaces/methodology.html:127
+#: templates/workspaces/methodology.html:119
 msgid "Intervention"
 msgstr "Intervention"
 
-#: templates/workspaces/methodology.html:128
+#: templates/workspaces/methodology.html:120
 msgid "Range"
 msgstr "Spanne"
 
-#: templates/workspaces/methodology.html:129
-msgid "Confidence"
-msgstr "Konfidenz"
+#: templates/workspaces/methodology.html:121
+msgid "Evidence"
+msgstr "Beleg"
 
-#: templates/workspaces/methodology.html:144
+#: templates/workspaces/methodology.html:135 workspaces/views_areas.py:118
+msgid "little evidence"
+msgstr "dünn belegt"
+
+#: templates/workspaces/methodology.html:137
 msgid "placeholder, unchecked"
 msgstr "Platzhalter, ungeprüft"
 
-#: templates/workspaces/methodology.html:147
+#: templates/workspaces/methodology.html:140
 msgid "overridden locally"
 msgstr "lokal überschrieben"
 
-#: templates/workspaces/methodology.html:163
+#: templates/workspaces/methodology.html:156
 msgid "Street-space assumptions"
 msgstr "Annahmen zum Straßenraum"
 
-#: templates/workspaces/methodology.html:165
+#: templates/workspaces/methodology.html:158
 #, python-format
 msgid ""
 "One motor-traffic lane is assumed to be %(lane)s m wide, and at least "
@@ -4521,15 +4521,15 @@ msgstr ""
 "Entwurfsnormen unterscheiden sich je Land — diese Werte sind pro Workspace "
 "überschreibbar."
 
-#: templates/workspaces/methodology.html:184
+#: templates/workspaces/methodology.html:177
 msgid "Parked cars and walkability"
 msgstr "Geparkte Autos und Qualität zu Fuß"
 
-#: templates/workspaces/methodology.html:188
+#: templates/workspaces/methodology.html:181
 msgid "Parked-car estimates"
 msgstr "Schätzung geparkter Autos"
 
-#: templates/workspaces/methodology.html:190
+#: templates/workspaces/methodology.html:183
 #, python-format
 msgid ""
 "An off-street car park is assumed to use %(per_space)s m² per space, "
@@ -4548,7 +4548,7 @@ msgstr ""
 "in einer Wohnstraße ohne Angaben gelten sie als modelliert und werden "
 "getrennt gezählt."
 
-#: templates/workspaces/methodology.html:200
+#: templates/workspaces/methodology.html:193
 #, python-format
 msgid ""
 "The layer reports capacity, not occupancy: the assumed occupancy rate is "
@@ -4559,7 +4559,7 @@ msgstr ""
 "%(rate)s. „Wie viele Autos passen hierher“ lässt sich aus der Geometrie "
 "abzählen; „wie viele stehen gerade hier“ wäre eine weitere Schicht Fiktion."
 
-#: templates/workspaces/methodology.html:207
+#: templates/workspaces/methodology.html:200
 msgid ""
 "These figures are plausible planning defaults that no maintainer has checked "
 "against a named standard."
@@ -4567,11 +4567,11 @@ msgstr ""
 "Diese Zahlen sind plausible Planungswerte, die noch niemand aus dem Projekt "
 "mit einer benannten Norm abgeglichen hat."
 
-#: templates/workspaces/methodology.html:212
+#: templates/workspaces/methodology.html:205
 msgid "Walking score — how a street gets its class"
 msgstr "Bewertung zu Fuß — wie eine Straße eingestuft wird"
 
-#: templates/workspaces/methodology.html:214
+#: templates/workspaces/methodology.html:207
 #, python-format
 msgid ""
 "Each street is scored on two components, safety and comfort, from the "
@@ -4586,23 +4586,23 @@ msgstr ""
 "weniger als %(coverage)s des Gewichts bekannt, gibt es keine Einstufung und "
 "die Straße zeigt „nicht genug Daten“."
 
-#: templates/workspaces/methodology.html:225
+#: templates/workspaces/methodology.html:218
 msgid "Factor"
 msgstr "Faktor"
 
-#: templates/workspaces/methodology.html:226
+#: templates/workspaces/methodology.html:219
 msgid "Component"
 msgstr "Teilbewertung"
 
-#: templates/workspaces/methodology.html:234
+#: templates/workspaces/methodology.html:227
 msgid "Safety"
 msgstr "Sicherheit"
 
-#: templates/workspaces/methodology.html:241
+#: templates/workspaces/methodology.html:234
 msgid "Comfort"
 msgstr "Komfort"
 
-#: templates/workspaces/methodology.html:248
+#: templates/workspaces/methodology.html:241
 #, python-format
 msgid ""
 "The two components are combined %(safety)s safety to %(comfort)s comfort. A "
@@ -4613,7 +4613,7 @@ msgstr ""
 "ein. Ab %(comfortable)s gilt eine Straße als angenehm, ab %(usable)s als "
 "brauchbar, ab %(tight)s als eng, alles darunter als abweisend."
 
-#: templates/workspaces/methodology.html:255
+#: templates/workspaces/methodology.html:248
 #, python-format
 msgid ""
 "A pavement of %(comfortable)s m or wider counts as comfortable and one of "
@@ -4626,7 +4626,7 @@ msgstr ""
 "erfasst ist, denn sie lässt sich nicht ableiten. Verkehr mit %(calm)s km/h "
 "oder weniger erhält die volle Punktzahl, ab %(fast)s km/h gibt es keine."
 
-#: templates/workspaces/methodology.html:264
+#: templates/workspaces/methodology.html:257
 msgid ""
 "Speed limits recorded as a national zone rather than a number are left "
 "unresolved: what a zone means is a question of local law, so this workspace "
@@ -4637,7 +4637,7 @@ msgstr ""
 "Arbeitsbereich führt solche Straßen daher als unbekannt, bis eigene Werte "
 "hinterlegt sind."
 
-#: templates/workspaces/methodology.html:272
+#: templates/workspaces/methodology.html:265
 msgid ""
 "These weights are plausible planning defaults that no maintainer has checked "
 "against a named standard."
@@ -4645,7 +4645,7 @@ msgstr ""
 "Diese Gewichte sind plausible Planungswerte, die noch niemand aus dem "
 "Projekt mit einer benannten Norm abgeglichen hat."
 
-#: templates/workspaces/methodology.html:278
+#: templates/workspaces/methodology.html:271
 msgid "→ Global methodology"
 msgstr "→ Globale Methodik"
 
@@ -5033,10 +5033,6 @@ msgid ""
 msgstr ""
 "Erfasste Unfälle im Gebiet, verringert um veröffentlichte Wirkungswerte je "
 "Maßnahme."
-
-#: workspaces/views_areas.py:118
-msgid "little evidence"
-msgstr "dünn belegt"
 
 #: workspaces/views_areas.py:194
 msgid "Name, area geometry, and indicator are required."
