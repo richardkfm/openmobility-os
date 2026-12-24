@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Street card: tap a street and see everything known about it.** The card
+  shows a cross-section drawn to scale, the speed limit, crashes, walking,
+  kerbside parking, cycling, proposed measures and the office that is usually
+  responsible. It covers only the tapped section, not the whole street of that
+  name. Widths nobody has recorded are hatched and marked "?". Every card has
+  its own address to share or print
+  (`/<workspace>/streets/<OpenStreetMap id>/`) and opens on the map with
+  `/<workspace>/map/?street=<id>`. See [docs/STREET_CARD.md](docs/STREET_CARD.md).
+- **One line of evidence on every page.** *Measured*, *modelled*, *example* or
+  *unknown* now stands next to the figures on the dashboard, measures, target
+  areas, data hub, map and street card. "Why?" opens the sources, assumptions,
+  limits and downloads. A result is only as good as its weakest input.
+- **Cities can enter which office is responsible for which roads** (data hub →
+  "Responsible offices"). Leipzig and Utrecht come with their official contact
+  pages. Run `python manage.py seed_demo` to load them into an existing
+  installation; entries edited by hand are kept.
+- API: `/streets/<id>/` returns a street card (`?lang=en` for English texts),
+  `/streets/nearest/` finds the street at a point, and workspaces, measures and
+  map layers carry an `evidence_level`.
 - **Every measure now shows what it was calculated from.** The page lists each
   dataset with source, licence and date, marks values that are fixed assumptions
   rather than results for this city, offers the underlying layers for download,
@@ -91,6 +110,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports those streets as unknown instead of assuming one country's rules.
 
 ### Changed
+- **The different trust labels are gone.** "Data sufficiency", "confidence",
+  "assumption", "snapshot" and "demo" badges are replaced by the four words
+  above. A data source that has not delivered anything is now called "unknown"
+  instead of "live".
+- The general methodology page explains the four words too, and city
+  methodology pages use them instead of "confidence" and "illustrative demo".
+- **Pages resting on example data can no longer be cited with one click.**
+  Target-area plans built on made-up crashes say so at the top.
 - **Real and invented data are never mixed.** As soon as a real source has
   delivered records, example data of the same kind disappears from the map and
   from every figure. Measures that rest on example data say so and are rated
@@ -140,6 +167,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- The methodology page no longer lists the CKAN, WFS and REST connectors as
+  "planned"; they have been available for a while.
 - **Goals to reduce something were shown the wrong way round.** Traffic deaths
   or car traffic above the target could appear as nearly achieved.
 - **Vision Zero figures corrected from official statistics**: 8 deaths in

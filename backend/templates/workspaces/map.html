@@ -286,13 +286,12 @@
               <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
                 <input type="checkbox" class="layer-toggle" data-layer="{{ layer.value }}">
                 <span class="truncate">{{ layer.label }}</span>
-                {# Flag non-live layers so the map never silently shows demo data. #}
-                {% if layer.provenance and layer.provenance.level != 'live' %}
-                <span title="{{ layer.provenance.hint }}"
-                  class="shrink-0 text-[10px] leading-none rounded-full px-1.5 py-0.5
-                  {% if layer.provenance.level == 'snapshot' %}bg-sky-100 text-sky-800{% else %}bg-amber-100 text-amber-900{% endif %}">
-                  {% if layer.provenance.level == 'demo' %}⚠ {% trans "demo" %}{% else %}{% trans "snapshot" %}{% endif %}
-                </span>
+                {# Every layer says what it rests on, so made-up data is never shown silently. #}
+                {# The panel is narrow: the usual case is the symbol alone, with its word for screen readers. #}
+                {% if layer.evidence.level == "measured" %}
+                <span class="ev ev-measured shrink-0" title="{{ layer.evidence.label }}: {{ layer.evidence.hint }}">{% include "ui/_evidence_icon.html" with level="measured" %}<span class="sr-only">{{ layer.evidence.label }}</span></span>
+                {% elif layer.evidence %}
+                <span class="shrink-0">{% include "ui/_evidence_mark.html" with ev=layer.evidence %}</span>
                 {% endif %}
                 {# A layer whose data never arrives must say so. Silently showing #}
                 {# an empty map is worse than showing nothing at all — a viewer   #}
@@ -789,6 +788,18 @@
           <span>{% trans "Loading map data…" %}</span>
         </div>
 
+        {% if has_any_streets %}
+        {# Street card: filled with the same markup as the page of that street. #}
+        <aside id="street-drawer" class="street-drawer hidden border bg-white shadow-lg p-4" aria-label="{% trans 'Street card' %}">
+          <button type="button" id="street-drawer-close"
+                  class="absolute top-2 right-2 h-9 w-9 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center"
+                  aria-label="{% trans 'Close street card' %}">
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+          </button>
+          <div id="street-drawer-body" aria-live="polite"></div>
+        </aside>
+        {% endif %}
+
         <div class="absolute top-3 left-3 z-10 flex flex-col gap-2 items-start">
 
           {# Base map switcher — independent of the app dark/light theme; remembered across sessions. #}
@@ -863,12 +874,39 @@
 
 {% block extra_js %}
 {{ layer_kinds|json_script:"layer-kinds" }}
+{{ layer_evidence|json_script:"layer-evidence" }}
+{% for level in evidence_levels %}
+<template id="ev-mark-{{ level }}">{% include "ui/_evidence_mark.html" with ev=None %}</template>
+{% endfor %}
 <script>
 const WORKSPACE_SLUG = "{{ workspace.slug }}";
 const WORKSPACE_NAME = "{{ workspace.name|escapejs }}";
 const LANGUAGE = "{{ LANGUAGE_CODE|escapejs }}";
 // Reversed on the server, so the link keeps the reader's language.
 const MEASURE_URL = "{% url 'measure_detail' workspace.slug '__slug__' %}";
+const STREET_URL = "{% url 'street_detail' workspace.slug 0 %}";
+const HAS_STREETS = {{ has_any_streets|yesno:"true,false" }};
+// What each layer rests on, in the same words every other page uses.
+const LAYER_EVIDENCE = JSON.parse(document.getElementById("layer-evidence").textContent);
+function evidenceMark(level) {
+  const tpl = document.getElementById("ev-mark-" + level) || document.getElementById("ev-mark-unknown");
+  return tpl.innerHTML.trim();
+}
+// The last line of a popup. A result calculated from several layers passes them
+// all: one made-up layer makes the whole result an example.
+function evidenceLine(kinds, modelled) {
+  const known = [].concat(kinds).map(k => LAYER_EVIDENCE[k]).filter(Boolean);
+  let level = "unknown";
+  if (known.length) level = modelled ? "modelled" : "measured";
+  if (known.some(e => e.level === "example")) level = "example";
+  const meta = known.length === 1
+    ? [known[0].source, known[0].as_of].filter(Boolean).map(t => " · " + escHtml(t)).join("") : "";
+  return `<div class="mt-1">${evidenceMark(level)}<span class="ev-meta">${meta}</span></div>`;
+}
+function streetCardLink(osmId) {
+  if (!HAS_STREETS || !/^\d+$/.test(String(osmId ?? ""))) return "";
+  return `<button type="button" class="underline text-left" data-street-card="${osmId}">{% trans "Everything about this street" %}</button>`;
+}
 // A failed request also carries JSON. Without this check a server error would
 // be drawn as a city with no data.
 function okJson(r) {
@@ -2101,7 +2139,7 @@ function addGeoJsonLayer(id, url, color) {
           new maplibregl.Popup()
             .setLngLat(e.lngLat)
             .setHTML(`<div class="text-xs"><div class="font-semibold">${escHtml(title)}</div>` +
-                     `<dl class="grid gap-0.5 mt-1">${rows}</dl>${origin}</div>`)
+                     `<dl class="grid gap-0.5 mt-1">${rows}</dl>${origin}${evidenceLine("accidents")}</div>`)
             .addTo(map);
         });
 
@@ -2152,6 +2190,7 @@ function addGeoJsonLayer(id, url, color) {
               `(${escHtml(p.fatal)}×3 / ${escHtml(p.serious)}×2 / ${escHtml((p.minor || 0) + (p.injury || 0))}×1)</div>` +
               (modeRows ? `<div class="text-slate-600">${modeRows}</div>` : "") +
               `<div class="text-slate-500">{% trans "Snapped within" %} ${escHtml(p.snap_radius_m)} m</div>` +
+              evidenceLine("accidents", true) + streetCardLink(p.osm_id) +
               `</div>`
             )
             .addTo(map);
@@ -2209,6 +2248,7 @@ function addGeoJsonLayer(id, url, color) {
                 `</div>` +
                 (p.summary ? `<div class="text-slate-600 leading-snug">${escHtml(p.summary)}</div>` : "") +
                 (p.priority_score ? `<div class="text-slate-500">{% trans "Priority" %}: ${escHtml(p.priority_score)}</div>` : "") +
+                evidenceMark(p.evidence_level) +
                 `<a href="${detailUrl}" class="text-blue-600 hover:underline">{% trans "View details" %} →</a>` +
                 `</div>`
               )
@@ -2363,7 +2403,7 @@ function addGeoJsonLayer(id, url, color) {
               .join("");
             new maplibregl.Popup()
               .setLngLat(e.lngLat)
-              .setHTML(`<dl class="text-xs grid gap-0.5">${content}</dl>`)
+              .setHTML(`<div class="text-xs"><dl class="grid gap-0.5">${content}</dl>${evidenceLine(id)}</div>`)
               .addTo(map);
           });
           map.on("mouseenter", pointLayer, () => { map.getCanvas().style.cursor = "pointer"; });
@@ -2629,6 +2669,7 @@ map.on("load", () => {
   // A colour with no explanation is a black box, which is what the accident
   // density popup exists to avoid — this one follows it. It reads in words;
   // the 0-100 numbers appear only when the viewer asks for them.
+  const WALK_INPUT_KINDS = ["streets_with_speed", "footways", "pedestrian_crossings", "obstacles", "street_parking"];
   const walkPopup = new maplibregl.Popup({ closeButton: true });
   map.on("click", "walkability-line", (e) => {
     if (!e.features.length) return;
@@ -2700,6 +2741,10 @@ map.on("load", () => {
         .replace("%(coverage)s", fmt(p.coverage));
       rows.push(`<div class="text-slate-500">${escHtml(t)}</div>`);
     }
+
+    rows.push(p.walk_class === "unknown" ? `<div class="mt-1">${evidenceMark("unknown")}</div>`
+      : evidenceLine(WALK_INPUT_KINDS.filter(k => LAYER_EVIDENCE[k]), true));
+    rows.push(streetCardLink(p.osm_id));
 
     walkPopup
       .setLngLat(e.lngLat)
@@ -2874,6 +2919,8 @@ map.on("load", () => {
         `<div>${count}</div>` +
         rows.map(r => `<div class="text-slate-500">${escHtml(r)}</div>`).join("") +
         `<div class="text-slate-500">{% trans "Capacity, not occupancy." %}</div>` +
+        evidenceLine(lot ? "parking_lots" : surveyed ? "street_parking" : "streets_with_speed", true) +
+        (lot ? "" : streetCardLink(p.osm_id)) +
         `</div>`
       )
       .addTo(map);
@@ -3230,6 +3277,7 @@ function areaTargets() {
     startDrawing() {
       this._ensureLayers();
       this.drawing = true;
+      areaDrawState.active = true;
       this.vertices = [];
       this.pendingGeometry = "";
       map.getCanvas().style.cursor = "crosshair";
@@ -3361,6 +3409,7 @@ function areaTargets() {
 
     _stopDrawing() {
       this.drawing = false;
+      areaDrawState.active = false;
       map.getCanvas().style.cursor = "";
       if (this._onClick) map.off("click", this._onClick);
       if (this._onDblClick) map.off("dblclick", this._onDblClick);
@@ -4229,6 +4278,121 @@ function basemapSwitcher() {
   };
 }
 
+// ─── Street card ─────────────────────────────────────────────────────────────
+// Tapping a street opens everything stored about that one section. The card is
+// rendered by the server, so this drawer and the street's own page are the same.
+const areaDrawState = { active: false };
+const STREET_MIN_ZOOM = 14; // further out a finger covers several streets
+const STREET_LINE_LAYERS = ["streets_with_speed-line", "streets-line", "car_lanes-line"];
+const streetCard = { request: 0, opener: null };
+
+function closeStreetCard() {
+  const drawer = document.getElementById("street-drawer");
+  if (!drawer || drawer.classList.contains("hidden")) return;
+  streetCard.request++;
+  drawer.classList.add("hidden");
+  const src = map.getSource("street-selected");
+  if (src) src.setData(EMPTY_FC);
+  if (streetCard.opener && document.contains(streetCard.opener)) streetCard.opener.focus();
+  else map.getCanvas().focus({ preventScroll: true });
+}
+
+function openStreetCard(osmId, { fit = false } = {}) {
+  const drawer = document.getElementById("street-drawer");
+  const body = document.getElementById("street-drawer-body");
+  if (!drawer) return;
+  const request = ++streetCard.request;
+  streetCard.opener = document.activeElement;
+  drawer.classList.remove("hidden");
+  drawer.scrollTop = 0;
+  body.innerHTML = `<p class="text-sm text-slate-600 pr-8">{% trans "Loading street card…" %}</p>`;
+  fetch(STREET_URL.replace(/\/0\/$/, `/${osmId}/`) + "?card=1")
+    .then(r => {
+      if (r.status === 404) return `<p class="text-sm text-slate-600 pr-8">{% trans "There is no card for this street in the stored data." %}</p>`;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(html => {
+      if (request !== streetCard.request) return; // another street was tapped since
+      body.innerHTML = html;
+      const title = document.getElementById("street-card-title");
+      if (title) title.focus({ preventScroll: true });
+      const shape = document.getElementById("street-card-geometry");
+      const src = map.getSource("street-selected");
+      if (!shape) { if (src) src.setData(EMPTY_FC); return; }
+      const geometry = JSON.parse(shape.textContent);
+      if (src) src.setData({ type: "Feature", geometry, properties: {} });
+      if (fit) {
+        // A shared link lands at the top of the page; on phones the map is below.
+        drawer.scrollIntoView({ block: "end" });
+        const bounds = new maplibregl.LngLatBounds();
+        const add = c => typeof c[0] === "number" ? bounds.extend(c) : c.forEach(add);
+        add(geometry.coordinates);
+        const phone = window.matchMedia("(max-width: 639px)").matches;
+        map.fitBounds(bounds, { maxZoom: 17, padding: phone
+          ? { top: 40, left: 40, right: 40, bottom: map.getContainer().clientHeight * 0.68 }
+          : { top: 60, bottom: 60, left: 60, right: 380 } });
+      }
+    })
+    .catch(() => {
+      if (request !== streetCard.request) return;
+      body.innerHTML = `<p class="text-sm text-red-700 pr-8">{% trans "The street card could not be loaded. Tap the street again to retry." %}</p>`;
+    });
+}
+
+if (HAS_STREETS) {
+  document.getElementById("street-drawer-close").addEventListener("click", closeStreetCard);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !areaDrawState.active) closeStreetCard();
+  });
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-street-card]");
+    if (!link) return;
+    openStreetCard(link.dataset.streetCard);
+    link.closest(".maplibregl-popup")?.remove();
+  });
+
+  map.on("load", () => {
+    map.addSource("street-selected", { type: "geojson", data: EMPTY_FC });
+    map.addLayer({ id: "street-selected-casing", type: "line", source: "street-selected",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#ffffff", "line-width": 11, "line-opacity": 0.9 } });
+    map.addLayer({ id: "street-selected-line", type: "line", source: "street-selected",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#111827", "line-width": 5 } });
+    const wanted = new URLSearchParams(window.location.search).get("street");
+    if (/^\d+$/.test(wanted || "")) openStreetCard(wanted, { fit: true });
+  });
+
+  map.on("click", (e) => {
+    if (areaDrawState.active) return;
+    const r = 5;
+    const hits = map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]])
+      .filter(f => map.getSource(f.source)?.type === "geojson" && f.source !== "street-selected");
+    // Anything with a popup of its own answers for itself; areas are background.
+    const background = f => f.layer.type === "fill" && !/^(measures|focus-areas|parked-cars)/.test(f.layer.id);
+    const plainLine = f => f.layer.type === "line" && !/^(measures-line|walkability|accidents|parked-cars)/.test(f.layer.id);
+    // Popups open for what is exactly under the pointer, so only that counts here;
+    // just beside a thin line the street card is the useful answer.
+    if (map.queryRenderedFeatures(e.point).some(f =>
+      map.getSource(f.source)?.type === "geojson" && f.source !== "street-selected" && !background(f) && !plainLine(f))) return;
+    const street = hits.find(f => STREET_LINE_LAYERS.includes(f.layer.id) && f.properties.osm_id);
+    if (street) { openStreetCard(street.properties.osm_id); return; }
+    if (map.getZoom() < STREET_MIN_ZOOM) return;
+    // 14 px around the finger, in metres at this latitude and zoom.
+    const metresPerPx = 40075016.7 * Math.cos(e.lngLat.lat * Math.PI / 180) / (512 * 2 ** map.getZoom());
+    const params = new URLSearchParams({ lon: e.lngLat.lng, lat: e.lngLat.lat, radius: Math.max(8, 14 * metresPerPx) });
+    fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/streets/nearest/?${params}`)
+      .then(okJson)
+      .then(({ osm_id }) => { if (osm_id) openStreetCard(osm_id); })
+      .catch(err => console.warn("Street lookup failed:", err));
+  });
+  STREET_LINE_LAYERS.forEach(id => {
+    map.on("mouseenter", id, () => { if (!areaDrawState.active) map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id, () => { if (!areaDrawState.active) map.getCanvas().style.cursor = ""; });
+  });
+}
+
 // ─── Per-layer display controls ──────────────────────────────────────────────
 // Thin Alpine wrapper around the layerStyleState setters: a display-mode select,
 // an opacity slider, and a focus toggle, shown when the layer row is expanded.
@@ -4291,7 +4455,7 @@ function _legendShapeFor(s) {
 }
 // Layers whose data is made up for demonstration. Said in the legend because the
 // exported image carries the legend and nothing else from this page.
-const DEMO_KINDS = new Set([{% for layer in layers %}{% if layer.provenance.level == 'demo' %}"{{ layer.value }}",{% endif %}{% endfor %}]);
+const DEMO_KINDS = new Set([{% for layer in layers %}{% if layer.evidence.level == 'example' %}"{{ layer.value }}",{% endif %}{% endfor %}]);
 const demoSuffix = (kind) => DEMO_KINDS.has(kind) ? " ({% trans "example data" %})" : "";
 const SPEED_LEGEND = [
   ["30", "#16a34a", "{% trans "30 km/h or less" %}"],

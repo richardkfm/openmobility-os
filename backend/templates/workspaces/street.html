@@ -1,0 +1,26 @@
+{% extends "workspaces/base_workspace.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+<div class="grid grid-cols-1 gap-6 items-start lg:grid-cols-2">
+  <div class="rounded-lg border bg-white p-5 max-w-xl">
+    {% include "workspaces/_street_card.html" %}
+  </div>
+
+  <section class="max-w-xl min-w-0" x-data="{ copied: false }">
+    <h2 class="text-lg font-semibold mb-2">{% trans "Cite this page" %}</h2>
+    {% if example_rows %}
+    <p class="mb-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
+      {% blocktrans trimmed with rows=example_rows|join:", " %}Do not quote these lines, they rest on example data: {{ rows }}.{% endblocktrans %}
+    </p>
+    {% endif %}
+    <div class="rounded-lg border bg-white p-4 text-sm flex flex-col sm:flex-row gap-3 sm:items-start">
+      <p class="flex-1 min-w-0 break-words select-all" x-ref="citation">{{ workspace.name }}: “{{ title }}”{% if card.links %}, OpenStreetMap {{ card.osm_type }} {{ card.osm_id|unlocalize }}{% endif %}. OpenMobility OS {{ platform_version }}, {% trans "accessed on" %} {% now "Y-m-d" %}. {{ request.build_absolute_uri }}</p>
+      <button type="button" class="shrink-0 rounded border px-3 py-1.5 text-sm hover:bg-slate-100"
+              @click="navigator.clipboard?.writeText($refs.citation.textContent.trim()).then(() => copied = true)">
+        <span x-text="copied ? '{% trans "Copied" %}' : '{% trans "Copy" %}'" aria-live="polite">{% trans "Copy" %}</span>
+      </button>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -19,6 +19,7 @@ from goals.indicators import is_vision_zero
 from goals.models import AreaTarget, WorkspaceGoal
 from measures.models import Measure, MeasureScore
 from workspaces.models import FocusArea, Workspace
+from workspaces.street_contacts import seed as seed_street_contacts
 
 
 def _synced_record_count(source) -> int:
@@ -115,6 +116,9 @@ class Command(BaseCommand):
                 "scoring_weights": data.get("scoring_weights", {}),
             },
         )
+
+        if data.get("street_contacts"):
+            seed_street_contacts(ws, data["street_contacts"])
 
         for g in data.get("goals", []):
             WorkspaceGoal.objects.update_or_create(

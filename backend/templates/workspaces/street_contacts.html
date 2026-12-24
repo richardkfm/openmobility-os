@@ -1,0 +1,59 @@
+{% extends "workspaces/base_workspace.html" %}
+{% load i18n l10n %}
+
+{% block content %}
+<div class="max-w-3xl flex flex-col gap-6">
+  <div>
+    <h1 class="text-2xl font-bold">{% trans "Responsible offices" %}</h1>
+    <p class="mt-1 text-slate-600">
+      {% trans "The street card shows which office is usually responsible. The first entry that fits the road type or road number is shown. An entry without either is the default for all other streets." %}
+    </p>
+    <p class="mt-1 text-sm text-slate-600">{% trans "Enter offices only, no names of people. This page is only for administrators, but the entries are public." %}</p>
+  </div>
+
+  <form method="post" class="flex flex-col gap-4">
+    {% csrf_token %}
+    <input type="hidden" name="rows" value="{{ rows|length|unlocalize }}">
+    {% for row in rows %}
+    {% with i=forloop.counter0|unlocalize %}
+    <fieldset class="rounded-lg border bg-white p-4 grid gap-3 sm:grid-cols-2">
+      <legend class="px-1 text-sm font-semibold">{% if row.office %}{{ row.office }}{% else %}{% trans "New entry" %}{% endif %}</legend>
+      <label class="text-sm sm:col-span-2">{% trans "Office" %}
+        <input name="office-{{ i }}" value="{{ row.office }}" maxlength="200" class="mt-1 w-full rounded border px-3 py-2 text-sm">
+      </label>
+      <label class="text-sm">{% trans "Web page of the office" %}
+        <input name="url-{{ i }}" value="{{ row.url }}" type="url" class="mt-1 w-full rounded border px-3 py-2 text-sm" placeholder="https://">
+      </label>
+      <label class="text-sm">{% trans "Page to report a problem" %}
+        <input name="report_url-{{ i }}" value="{{ row.report_url }}" type="url" class="mt-1 w-full rounded border px-3 py-2 text-sm" placeholder="https://">
+      </label>
+      <div class="sm:col-span-2" role="group" aria-label="{% trans 'Road types' %}">
+        <span class="text-sm">{% trans "Road types" %}</span>
+        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          {% for kind, label in road_types %}
+          <label class="text-sm flex items-center gap-1.5"><input type="checkbox" name="road_types-{{ i }}" value="{{ kind }}"{% if kind in row.road_types %} checked{% endif %}>{{ label }} <span class="text-xs text-slate-500">{{ kind }}</span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <label class="text-sm">{% trans "Road numbers starting with" %}
+        <input name="ref_prefixes-{{ i }}" value="{{ row.ref_prefixes_text }}" class="mt-1 w-full rounded border px-3 py-2 text-sm" placeholder="{% trans 'e.g. A, B' %}">
+      </label>
+      <label class="text-sm">{% trans "Links checked on" %}
+        <input name="checked_on-{{ i }}" value="{{ row.checked_on }}" type="date" class="mt-1 w-full rounded border px-3 py-2 text-sm">
+      </label>
+      <label class="text-sm">{% trans "Note in German" %}
+        <textarea name="note_de-{{ i }}" rows="2" maxlength="500" class="mt-1 w-full rounded border px-3 py-2 text-sm">{{ row.note_de }}</textarea>
+      </label>
+      <label class="text-sm">{% trans "Note in English" %}
+        <textarea name="note_en-{{ i }}" rows="2" maxlength="500" class="mt-1 w-full rounded border px-3 py-2 text-sm">{{ row.note_en }}</textarea>
+      </label>
+      {% if row.office %}
+      <label class="text-sm flex items-center gap-2 sm:col-span-2"><input type="checkbox" name="remove-{{ i }}" value="1">{% trans "Remove this entry when saving" %}</label>
+      {% endif %}
+    </fieldset>
+    {% endwith %}
+    {% endfor %}
+    <div><button class="rounded bg-brand-700 text-white px-4 py-2 text-sm font-medium hover:bg-brand-800">{% trans "Save" %}</button></div>
+  </form>
+</div>
+{% endblock %}

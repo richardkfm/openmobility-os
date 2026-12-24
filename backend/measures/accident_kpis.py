@@ -40,6 +40,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.utils.translation import gettext as _
+
+from datasets.evidence import Evidence, from_inputs
+
 ACCIDENTS_PER_1000_RESIDENTS = 3.0
 MIN_RECORDS_PLACEHOLDER = 50
 
@@ -119,6 +123,33 @@ def compute_accident_kpis(workspace, feature_sets) -> dict[str, Any]:
             kpis["sufficiency"] = "thin"
 
     return kpis
+
+
+def accident_evidence(workspace, feature_sets, kpis) -> Evidence | None:
+    """What the accident figures rest on, for the line under their heading."""
+    accidents = _select(feature_sets, "accidents")
+    if not kpis or accidents is None:
+        return None
+    notes = []
+    if kpis["sufficiency"] != "good" and not kpis["is_demo"]:
+        notes.append(_("few records"))
+    limits = []
+    if kpis.get("coverage_pct") is not None and not kpis["is_demo"]:
+        limits.append(
+            _(
+                "The number of records is %(pct)s%% of what a typical injury rate would "
+                "suggest for this population. Registers differ in what they record, so "
+                "compare cities with care."
+            )
+            % {"pct": kpis["coverage_pct"]}
+        )
+    return from_inputs(
+        [accidents],
+        workspace_slug=workspace.slug,
+        method=_("Each record is one crash; the figures count them."),
+        note=", ".join(notes),
+        limits=limits,
+    )
 
 
 def _select(feature_sets, layer_kind: str):

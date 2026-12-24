@@ -126,6 +126,68 @@ html.dark #map-shell.map-is-fullscreen {
   }
 }
 
+/* Evidence line — one symbol and one word for how well a figure is supported.
+   Four fixed colours that also differ in shape, so colour is never the only cue. */
+.ev { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; line-height: 1rem; font-weight: 600; vertical-align: middle; }
+.ev-icon { flex: none; }
+.ev-note { font-weight: 400; }
+.ev-measured { color: #065f46; }
+.ev-modelled { color: #5b21b6; }
+.ev-example { color: #92400e; }
+.ev-unknown { color: #475569; }
+.ev-line { font-size: 0.75rem; line-height: 1.1rem; }
+.ev-line > summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.35rem; min-height: 24px; cursor: pointer; list-style: none; }
+.ev-line > summary::-webkit-details-marker { display: none; }
+.ev-meta { color: #475569; }
+.ev-why { color: #475569; text-decoration: underline; }
+.ev-body { margin: 0.25rem 0 0.5rem; padding-left: 0.75rem; border-left: 2px solid #cbd5e1; color: #475569; max-width: 42rem; overflow-wrap: anywhere; }
+.ev-body > * + * { margin-top: 0.35rem; }
+.ev-body ul { list-style: disc; padding-left: 1rem; }
+.ev-body a { text-decoration: underline; }
+.ev-head { font-weight: 600; }
+html.dark .ev-measured { color: #6ee7b7; }
+html.dark .ev-modelled { color: #c4b5fd; }
+html.dark .ev-example { color: #fcd34d; }
+html.dark .ev-unknown,
+html.dark .ev-meta,
+html.dark .ev-why,
+html.dark .ev-body { color: #cbd5e1; }
+html.dark .ev-body { border-color: #475569; }
+
+/* Street card — the cross-section drawing. */
+.street-section { display: block; width: 100%; max-width: 480px; height: auto; color: #334155; }
+.street-section text { font-size: 11px; font-weight: 600; text-anchor: middle; fill: currentColor; }
+.street-section rect { fill: #94a3b8; }
+.street-section .ss-footway > rect { fill: #cbd5e1; }
+.street-section .ss-cycle > rect { fill: #0d9488; }
+.street-section .ss-parking > rect { fill: #a78bfa; }
+.street-section .ss-carriageway > rect { fill: #64748b; }
+.street-section .ss-open > rect { fill: #f1f5f9; stroke: #64748b; stroke-width: 0.8; stroke-dasharray: 2 2; }
+.street-section .ss-open > rect.ss-hatch { fill: url(#street-hatch); stroke: none; }
+.street-section .ss-icon rect,
+.street-section .ss-icon path,
+.street-section .ss-icon circle { fill: currentColor; }
+.street-section .ss-icon .ss-stroke { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.street-section .ss-bracket path { fill: none; stroke: currentColor; stroke-width: 1; }
+html.dark .street-section { color: #e2e8f0; }
+html.dark .street-section .ss-footway > rect { fill: #64748b; }
+html.dark .street-section .ss-open > rect { fill: #1e293b; stroke: #94a3b8; }
+html.dark .street-section .ss-open > rect.ss-hatch { fill: url(#street-hatch); stroke: none; }
+
+/* Focus is moved here for screen readers; it is not a control, so no ring. */
+.street-card-title:focus { outline: none; }
+
+/* Street card on the map: a drawer at the side, on phones a sheet at the bottom. */
+.street-drawer { position: absolute; z-index: 30; right: 0; top: 0; bottom: 0; width: 340px; max-width: 100%; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 639px) {
+  .street-drawer { top: auto; left: 0; width: auto; max-height: 68%; border-radius: 0.75rem 0.75rem 0 0; }
+}
+
+/* Printed pages keep the content and drop the controls. */
+@media print {
+  body > header, body > footer, main button, .ev-why { display: none !important; }
+}
+
 /* HTMX loading indicator */
 .htmx-indicator {
   display: none;

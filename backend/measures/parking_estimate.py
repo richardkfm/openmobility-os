@@ -530,6 +530,7 @@ class ParkingPlace:
     estimate: ParkingEstimate
     origin: str  # kerb | lot
     name: str = ""
+    osm_id: int | str | None = None
     access_class: str = "unknown"
     side: str = "unknown"
     orientation: str = "parallel"
@@ -599,6 +600,7 @@ def collect_places(
                 estimate=est,
                 origin="kerb",
                 name=props.get("name") or "",
+                osm_id=props.get("osm_id"),
                 access_class="public",
                 side=props.get("side") or "unknown",
                 orientation=props.get("orientation") or "parallel",
@@ -626,6 +628,7 @@ def collect_places(
                     estimate=est,
                     origin="kerb",
                     name=props.get("name") or "",
+                    osm_id=props.get("osm_id"),
                     access_class="public",
                     side="both" if modelled_sides >= 2 else "unknown",
                     orientation=p.get("modelled_orientation") or "parallel",
@@ -884,6 +887,7 @@ def build_parking_density(
             "cars_per_1000m2": None,
         }
         if place.origin == "kerb":
+            props["osm_id"] = place.osm_id  # opens the street card
             # Which kerb(s) the band is drawn on, and how the cars sit in it.
             # `side` is relative to the way's direction, as OpenStreetMap tags
             # it; the map offsets the band the same way. An unknown side is

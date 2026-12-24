@@ -162,6 +162,7 @@ def workspace_data_basis(workspace) -> dict:
     return {
         "total": total,
         "live": counts["live"],
+        "measured": counts["live"] + counts["snapshot"],
         "snapshot": counts["snapshot"],
         "demo": counts["demo"],
         "no_data": enabled_total - total,

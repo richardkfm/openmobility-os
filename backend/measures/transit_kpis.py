@@ -33,6 +33,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.utils.translation import gettext as _
+
+from datasets.evidence import Evidence, from_inputs
+
 
 def compute_transit_kpis(workspace, feature_sets) -> dict[str, Any]:
     stops_fs = _select(feature_sets, "transit_stops")
@@ -89,6 +93,23 @@ def compute_transit_kpis(workspace, feature_sets) -> dict[str, Any]:
                 )
 
     return kpis
+
+
+def transit_evidence(workspace, feature_sets, kpis) -> Evidence | None:
+    """What the transit figures rest on, for the line under their heading."""
+    inputs = [
+        fs for kind in ("transit_stops", "transit_coverage") if (fs := _select(feature_sets, kind))
+    ]
+    if not kpis or not inputs:
+        return None
+    assumptions = []
+    if "coverage_pct" in kpis:
+        assumptions.append(
+            _("Reach is a circle around each stop, and residents are treated as evenly spread.")
+        )
+    return from_inputs(
+        inputs, workspace_slug=workspace.slug, modelled=bool(assumptions), assumptions=assumptions
+    )
 
 
 def _select(feature_sets, layer_kind: str):

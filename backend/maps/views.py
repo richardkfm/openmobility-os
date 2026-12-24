@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET
 
 from core.utils import get_active_workspace
 from goals.indicators import label_for as indicator_label
+from datasets.evidence import layer_evidence_map, measure_evidence
 from datasets.mobility_gaps import compute_gap_grid
 from datasets.models import DataSource, MobilitySnapshot, NormalizedFeatureSet
 from measures.accident_density import compute_density_lines
@@ -83,7 +84,14 @@ def workspace_layer(request, workspace_slug: str, layer_kind: str):
     # the map sees a single FeatureCollection per layer.
     # Disabled sources (is_enabled=False) are excluded from map rendering.
     features = _features_for_kind(ws, layer_kind)
-    return JsonResponse({"type": "FeatureCollection", "features": features})
+    basis = layer_evidence_map(ws).get(layer_kind)
+    return JsonResponse(
+        {
+            "type": "FeatureCollection",
+            "evidence_level": basis.level if basis else "unknown",
+            "features": features,
+        }
+    )
 
 
 @require_GET
@@ -268,7 +276,8 @@ def workspace_measures_geojson(request, workspace_slug: str):
     lang = getattr(request, "LANGUAGE_CODE", "de")
     weights = ws.scoring_weights or {}
     features = []
-    for m in ws.measures.exclude(geometry__isnull=True).prefetch_related("scores"):
+    measures = ws.measures.exclude(geometry__isnull=True).select_related("workspace")
+    for m in measures.prefetch_related("scores"):
         features.append(
             {
                 "type": "Feature",
@@ -281,6 +290,7 @@ def workspace_measures_geojson(request, workspace_slug: str):
                     "effort_level": m.effort_level,
                     "status": m.status,
                     "priority_score": compute_priority_score(m, weights),
+                    "evidence_level": measure_evidence(m).level,
                 },
             }
         )

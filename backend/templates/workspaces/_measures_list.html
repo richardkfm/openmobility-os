@@ -23,9 +23,7 @@
             {% else %}
             <span class="text-xs rounded px-1.5 py-0.5 border border-slate-300 text-slate-700">{% trans "Entered by the city" %}</span>
             {% endif %}
-            {% if m.uses_demo_data %}
-            <span class="text-xs rounded px-1.5 py-0.5 bg-amber-100 text-amber-900">⚠ {% trans "Based on example data" %}</span>
-            {% endif %}
+            {% include "ui/_evidence_mark.html" with ev=m.basis %}
           </div>
           <div class="font-semibold mt-1">{{ m|localized:"title" }}</div>
           <p class="text-sm text-slate-600 mt-0.5 line-clamp-2">{{ m|localized:"summary" }}</p>

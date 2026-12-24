@@ -16,9 +16,9 @@ from django.views.decorators.http import require_POST
 from connectors.registry import get_connector, list_connectors
 from core.decorators import admin_required
 from core.utils import get_active_workspace, safe_next_url
-from measures.accident_kpis import compute_accident_kpis
+from measures.accident_kpis import accident_evidence, compute_accident_kpis
 from measures.inputs import analysis_inputs
-from measures.transit_kpis import compute_transit_kpis
+from measures.transit_kpis import compute_transit_kpis, transit_evidence
 from workspaces.models import ConnectorAuditLog
 
 from .models import DataSource, NormalizedFeatureSet
@@ -35,6 +35,8 @@ def data_hub(request, workspace_slug):
         (s, source_readiness(s), source_provenance(s)) for s in sources
     ]
     feature_sets = analysis_inputs(ws, ["accidents", "transit_stops", "transit_coverage"])
+    transit_kpis = compute_transit_kpis(ws, feature_sets)
+    accident_kpis = compute_accident_kpis(ws, feature_sets)
     return render(
         request,
         "datasets/data_hub.html",
@@ -44,8 +46,10 @@ def data_hub(request, workspace_slug):
             "sources_with_readiness": sources_with_readiness,
             "status_choices": dict(DataSource.Status.choices),
             "data_sources_active": sum(1 for s in sources if s.status == DataSource.Status.ACTIVE and s.is_enabled),
-            "transit_kpis": compute_transit_kpis(ws, feature_sets),
-            "accident_kpis": compute_accident_kpis(ws, feature_sets),
+            "transit_kpis": transit_kpis,
+            "transit_evidence": transit_evidence(ws, feature_sets, transit_kpis),
+            "accident_kpis": accident_kpis,
+            "accident_evidence": accident_evidence(ws, feature_sets, accident_kpis),
             "page_title": _("Data hub — %(name)s") % {"name": ws.name},
         },
     )

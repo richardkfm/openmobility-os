@@ -91,6 +91,7 @@ def _index_streets(streets, transform, snap_m):
             {
                 "geometry": geom,
                 "name": _street_name(props),
+                "osm_id": props.get("osm_id"),
                 "projected_lines": projected_lines,
             }
         )
@@ -240,6 +241,7 @@ def compute_density_lines(
                 "geometry": info["geometry"],
                 "properties": {
                     "street_name": info["name"],
+                    "osm_id": info["osm_id"],
                     "accident_count": agg["accident_count"],
                     "severity_score": agg["severity_score"],
                     "fatal": agg["fatal"],

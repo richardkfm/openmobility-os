@@ -9,6 +9,7 @@ from . import views
 from . import views_admin
 from . import views_areas
 from . import views_export
+from . import views_streets
 
 urlpatterns = [
     path("", views.dashboard, name="workspace_dashboard"),
@@ -58,7 +59,9 @@ urlpatterns = [
         name="area_generate_plan",
     ),
     path("areas/<slug:area_slug>/delete/", views_areas.area_delete, name="area_delete"),
+    path("streets/<int:osm_id>/", views_streets.street_detail, name="street_detail"),
     path("methodology/", views.workspace_methodology, name="workspace_methodology"),
     path("admin/health/", views_admin.HealthDashboardView.as_view(), name="workspace_health"),
+    path("admin/offices/", views_streets.street_contacts, name="street_contacts"),
     path("admin/export/", views_export.ExportView.as_view(), name="workspace_export"),
 ]

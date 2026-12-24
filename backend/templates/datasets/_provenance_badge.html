@@ -1,15 +1,13 @@
 {% load i18n %}
 {% comment %}
-  Provenance badge — expects `provenance` = {level, label, hint}. Shows
-  whether a data source is a live feed, an official snapshot, or
-  illustrative demo data. Reused on public and operator surfaces.
+  How real a data source is, in the platform's evidence words. Expects
+  `provenance` = {level, label, hint} from datasets.readiness. A stored copy of
+  official data is just as measured as a live feed; only its age differs.
+  With `source` in scope, one that has delivered nothing yet is unknown.
 {% endcomment %}
 {% if provenance %}
-<span title="{{ provenance.hint }}"
-  class="text-xs rounded-full px-2 py-0.5 whitespace-nowrap
-  {% if provenance.level == 'live' %}bg-emerald-100 text-emerald-800
-  {% elif provenance.level == 'snapshot' %}bg-sky-100 text-sky-800
-  {% else %}bg-amber-100 text-amber-900{% endif %}">
-  {% if provenance.level == 'demo' %}⚠ {% endif %}{{ provenance.label }}
+<span class="inline-flex items-center gap-1 whitespace-nowrap" title="{{ provenance.hint }}">
+  {% if source and not source.record_count %}{% include "ui/_evidence_mark.html" with level="unknown" ev=None %}
+  {% elif provenance.level == 'demo' %}{% include "ui/_evidence_mark.html" with level="example" ev=None %}{% else %}{% include "ui/_evidence_mark.html" with level="measured" ev=None %}<span class="text-xs text-slate-500">· {{ provenance.label }}</span>{% endif %}
 </span>
 {% endif %}

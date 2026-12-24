@@ -3,34 +3,47 @@
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
+from core.templatetags.omos_extras import day
 from core.utils import get_active_workspace
+from datasets.evidence import (
+    EXAMPLE,
+    LEVELS,
+    goal_evidence,
+    layer_evidence_map,
+    measure_evidence,
+    score_evidence,
+)
 from datasets.models import DataSource, MobilitySnapshot, NormalizedFeatureSet
 from datasets.readiness import (
-    layer_provenance_map,
     source_provenance,
     workspace_data_basis,
 )
-from measures.accident_kpis import compute_accident_kpis
+from measures.accident_kpis import accident_evidence, compute_accident_kpis
 from measures.models import Measure, MeasureScore
 from measures.scoring import compute_priority_score
+from measures.street_card import STREET_KINDS
 from measures.inputs import analysis_inputs
 from measures.effects import factors_for as effect_factors_for
 from measures.parking_estimate import drawing_params as parking_drawing_params
 from measures.parking_estimate import params_for as parking_estimate_params_for
 from measures.street_space import params_for as street_space_params_for
 from measures.walkability import params_for as walkability_params_for
-from measures.transit_kpis import compute_transit_kpis
+from measures.transit_kpis import compute_transit_kpis, transit_evidence
 
 from .views_areas import area_indicator_options
 
 
 def dashboard(request, workspace_slug: str):
     ws = get_active_workspace(workspace_slug)
-    goals = ws.goals.all()
+    goals = list(ws.goals.select_related("workspace"))
+    for goal in goals:
+        goal.current_evidence = goal_evidence(goal)
     measures = list(ws.measures.prefetch_related("scores").all())
     ranked = sorted(
         measures, key=lambda m: compute_priority_score(m, ws.scoring_weights), reverse=True
     )[:5]
+    for measure in ranked:
+        measure.basis = measure_evidence(measure)
     sources = ws.data_sources.all()
     feature_sets = analysis_inputs(ws, ["accidents", "transit_stops", "transit_coverage"])
     transit_kpis = compute_transit_kpis(ws, feature_sets)
@@ -47,7 +60,9 @@ def dashboard(request, workspace_slug: str):
             "data_sources_active": sources.filter(status=DataSource.Status.ACTIVE).count(),
             "data_basis": workspace_data_basis(ws),
             "transit_kpis": transit_kpis,
+            "transit_evidence": transit_evidence(ws, feature_sets, transit_kpis),
             "accident_kpis": accident_kpis,
+            "accident_evidence": accident_evidence(ws, feature_sets, accident_kpis),
             "page_title": ws.name,
         },
     )
@@ -64,12 +79,12 @@ def workspace_map(request, workspace_slug: str):
     # value (with underscores replaced) for connector-defined kinds that aren't
     # in the enum.
     label_map = dict(DataSource.LayerKind.choices)
-    provenance_by_kind = layer_provenance_map(ws)
+    evidence_by_kind = layer_evidence_map(ws)
     layers = [
         {
             "value": v,
             "label": str(label_map.get(v, v.replace("_", " ").capitalize())),
-            "provenance": provenance_by_kind.get(v),
+            "evidence": evidence_by_kind.get(v),
         }
         for v in sorted(kind_values)
     ]
@@ -156,9 +171,21 @@ def workspace_map(request, workspace_slug: str):
             "workspace": ws,
             "layers": layers,
             "layer_kinds": kind_values,
+            # What the popups say about the data behind a feature.
+            "layer_evidence": {
+                kind: {
+                    "level": ev.level,
+                    "source": ", ".join(s["name"] for s in ev.sources),
+                    "as_of": day(ev.as_of),
+                }
+                for kind, ev in evidence_by_kind.items()
+            },
             "measure_statuses": Measure.Status.choices,
             "mobility_gap_sources": mobility_gap_sources,
             "has_streets": has_streets,
+            # The street card also works off the lane layer, unlike the density view.
+            "has_any_streets": any(k in kind_values for k in STREET_KINDS),
+            "evidence_levels": LEVELS,
             "has_cycling_gap_data": has_cycling_gap_data,
             "has_safe_school_data": has_safe_school_data,
             "has_traffic_safety_data": has_traffic_safety_data,
@@ -194,7 +221,8 @@ def measures_list(request, workspace_slug: str):
     category = request.GET.get("category", "")
     effort = request.GET.get("effort", "")
 
-    qs = Measure.objects.filter(workspace=ws).prefetch_related("scores")
+    qs = Measure.objects.filter(workspace=ws)
+    qs = qs.select_related("workspace").prefetch_related("scores")
     if category:
         qs = qs.filter(category=category)
     if effort:
@@ -206,9 +234,7 @@ def measures_list(request, workspace_slug: str):
     # another strategy puts the same measures in a different order.
     for measure in measures:
         measure.priority = compute_priority_score(measure, weights)
-        measure.uses_demo_data = any(
-            item.get("is_demo") for item in (measure.evidence or {}).get("data_inputs", [])
-        )
+        measure.basis = measure_evidence(measure)
     ranked = sorted(measures, key=lambda m: m.priority, reverse=True)
 
     context = {
@@ -236,7 +262,7 @@ def measures_list(request, workspace_slug: str):
 def measure_detail(request, workspace_slug: str, measure_slug: str):
     ws = get_active_workspace(workspace_slug)
     measure = get_object_or_404(Measure, workspace=ws, slug=measure_slug)
-    scores = measure.scores.all()
+    scores = list(measure.scores.all())
     priority = compute_priority_score(measure, ws.scoring_weights)
     evidence = dict(measure.evidence or {})
     labels = dict(DataSource.LayerKind.choices)
@@ -244,6 +270,10 @@ def measure_detail(request, workspace_slug: str, measure_slug: str):
         {**item, "label": labels.get(item["layer_kind"], item["layer_kind"])}
         for item in evidence.pop("data_inputs", [])
     ]
+    uses_demo_data = any(item["is_demo"] for item in data_inputs)
+    basis = measure_evidence(measure, scores)
+    for item in scores:
+        item.basis = score_evidence(item, uses_example_data=basis.level == EXAMPLE)
     return render(
         request,
         "workspaces/measure_detail.html",
@@ -254,7 +284,8 @@ def measure_detail(request, workspace_slug: str, measure_slug: str):
             "priority_score": priority,
             "evidence": evidence,
             "data_inputs": data_inputs,
-            "uses_demo_data": any(item["is_demo"] for item in data_inputs),
+            "uses_demo_data": uses_demo_data,
+            "basis": basis,
             "assumption_count": sum(1 for s in scores if s.is_assumption),
             "measure_description": measure.description_localized(request.LANGUAGE_CODE)
             or measure.description_en_md,
@@ -277,6 +308,7 @@ def workspace_methodology(request, workspace_slug: str):
             "data_sources_with_meta": data_sources_with_meta,
             "data_basis": workspace_data_basis(ws),
             "scoring_weights": ws.scoring_weights or {},
+            "evidence_levels": LEVELS,
             # Area-target transparency: every effect factor and street-space
             # parameter a plan in this workspace uses, with its source.
             "effect_factors": effect_factors_for(ws),

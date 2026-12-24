@@ -32,7 +32,7 @@ from goals.indicators import compute_baseline, get_indicator
 from . import effects as effects_catalogue
 from . import street_space
 from .accident_density import _filter_accidents, _make_projector
-from .inputs import analysis_features
+from .inputs import LayerInput, _is_demo, analysis_inputs
 from .area_clip import clip_by_layer
 from .interventions import INTERVENTION_FINDERS
 from .models import AreaPlan, AreaPlanItem, Measure, MeasureScore
@@ -68,6 +68,8 @@ class AreaContext:
     layers: dict = field(default_factory=dict)
     indicator_accidents: list = field(default_factory=list)
     center_lonlat: tuple = (0.0, 0.0)
+    # Which stored data was read, as LayerInput.describe() records it.
+    data_inputs: list = field(default_factory=list)
 
     def layer(self, kind):
         return self.layers.get(kind) or []
@@ -167,18 +169,31 @@ def build_context(area_target) -> AreaContext:
     area = area_target.focus_area
     spec = get_indicator(area_target.indicator) or {}
 
-    by_layer = {}
+    by_layer, data_inputs = {}, []
     for kind in INPUT_LAYERS:
         if kind == "accidents":
-            # A casualty baseline must never contain placeholder or crowd data.
-            by_layer[kind] = analysis_features(ws, kind)
+            # A casualty baseline must never mix crowd or placeholder data with
+            # real records. With nothing real stored it is an example, and says so.
+            layers = analysis_inputs(ws, [kind])
+            by_layer[kind] = layers[0].features if layers else []
+            data_inputs += [layer.describe() for layer in layers]
             continue
-        features = []
+        features, sources = [], []
         for fs in NormalizedFeatureSet.objects.filter(
             workspace=ws, layer_kind=kind, source__is_enabled=True
-        ):
+        ).select_related("source"):
             features.extend((fs.feature_collection or {}).get("features") or [])
+            sources.append(fs.source)
         by_layer[kind] = features
+        if features:
+            data_inputs.append(
+                LayerInput(
+                    kind,
+                    {"features": features},
+                    sources=sources,
+                    is_demo=any(_is_demo(s) for s in sources),
+                ).describe()
+            )
 
     clipped = clip_by_layer(by_layer, area.geometry)
 
@@ -200,6 +215,7 @@ def build_context(area_target) -> AreaContext:
         layers=clipped,
         indicator_accidents=indicator_accidents,
         center_lonlat=(center.x, center.y) if center else (0.0, 0.0),
+        data_inputs=data_inputs,
     )
 
 
@@ -279,6 +295,7 @@ def build_area_plan(area_target) -> AreaPlan:
                     for k, v in factors.items()
                 },
                 "street_space": params,
+                "data_inputs": context.data_inputs,
                 "indicator": area_target.indicator,
                 "overlap_rule": "one primary intervention per segment; shares disjoint",
                 "ranking_rule": (

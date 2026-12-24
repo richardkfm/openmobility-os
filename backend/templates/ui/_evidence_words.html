@@ -1,0 +1,11 @@
+{% load i18n omos_extras %}
+{# What the four words mean. Expects `evidence_levels` (datasets.evidence.LEVELS). #}
+<p class="text-sm text-slate-600 mb-3">{% trans "Every figure carries one of four words. A result is only as good as its weakest input: one made-up input makes it an example, one assumption makes it modelled." %}</p>
+<dl class="text-sm divide-y">
+  {% for level in evidence_levels %}
+  <div class="py-2 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-3">
+    <dt>{% include "ui/_evidence_mark.html" with ev=None %}</dt>
+    <dd class="text-slate-600">{{ level|evidence_hint }}</dd>
+  </div>
+  {% endfor %}
+</dl>

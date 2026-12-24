@@ -44,17 +44,15 @@ connector reference) and `/about/` (self-hosting guide, current version).
 Clicking a workspace takes you to its dashboard at `/<slug>/`. You will see:
 
 - **KPI strip** — number of measures, goals, active data sources, and population.
-- **Data basis** — a summary of how many layers are live sources, official
-  snapshots, or illustrative demo data, so visitors know at a glance how real
-  the workspace's data is.
+- **Data basis** — how many sources are *measured*, how many are *example*
+  data, and how many have not delivered anything yet (*unknown*). The four words
+  are used on every page; see [STREET_CARD.md](STREET_CARD.md#the-four-words).
 - **Transit KPIs** — stop count, average headway, population coverage, night
   service share, barrier-free share (shown when transit data is synced).
 - **Traffic safety KPIs** — accident record count, severity breakdown
-  (fatal/serious/minor), year range, and a **data sufficiency indicator** that
-  compares the actual record count against a population-derived expectation
-  (~3 accidents per 1,000 residents/year). Rated "Good", "Thin", or
-  "Placeholder" so operators know at a glance whether the dataset is thick
-  enough for meaningful analysis.
+  (fatal/serious/minor) and year range. The evidence line above them says what
+  the figures rest on. It notes "few records" when there are far fewer than the
+  population suggests (~3 accidents per 1,000 residents/year).
 - **Goals** — each policy goal shows its target value, current value, unit, and
   a progress bar. Goals are loaded from the workspace configuration (YAML seed
   or the Django admin).
@@ -82,9 +80,12 @@ again or hit Escape to return. Browsers without native full-screen support
 
 **Layer panel (left sidebar):**
 
-Toggle individual data layers on and off. Each layer that is not a live source
-is flagged with a small badge (*snapshot* or *demo*) so placeholder data is
-never shown silently. Available layer kinds include:
+**Tap a street** to open its [street card](STREET_CARD.md): everything stored
+about that section, with a link to share.
+
+Toggle individual data layers on and off. Each layer carries the symbol for its
+evidence, and example data is also named in words, so it is never shown
+silently. Available layer kinds include:
 
 | Category | Layers |
 |---|---|
@@ -304,7 +305,7 @@ Each measure page shows:
 - Title, summary, full description (markdown)
 - Category, effort level, current status
 - **Scoring table** — all nine dimensions with raw value (0–1), display value
-  (0–100), confidence level, rationale, and the data sources each score is
+  (0–100), [evidence word](STREET_CARD.md#the-four-words), rationale, and the data sources each score is
   derived from. Nothing is hidden; every number is traceable.
 - The priority score formula: `Σ(display_value × weight) / Σ(weights)`, where
   weights come from the active strategy.
@@ -367,12 +368,14 @@ An alternative full-featured management interface is available at
 `/django-admin/datasets/datasource/` (see [Django admin](#django-admin-alternative) below).
 
 **Database-readiness signals.** The top of the hub mirrors the dashboard's
-transit and accident KPI cards (including the green/amber/red sufficiency
-rating) so admins can judge coverage without leaving the page. Each row in
+transit and accident KPI cards with their evidence line so admins can judge coverage without leaving the page. Each row in
 the source list also shows a *Ready / Thin / Stale / No data / Error*
 badge derived from the source's status, record count, and last-sync time,
-plus a **provenance** badge (*live source* / *official snapshot* /
-*illustrative demo*) so it is obvious which sources are real.
+plus its evidence word, followed by *live source* or *official snapshot* where
+the data is real.
+
+**Responsible offices** (top right) sets which office the street card names for
+which roads; see [STREET_CARD.md](STREET_CARD.md#responsible-offices).
 
 **Two ways to add a source:**
 

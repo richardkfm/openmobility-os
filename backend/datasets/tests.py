@@ -289,8 +289,11 @@ class SourceProvenanceTests(TestCase):
         )
         response = Client().get(f"/en/{self.workspace.slug}/methodology/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Illustrative demo")
-        self.assertContains(response, "not real measurements")
+        self.assertContains(response, "Sources with example data: 1.")
+        self.assertContains(response, "hold made-up data. Do not quote them.")
+        # The source's own row carries the mark, not only the summary above it.
+        row = response.content.decode().split("Beispiel — Unfälle")[1].split("accidents")[0]
+        self.assertIn("ev-example", row)
 
 
 @override_settings(ADMIN_TOKEN="test-token")
