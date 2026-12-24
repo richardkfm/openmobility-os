@@ -44,7 +44,7 @@
       <p class="text-sm text-slate-600 mt-1">{{ entry.description|truncatewords:30 }}</p>
       {% endif %}
       {% if entry.attribution %}
-      <div class="text-xs text-slate-400 mt-1">{{ entry.attribution }}</div>
+      <div class="text-xs text-slate-500 mt-1">{{ entry.attribution }}</div>
       {% endif %}
     </div>
     {% if is_admin %}
@@ -55,7 +55,7 @@
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
         <button {% if entry.already_added %}disabled{% endif %}
           class="rounded px-3 py-1.5 text-sm
-          {% if entry.already_added %}bg-slate-100 text-slate-400 cursor-not-allowed
+          {% if entry.already_added %}bg-slate-100 text-slate-500 cursor-not-allowed
           {% else %}bg-slate-900 text-white hover:bg-slate-700{% endif %}">
           {% if entry.already_added %}{% trans "Added" %}{% else %}{% trans "Add to workspace" %}{% endif %}
         </button>
@@ -76,11 +76,11 @@
   </div>
   {% endfor %}
 </div>
-<p class="text-xs text-slate-400 mt-3">
+<p class="text-xs text-slate-500 mt-3">
   {% blocktrans count counter=page.total %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktrans %}
 </p>
 {% else %}
-<div class="rounded-lg border-2 border-dashed bg-white p-10 text-center text-slate-400">
+<div class="rounded-lg border-2 border-dashed bg-white p-10 text-center text-slate-500">
   {% if query %}{% trans "No catalog entries match your search." %}
   {% else %}{% trans "No catalog entries available." %}{% endif %}
 </div>

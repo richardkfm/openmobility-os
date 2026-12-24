@@ -32,6 +32,7 @@ from goals.indicators import compute_baseline, get_indicator
 from . import effects as effects_catalogue
 from . import street_space
 from .accident_density import _filter_accidents, _make_projector
+from .inputs import analysis_features
 from .area_clip import clip_by_layer
 from .interventions import INTERVENTION_FINDERS
 from .models import AreaPlan, AreaPlanItem, Measure, MeasureScore
@@ -168,6 +169,10 @@ def build_context(area_target) -> AreaContext:
 
     by_layer = {}
     for kind in INPUT_LAYERS:
+        if kind == "accidents":
+            # A casualty baseline must never contain placeholder or crowd data.
+            by_layer[kind] = analysis_features(ws, kind)
+            continue
         features = []
         for fs in NormalizedFeatureSet.objects.filter(
             workspace=ws, layer_kind=kind, source__is_enabled=True
@@ -383,7 +388,7 @@ def _project(baseline_value, reduction, area_target) -> dict:
 def _summarize_space(items) -> dict:
     parking = sum(i["budget"].parking_spaces_removed for i in items)
     lanes = sum(i["budget"].car_lanes_reallocated for i in items)
-    unknown = [i for i in items if i["budget"].width_confidence == "unknown"]
+    unknown = [i for i in items if i["budget"].width_confidence != "tagged"]
     insufficient = [i for i in items if i["budget"].space_source == "insufficient"]
     return {
         "parking_spaces_removed": parking,
@@ -394,7 +399,7 @@ def _summarize_space(items) -> dict:
         "note": (
             "Parking-space counts are estimates derived from segment length and "
             "the bay length in this workspace's street-space parameters. "
-            "Segments with unknown width need an on-site check."
+            "Segments whose width is estimated or unknown need an on-site check."
         ),
     }
 
@@ -622,9 +627,12 @@ def _space_rationale(budget):
 
 def _summaries(cand, budget):
     space_de, space_en = _space_rationale(budget)
+    cases = int(cand.affected_cases)
     return (
-        f"{int(cand.affected_cases)} Fälle im Zielindikator auf diesem Abschnitt. {space_de}",
-        f"{int(cand.affected_cases)} cases of the target indicator on this segment. {space_en}",
+        f"{cases} {'Fall' if cases == 1 else 'Fälle'} im Zielindikator auf diesem Abschnitt. "
+        f"{space_de}",
+        f"{cases} {'case' if cases == 1 else 'cases'} of the target indicator on this segment. "
+        f"{space_en}",
     )
 
 

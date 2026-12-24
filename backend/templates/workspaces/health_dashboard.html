@@ -22,7 +22,7 @@
       <div class="text-xs text-slate-500">{% trans "Passing" %}</div>
       <div class="text-2xl font-bold mt-1">{{ active_count }}/{{ total_sources }}</div>
       {% if total_sources > 0 %}
-      <div class="text-xs text-slate-400">
+      <div class="text-xs text-slate-500">
         {{ active_pct }}%
       </div>
       {% endif %}
@@ -46,6 +46,7 @@
     {% if data_basis.live %}<span class="text-xs rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-800">{{ data_basis.live }} {% trans "live" %}</span>{% endif %}
     {% if data_basis.snapshot %}<span class="text-xs rounded-full px-2 py-0.5 bg-sky-100 text-sky-800">{{ data_basis.snapshot }} {% trans "official snapshot" %}</span>{% endif %}
     {% if data_basis.demo %}<span class="text-xs rounded-full px-2 py-0.5 bg-amber-100 text-amber-900">⚠ {{ data_basis.demo }} {% trans "illustrative demo" %}</span>{% endif %}
+    {% if data_basis.no_data %}<span class="text-xs rounded-full px-2 py-0.5 bg-slate-100 text-slate-700">{{ data_basis.no_data }} {% trans "without data" %}</span>{% endif %}
   </div>
   {% endif %}
 

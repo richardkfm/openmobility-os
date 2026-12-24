@@ -81,7 +81,7 @@ class WorkspaceComparisonView(TemplateView):
         workspace_b = None
         comparison_data = None
 
-        if workspace_a_id and workspace_b_id:
+        if (workspace_a_id or "").isdecimal() and (workspace_b_id or "").isdecimal():
             try:
                 workspace_a = Workspace.objects.get(pk=workspace_a_id)
                 workspace_b = Workspace.objects.get(pk=workspace_b_id)

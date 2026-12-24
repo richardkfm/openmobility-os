@@ -23,6 +23,9 @@ class MeasureCandidate:
 def select_by_layer(feature_sets, layer_kind):
     for fs in feature_sets:
         if fs.layer_kind == layer_kind:
+            # Lets the engine record on the measure which data it rests on.
+            if hasattr(feature_sets, "used"):
+                feature_sets.used.add(layer_kind)
             return fs
     return None
 

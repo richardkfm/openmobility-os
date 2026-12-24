@@ -60,13 +60,13 @@
           <span class="text-xs rounded-full px-2 py-0.5 bg-slate-200 text-slate-500">{% trans "Disabled" %}</span>
           {% endif %}
         </div>
-        <div class="text-xs text-slate-400 mt-0.5">
+        <div class="text-xs text-slate-500 mt-0.5">
           {% if source.record_count %}{{ source.record_count }} {% trans "records" %} · {% endif %}
           {% if source.last_synced_at %}{% trans "Last synced:" %} {{ source.last_synced_at|date:"Y-m-d H:i" }}{% else %}{% trans "Never synced" %}{% endif %}
           {% if source.attribution %} · {{ source.attribution }}{% endif %}
           {% if source.source_file %} · <span class="text-blue-500">{% trans "local file" %}</span>{% endif %}
         </div>
-        {% if source.error_message %}
+        {% if source.error_message and is_admin %}
         <p class="mt-1 text-xs text-red-600 truncate max-w-lg">{{ source.error_message|truncatewords:20 }}</p>
         {% endif %}
       </div>
@@ -106,13 +106,13 @@
   </div>
 
   {# Summary row #}
-  <p class="text-xs text-slate-400">
+  <p class="text-xs text-slate-500">
     {{ sources|length }} {% trans "data source(s)" %} ·
     {{ data_sources_active }} {% trans "active" %}
   </p>
 
   {% else %}
-  <div class="rounded-lg border-2 border-dashed bg-white p-10 text-center text-slate-400">
+  <div class="rounded-lg border-2 border-dashed bg-white p-10 text-center text-slate-500">
     {% trans "No data sources yet." %}
     {% if is_admin %}<br>
     <a href="{% url 'catalog_index' workspace.slug %}" class="underline mt-2 inline-block">{% trans "Browse the catalog" %}</a>

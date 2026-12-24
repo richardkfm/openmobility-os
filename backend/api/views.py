@@ -5,8 +5,8 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
 from core.utils import get_active_workspace
-from datasets.models import NormalizedFeatureSet
 from measures.accident_kpis import compute_accident_kpis
+from measures.inputs import analysis_inputs
 from measures.transit_kpis import compute_transit_kpis
 from workspaces.models import Workspace
 
@@ -44,6 +44,7 @@ def workspace_list(request):
 @require_GET
 def workspace_detail(request, slug):
     w = get_active_workspace(slug)
+    inputs = analysis_inputs(w, ["accidents", "transit_stops", "transit_coverage"])
     return JsonResponse(
         {
             "slug": w.slug,
@@ -66,12 +67,8 @@ def workspace_detail(request, slug):
             "goals_count": w.goals.count(),
             "measures_count": w.measures.count(),
             "data_sources_count": w.data_sources.count(),
-            "transit_kpis": compute_transit_kpis(
-                w, NormalizedFeatureSet.objects.filter(workspace=w)
-            ),
-            "accident_kpis": compute_accident_kpis(
-                w, NormalizedFeatureSet.objects.filter(workspace=w)
-            ),
+            "transit_kpis": compute_transit_kpis(w, inputs),
+            "accident_kpis": compute_accident_kpis(w, inputs),
         }
     )
 

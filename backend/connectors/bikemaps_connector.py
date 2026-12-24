@@ -230,6 +230,9 @@ def _record_to_feature(record, filters):
     OpenMobility OS accident schema."""
     if not isinstance(record, dict):
         return None
+    # The live incidents.json endpoint wraps every report: {"incident": Feature}.
+    if isinstance(record.get("incident"), dict):
+        record = record["incident"]
 
     # Two shapes: GeoJSON Feature {geometry, properties} OR flat dict with
     # `geom`/`point`/`latitude`+`longitude`/`p_x`+`p_y`.

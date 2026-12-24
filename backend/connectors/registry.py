@@ -5,6 +5,7 @@ from .base import BaseConnector
 from .bikemaps_connector import BikeMapsConnector
 from .ckan_connector import CKANConnector
 from .csv_connector import CSVConnector
+from .dutch_presets import BRONAccidentConnector
 from .gbfs_connector import GBFSConnector
 from .geojson_connector import GeoJSONConnector
 from .gtfs_connector import GTFSConnector
@@ -44,6 +45,7 @@ for _connector in [
     ManualConnector(),
     AccidentCSVConnector(),
     UnfallatlasConnector(),
+    BRONAccidentConnector(),
     BikeMapsConnector(),
     GTFSConnector(),
     GBFSConnector(),

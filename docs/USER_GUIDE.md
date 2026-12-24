@@ -398,10 +398,11 @@ plus a **provenance** badge (*live source* / *official snapshot* /
    | **Mobilithek (German NAP)** | `distribution_url`, `format_hint` (`gtfs`/`geojson`/`csv`/`json`), `mode` (`open`/`subscriber`) — see [Mobilithek catalog browser](#mobilithek-catalog-browser) |
    | **BikeMaps.org** | Workspace bbox is used automatically; no config required |
    | **CKAN portal** | `portal_url` + `resource_id` (or `package_id`); works with GovData, opendata.leipzig.de, daten.berlin.de, and any other CKAN instance |
-   | **OGC WFS** | `url`, `layer_name`; workspace bbox applied automatically (set `bbox_axis_order: yx` for EPSG:4326 servers that expect lat/lon, e.g. ArcGIS / state geoportals) |
+   | **OGC WFS** | `url`, `layer_name`; workspace bbox applied automatically (set `bbox_axis_order: yx` for EPSG:4326 servers that expect lat/lon, e.g. ArcGIS / state geoportals). Long layers are read page by page. Optional: `keep_properties` (list of fields to store — leave personal data out), `property_rename`, `null_values` (codes the source uses for "unknown") |
    | **Generic REST/JSON** | `url`, `list_path` (dot-notation into the JSON), `lat_field`/`lon_field` |
    | **German federal presets** | `BNetzA EV charging`, `UBA air quality`, `DWD climate`, `BASt traffic` — no config; URL and column mapping are built in |
-   | **Zensus 2022 grid** | `url` to the Destatis 100 m CSV; clips to workspace bbox |
+   | **BRON (Netherlands)** | No config needed; reads the national accident register for the workspace area — see [Adding Dutch accident data](#adding-dutch-accident-data-bron) |
+   | **Zensus 2022 grid** | `url` to the Destatis 100 m CSV or ZIP; clips to workspace bbox |
    | **Manual** | For hand-entered KPI values; no network fetch |
 
 3. Select the **layer kind** that best describes what this data represents
@@ -485,6 +486,31 @@ source** form (see [Adding Unfallatlas accident data](#adding-unfallatlas-accide
 
 The matching `browse_mobilithek` and `seed_unfallatlas` management
 commands still work for scripting and CI.
+
+---
+
+### Adding Dutch accident data (BRON)
+
+BRON is the register of accidents recorded by the Dutch police, published by
+Rijkswaterstaat as open data (public domain). Choose connector **BRON road
+accidents (Netherlands)**, layer kind **Accidents**, leave the config empty and
+click **Sync**. Three things to know before you quote it:
+
+- **It does not grade injuries.** BRON says *fatal*, *injury* or *damage only*.
+  Injury accidents are therefore shown as "injury, seriousness not published",
+  counted with the weight of a minor injury, and left out of every "killed or
+  seriously injured" figure. The dashboard and the target areas say so.
+- **Damage-only accidents are skipped** unless you set
+  `"include_damage_only": true`. There are about seven of them for every injury
+  accident, and they would bury the casualties.
+- **Some positions are approximate.** An accident known only by its street name
+  is placed on that street; the popup data carries `location_precision`.
+
+A workspace needs bounds before it can sync; the connector refuses to load the
+whole country.
+
+As soon as a real accident source has delivered records, the invented demo
+accidents disappear from the map and from every calculation.
 
 ---
 

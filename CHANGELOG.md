@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Every measure now shows what it was calculated from.** The page lists each
+  dataset with source, licence and date, marks values that are fixed assumptions
+  rather than results for this city, offers the underlying layers for download,
+  and has a ready-made citation to copy.
+- **Any map layer can be downloaded** as GeoJSON or CSV, with its source,
+  licence and data status written into the file.
+- **Dutch accident register (BRON).** A new connector reads police-recorded
+  accidents for any Dutch municipality without configuration. Utrecht uses it
+  instead of invented accidents: 23 fatal and 1,201 injury accidents in the map
+  area for 2022–2024. BRON does not say how serious an injury was, so those
+  accidents get their own category and are never passed off as minor or serious.
+- **Leipzig's 26 permanent bicycle counters** are connected.
+- **The map legend explains every colour**: accident severity, speed limits and
+  the status of measures, and it says when a layer is example data. Exported
+  images carry the place, the date, the active accident filter and a warning
+  when example data is visible.
+- **Goals know which way is better.** A new `direction` setting (`increase` or
+  `decrease`) lets the dashboard say "Target met" or how far off it is.
+- WFS sources can leave out fields (`keep_properties`), rename them and
+  translate "unknown" codes.
+- "Page not found" and "server error" pages in the platform's own design.
 - **Vector basemaps from OpenFreeMap, chosen per mode by the operator.**
   `MAP_LIGHT_STYLE` (`raster` or `vector`) and `MAP_DARK_STYLE` (`vector`,
   `filter` or `raster`) in `.env` decide how the light and dark basemaps are
@@ -70,6 +91,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports those streets as unknown instead of assuming one country's rules.
 
 ### Changed
+- **Real and invented data are never mixed.** As soon as a real source has
+  delivered records, example data of the same kind disappears from the map and
+  from every figure. Measures that rest on example data say so and are rated
+  "low confidence". **After updating, sync your sources and press
+  "↻ Generate" once**, so that stored measures are recalculated.
+- **"Protected bike lanes on main corridors" now looks at where bike lanes
+  are.** It used to compare two totals and call every main street uncovered. It
+  now checks each street for a mapped bike lane within 20 m: for Utrecht 695 of
+  2,511 main-street segments instead of all of them.
+- **Walking quality uses blue to brown instead of green to red**, so that it can
+  be read with a colour-vision deficiency, with a separate set for dark maps.
+- A street is only called *comfortable* to walk along when the data shows that
+  people on foot are separated from traffic.
+- Measures entered by the city and measures suggested by the software are
+  labelled differently. The number in the list is now named: priority.
+- Stricter admin sign-in: a session ends when `ADMIN_TOKEN` changes. Admins have
+  to sign in once after this update.
 - **Parked cars are now drawn as bands of cars at true scale, not as thinned
   symbols.** Every kerb with parking is lined with cars bumper to bumper — one
   car per space, as long and as wide as the workspace's own bay standard says —
@@ -102,6 +140,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- **Goals to reduce something were shown the wrong way round.** Traffic deaths
+  or car traffic above the target could appear as nearly achieved.
+- **Vision Zero figures corrected from official statistics**: 8 deaths in
+  Leipzig in 2025 (previously shown: 6) and 7 fatal accidents in Utrecht in 2024
+  (previously: 4).
+- **Large layers from Dutch and other map servers were cut off without a word.**
+  All pages are now read, and a warning appears if something is still missing.
+- **The German charging register, the census grid and the air-quality stations
+  import again.** The first two had delivered nothing in their current format,
+  the third listed stations closed long ago.
+- Overpass queries that the server aborted are reported as failed instead of
+  overwriting the map with an incomplete result. A sync that returns nothing is
+  reported as a warning, not a success.
+- Average headways are calculated for one weekday rather than across all service
+  days, and stops outside the municipality are left out. **Sync transit sources
+  again** to get the corrected values.
+- Unknown values no longer appear as zero: night service, step-free stops and
+  scores of districts without measures.
+- The bicycle-accident reports from BikeMaps.org import again. They are marked as
+  reports from the public and not counted in the accident figures.
+- On the map, streets are no longer filled in as if they were areas, points stay
+  visible above lines, server errors are no longer shown as "no data", and stray
+  developer notes are gone.
+- **The interface is fully translated into German.** 526 texts were missing or
+  outdated.
+- Text contrast, keyboard use, screen-reader labels, tables on phones and
+  dark-mode colours in many places.
 - **The dark map shows a map again instead of "API KEY REQUIRED" tiles.** The
   dark basemap came from CARTO, which now requires an API key and sends a
   watermark tile to every map without one. Dark mode now uses OpenFreeMap's
@@ -147,6 +212,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Physical obstacles that block a person on foot but not a cyclist — kissing
   gates and stiles — are now labelled as affecting walking, a category the
   documentation has described since it was written but nothing ever produced.
+
+### Security
+- The admin token is compared in constant time, sign-in links can no longer
+  redirect to other websites, and the session identifier changes at sign-in.
+- Only admins can change the address the data catalogue is fetched from. Before,
+  any visitor could make the server request arbitrary addresses.
+- API keys and passwords in a source's configuration are no longer shown on
+  public pages. **If you stored keys in a source on a public installation,
+  replace them.**
+- Updated Django and other libraries to versions with current security fixes.
 
 ### Added
 - **The map can now fill the city with the cars it stores.** A new "Parked cars

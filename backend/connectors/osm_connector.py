@@ -11,8 +11,13 @@ import math
 
 import requests
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 from .base import BaseConnector, ConnectorTestResult, FetchResult
+
+class OverpassIncompleteError(RuntimeError):
+    """Overpass answered 200 but aborted the query, so the result is partial."""
+
 
 OVERPASS_TEMPLATES: dict[str, str] = {
     "streets": """
@@ -60,14 +65,16 @@ OVERPASS_TEMPLATES: dict[str, str] = {
         );
         out geom tags;
     """,
+    # `out body`, not `out tags`: the latter prints no coordinates, so every node
+    # was dropped and the layer came back empty. stop_position nodes are left out
+    # because they mark the same stop a second time, on the carriageway.
     "transit_stops": """
         [out:json][timeout:60];
         (
-          node["public_transport"="stop_position"]({bbox});
           node["highway"="bus_stop"]({bbox});
-          node["railway"="tram_stop"]({bbox});
+          node["railway"~"^(tram_stop|halt|station)$"]({bbox});
         );
-        out tags;
+        out body;
     """,
     "schools": """
         [out:json][timeout:60];
@@ -88,7 +95,7 @@ OVERPASS_TEMPLATES: dict[str, str] = {
     "trees": """
         [out:json][timeout:60];
         node["natural"="tree"]({bbox});
-        out tags;
+        out body;
     """,
     "parks_and_green": """
         [out:json][timeout:60];
@@ -387,7 +394,17 @@ class OSMOverpassConnector(BaseConnector):
             endpoint, data={"data": query}, headers=headers, timeout=180
         )
         response.raise_for_status()
-        return response.json()
+        data = response.json()
+        # Overpass reports a query that ran out of time or memory with HTTP 200,
+        # whatever elements it had so far (often none) and a top-level `remark`.
+        # Taken at face value that is a successful sync of an empty city, and it
+        # would overwrite a layer that had synced perfectly well before.
+        remark = str(data.get("remark") or "")
+        if "error" in remark.lower() or "timed out" in remark.lower():
+            raise OverpassIncompleteError(
+                _("Overpass stopped before finishing the query: %(remark)s") % {"remark": remark}
+            )
+        return data
 
     def test_connection(self, config, workspace=None):
         errors = self.validate_config(config)

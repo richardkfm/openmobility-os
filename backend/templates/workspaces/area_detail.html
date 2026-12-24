@@ -1,5 +1,5 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n l10n %}
+{% load i18n l10n omos_extras %}
 
 {% block title %}{{ area.name }} — {{ workspace.name }}{% endblock %}
 
@@ -92,6 +92,16 @@
     </div>
     {% endif %}
 
+    {% if plan.baseline.ungraded_injury_cases %}
+    <p class="mt-3 text-sm text-amber-900 rounded-md border border-amber-300 bg-amber-50 p-3">
+      {% blocktrans trimmed count n=plan.baseline.ungraded_injury_cases %}
+        {{ n }} further injury accident is not in this figure: the accident register does not say how serious it was. The real number of seriously injured people may be higher.
+      {% plural %}
+        {{ n }} further injury accidents are not in this figure: the accident register does not say how serious they were. The real number of seriously injured people may be higher.
+      {% endblocktrans %}
+    </p>
+    {% endif %}
+
     {% if not plan.baseline.robust %}
     <p class="mt-3 text-xs text-slate-500">
       {% blocktrans trimmed with n=plan.baseline.matched_cases min=plan.baseline.min_robust_cases %}
@@ -131,7 +141,7 @@
         <dd class="text-xl font-semibold">{{ sb.segments_insufficient_space|unlocalize }}</dd>
       </div>
     </dl>
-    <p class="mt-3 text-xs text-slate-400">{{ sb.note }}</p>
+    <p class="mt-3 text-xs text-slate-500">{{ sb.note }}</p>
     {% endwith %}
   </section>
 
@@ -163,10 +173,10 @@
         <tbody class="divide-y">
           {% for item in items %}
           <tr class="align-top">
-            <td class="py-2 pr-3 text-slate-400">{{ item.rank|unlocalize }}</td>
+            <td class="py-2 pr-3 text-slate-500">{{ item.rank|unlocalize }}</td>
             <td class="py-2 pr-3">
               <a href="{% url 'measure_detail' workspace.slug item.measure.slug %}"
-                 class="hover:underline">{% if LANGUAGE_CODE|slice:":2" == "en" and item.measure.title_en %}{{ item.measure.title_en }}{% else %}{{ item.measure.title_de }}{% endif %}</a>
+                 class="hover:underline">{{ item.measure|localized:"title" }}</a>
               {% if item.addresses_severe_harm %}
               <span class="ml-1 text-xs px-1.5 py-0.5 rounded bg-red-100 text-red-800">
                 {% trans "killed / seriously injured" %}
@@ -218,7 +228,15 @@
           </tr>
           {% empty %}
           <tr><td colspan="8" class="py-4 text-slate-500">
+            {% if plan.baseline.matched_cases %}
+            {% blocktrans trimmed count n=plan.baseline.matched_cases %}
+              No segment proposed. {{ n }} case is recorded here, but no rule in the catalogue suggests a change for it. This is a gap in the tool, not a sign that the area is safe.
+            {% plural %}
+              No segments proposed. {{ n }} cases are recorded here, but no rule in the catalogue suggests a change for them. This is a gap in the tool, not a sign that the area is safe.
+            {% endblocktrans %}
+            {% else %}
             {% trans "No segments proposed — this area has no recorded harm of the kind this target measures." %}
+            {% endif %}
           </td></tr>
           {% endfor %}
         </tbody>
@@ -230,10 +248,11 @@
   {% if cumulative %}
   <section class="rounded-lg border bg-white p-5">
     <h2 class="font-semibold mb-3">{% trans "How far each step gets you" %}</h2>
+    <p class="text-xs text-slate-500 mb-3">{% trans "Calculated with the planning figure for each measure. The real effect can be anywhere in the range given in the table above." %}</p>
     <ul class="flex flex-col gap-1.5">
       {% for step in cumulative %}
       <li class="flex items-center gap-3 text-xs">
-        <span class="w-6 text-slate-400 text-right">{{ step.rank|unlocalize }}</span>
+        <span class="w-6 text-slate-500 text-right">{{ step.rank|unlocalize }}</span>
         <span class="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
           <span class="block h-full bg-brand-500" style="width: {{ step.pct|unlocalize }}%"></span>
         </span>
@@ -288,7 +307,7 @@
       {% endfor %}
     </ul>
 
-    <p class="mt-4 text-xs text-slate-400 leading-relaxed">
+    <p class="mt-4 text-xs text-slate-500 leading-relaxed">
       {% blocktrans trimmed %}
         This is a projection built from published evidence applied to this area's own
         data — not a simulation of traffic and not a promise about any individual

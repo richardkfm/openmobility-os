@@ -107,6 +107,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     "django.contrib.gis",
     "rest_framework",
     "rest_framework_gis",
@@ -209,7 +210,25 @@ STATICFILES_DIRS = [BACKEND_DIR / "static"]
 MEDIA_URL = "media/"
 MEDIA_ROOT = REPO_ROOT / "mediafiles"
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
+
+# --- Cache ---
+# Map responses reach tens of megabytes and are cached per query string. The
+# default in-memory cache would hold up to 300 of them uncompressed in *each*
+# worker, which any visitor can fill by varying the URL. Files are compressed,
+# shared between workers and bounded.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": env("CACHE_DIR", default=str(REPO_ROOT / ".cache" / "omos")),
+        "OPTIONS": {"MAX_ENTRIES": 200},
+    }
+}
 
 # --- DRF ---
 REST_FRAMEWORK = {

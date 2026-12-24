@@ -13,8 +13,8 @@
   <form method="post" class="rounded-lg border bg-white p-6 flex flex-col gap-4">
     {% csrf_token %}
     <div>
-      <label class="block text-sm font-medium mb-1">{% trans "Admin token" %}</label>
-      <input name="token" type="password" required autofocus
+      <label for="admin-token" class="block text-sm font-medium mb-1">{% trans "Admin token" %}</label>
+      <input id="admin-token" name="token" type="password" required autofocus
              class="w-full rounded border px-3 py-2 text-sm">
     </div>
     <button type="submit" class="rounded bg-slate-900 text-white px-4 py-2 text-sm hover:bg-slate-700">

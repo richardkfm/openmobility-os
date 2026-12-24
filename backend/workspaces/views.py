@@ -13,6 +13,7 @@ from datasets.readiness import (
 from measures.accident_kpis import compute_accident_kpis
 from measures.models import Measure, MeasureScore
 from measures.scoring import compute_priority_score
+from measures.inputs import analysis_inputs
 from measures.effects import factors_for as effect_factors_for
 from measures.parking_estimate import drawing_params as parking_drawing_params
 from measures.parking_estimate import params_for as parking_estimate_params_for
@@ -31,7 +32,7 @@ def dashboard(request, workspace_slug: str):
         measures, key=lambda m: compute_priority_score(m, ws.scoring_weights), reverse=True
     )[:5]
     sources = ws.data_sources.all()
-    feature_sets = NormalizedFeatureSet.objects.filter(workspace=ws)
+    feature_sets = analysis_inputs(ws, ["accidents", "transit_stops", "transit_coverage"])
     transit_kpis = compute_transit_kpis(ws, feature_sets)
     accident_kpis = compute_accident_kpis(ws, feature_sets)
     return render(
@@ -155,6 +156,7 @@ def workspace_map(request, workspace_slug: str):
             "workspace": ws,
             "layers": layers,
             "layer_kinds": kind_values,
+            "measure_statuses": Measure.Status.choices,
             "mobility_gap_sources": mobility_gap_sources,
             "has_streets": has_streets,
             "has_cycling_gap_data": has_cycling_gap_data,
@@ -200,9 +202,14 @@ def measures_list(request, workspace_slug: str):
 
     measures = list(qs)
     weights = _strategy_weights(strategy, ws.scoring_weights)
-    ranked = sorted(
-        measures, key=lambda m: compute_priority_score(m, weights), reverse=True
-    )
+    # The number shown is the one the list is sorted by, so a reader can see why
+    # another strategy puts the same measures in a different order.
+    for measure in measures:
+        measure.priority = compute_priority_score(measure, weights)
+        measure.uses_demo_data = any(
+            item.get("is_demo") for item in (measure.evidence or {}).get("data_inputs", [])
+        )
+    ranked = sorted(measures, key=lambda m: m.priority, reverse=True)
 
     context = {
         "workspace": ws,
@@ -231,6 +238,12 @@ def measure_detail(request, workspace_slug: str, measure_slug: str):
     measure = get_object_or_404(Measure, workspace=ws, slug=measure_slug)
     scores = measure.scores.all()
     priority = compute_priority_score(measure, ws.scoring_weights)
+    evidence = dict(measure.evidence or {})
+    labels = dict(DataSource.LayerKind.choices)
+    data_inputs = [
+        {**item, "label": labels.get(item["layer_kind"], item["layer_kind"])}
+        for item in evidence.pop("data_inputs", [])
+    ]
     return render(
         request,
         "workspaces/measure_detail.html",
@@ -239,6 +252,12 @@ def measure_detail(request, workspace_slug: str, measure_slug: str):
             "measure": measure,
             "scores": scores,
             "priority_score": priority,
+            "evidence": evidence,
+            "data_inputs": data_inputs,
+            "uses_demo_data": any(item["is_demo"] for item in data_inputs),
+            "assumption_count": sum(1 for s in scores if s.is_assumption),
+            "measure_description": measure.description_localized(request.LANGUAGE_CODE)
+            or measure.description_en_md,
             "dimension_choices": dict(MeasureScore.Dimension.choices),
             "page_title": measure.title_localized(request.LANGUAGE_CODE),
         },

@@ -10,10 +10,18 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 from core.decorators import admin_required
-from core.middleware import SESSION_KEY
+from core.middleware import SESSION_KEY, session_fingerprint, token_matches
+from core.utils import safe_next_url
 
 from .geocoding import GeocodingError, geocode_place
 from .models import Workspace
+
+# First path segments the platform itself uses; a workspace with one of these
+# slugs could never be opened.
+RESERVED_SLUGS = frozenset(
+    {"about", "api", "django-admin", "i18n", "media", "methodology", "static", "workspaces"}
+    | {code for code, _name in settings.LANGUAGES}
+)
 
 
 def admin_login(request):
@@ -21,10 +29,13 @@ def admin_login(request):
     error = None
     if request.method == "POST":
         token = request.POST.get("token", "")
-        if settings.ADMIN_TOKEN and token == settings.ADMIN_TOKEN:
-            request.session[SESSION_KEY] = True
+        if token_matches(token):
+            request.session.cycle_key()
+            request.session[SESSION_KEY] = session_fingerprint()
             messages.success(request, _("Signed in as administrator."))
-            return redirect(request.GET.get("next") or reverse("platform_landing"))
+            return redirect(
+                safe_next_url(request, request.GET.get("next"), reverse("platform_landing"))
+            )
         error = _("Invalid admin token.")
 
     return render(
@@ -85,7 +96,12 @@ def wizard_create(request):
         messages.error(request, _("Name is required."))
         return redirect(reverse("workspace_new"))
 
-    slug = slugify(request.POST.get("slug") or name)[:80]
+    # A name in a non-Latin script slugifies to nothing; keep its own letters
+    # out of the URL but never create a workspace without an address.
+    slug = slugify(request.POST.get("slug") or name)[:80] or "workspace"
+    if slug in RESERVED_SLUGS:
+        messages.error(request, _("This slug is reserved. Please choose another one."))
+        return redirect(reverse("workspace_new"))
     if Workspace.objects.filter(slug=slug).exists():
         messages.error(request, _("A workspace with this slug already exists."))
         return redirect(reverse("workspace_new"))

@@ -23,10 +23,10 @@ center:
 
 description_de: |
   Utrecht ist die zweite reale Demo-Instanz von OpenMobility OS und zeigt,
-  wie die Plattform international funktioniert. Utrecht ist weltbekannt fuer
+  wie die Plattform international funktioniert. Utrecht ist weltbekannt für
   seine vorbildliche Radverkehrsinfrastruktur und ambitionierte
-  Mobilitaetspolitik. Alle Inhalte sind Beispieldaten. Fuer eine produktive
-  Nutzung muessen Quellen, Gewichtungen und Massnahmen von der Kommune
+  Mobilitätspolitik. Alle Inhalte sind Beispieldaten. Für eine produktive
+  Nutzung müssen Quellen, Gewichtungen und Maßnahmen von der Kommune
   validiert werden.
 description_en: |
   Utrecht is the second real-city demo workspace of OpenMobility OS, showing
@@ -43,7 +43,7 @@ goals:
     current_value: 60
     unit: "%"
     deadline_year: 2030
-    rationale_de: "Strategisches Ziel aus dem Mobiliteitsplan Utrecht 2040. Aktuell ca. 60 % (Rad 33 % + OeV 10 % + Fuss 17 %)."
+    rationale_de: "Strategisches Ziel aus dem Mobiliteitsplan Utrecht 2040. Aktuell ca. 60 % (Rad 33 % + ÖV 10 % + Fuß 17 %)."
     rationale_en: "Strategic target from Mobiliteitsplan Utrecht 2040. Currently ~60 % (bike 33 % + transit 10 % + walking 17 %)."
     source_url: https://www.utrecht.nl/bestuur-en-organisatie/beleid/mobiliteit/
 
@@ -51,12 +51,13 @@ goals:
     title_de: Vision Zero — keine Verkehrstoten bis 2035
     title_en: Vision Zero — zero road fatalities by 2035
     target_value: 0
-    current_value: 4
+    current_value: 7
     unit: "pro Jahr / per year"
+    direction: decrease
     deadline_year: 2035
-    rationale_de: "Niederlaendischer Strategisch Plan Verkeersveiligheid (SPV 2030). Utrecht hatte zuletzt ca. 4 Verkehrstote pro Jahr."
-    rationale_en: "Dutch Strategisch Plan Verkeersveiligheid (SPV 2030). Utrecht had ~4 fatalities per year in recent years."
-    source_url: https://www.rijksoverheid.nl/onderwerpen/verkeersveiligheid
+    rationale_de: "Niederländischer Strategisch Plan Verkeersveiligheid (SPV 2030). In der Gemeinde Utrecht registrierte BRON 2022 sechs, 2023 sieben und 2024 sieben tödliche Unfälle."
+    rationale_en: "Dutch Strategisch Plan Verkeersveiligheid (SPV 2030). In the municipality of Utrecht, BRON recorded six fatal accidents in 2022, seven in 2023 and seven in 2024."
+    source_url: https://www.rijksoverheid.nl/themas/verkeer-en-vervoer/verkeersveiligheid
 
   - code: bike_share_2030
     title_de: Radverkehrsanteil 40 % bis 2030
@@ -75,6 +76,7 @@ goals:
     target_value: 30
     current_value: 40
     unit: "%"
+    direction: decrease
     deadline_year: 2030
     rationale_de: "Mobiliteitsplan Utrecht und nationales Klimaatakkoord."
     rationale_en: "Mobiliteitsplan Utrecht and national Klimaatakkoord."
@@ -97,7 +99,7 @@ goals:
     target_value: 7.5
     current_value: 7.1
     unit: "Note / score (1–10)"
-    rationale_de: "Jaehrliche Erhebung des Fietsersbond. Skala 1–10 (hoeher = besser). Utrecht: 7,1."
+    rationale_de: "Jährliche Erhebung des Fietsersbond. Skala 1–10 (höher = besser). Utrecht: 7,1."
     rationale_en: "Annual Fietsersbond survey. Scale 1–10 (higher is better). Utrecht: 7.1."
     source_url: https://www.fietsersbond.nl/
 
@@ -198,9 +200,21 @@ data_sources:
     config:
       template: schools
 
+  # BRON — the national register of police-recorded accidents (Rijkswaterstaat).
+  # Once this source has synced, the invented demo accidents below disappear
+  # from the map and from every calculation.
+  - name: BRON — Registered road accidents 2022–2024
+    source_type: bron_nl
+    layer_kind: accidents
+    license: "Public domain"
+    attribution: "Rijkswaterstaat — BRON"
+    source_url: https://data.overheid.nl/dataset/9841-verkeersongevallen---bestand-geregistreerde-ongevallen-nederland
+    provenance: live
+    config:
+      layer: ongevallen_2022_2024
+
   # Demo accident data spread across 2021–2025 so the year filter on the map
-  # is meaningful out of the box. Replace with the BRON connector or a Dutch
-  # accident CSV for production use.
+  # is meaningful before the first sync of the BRON source above.
   - name: Demo — Accidents (illustrative data 2021–2025)
     source_type: manual
     layer_kind: accidents
@@ -334,11 +348,6 @@ data_sources:
             properties: {severity: minor,   year: 2025, date: "2025-10", time_of_day: day,     weather: dry,  involved_modes: ["car"],              vulnerable_road_user: false, intersection_type: none,       speed_limit: 30}
             geometry: {type: Point, coordinates: [5.1270, 52.0700]}
 
-  # Production: replace the demo source above by importing real BRON
-  # (Bestand geRegistreerde Ongevallen Nederland) data from Rijkswaterstaat.
-  # BRON is the Dutch national accident registry. Download CSV from:
-  # https://data.overheid.nl/ → search "BRON verkeersongevallen"
-
   # BikeMaps.org — global crowdsourced cycling-incident reports. Coverage in
   # the Netherlands varies; this source will yield zero features in regions
   # without community reporting — useful information for the operator.
@@ -419,9 +428,11 @@ data_sources:
   # operator has confirmed the live URLs. They are documented inline so
   # that fresh `docker compose up` never depends on third-party uptime.
   #
-  # NDOV Loket / OVapi — real-time GTFS for Netherlands public transit.
+  # NDOV Loket / OVapi — the national timetable, already used above. The
+  # real-time feed (https://gtfs.ovapi.nl/nl/tripUpdates.pb) needs a GTFS-RT
+  # parser, which OpenMobility OS does not have yet.
   #
-  # - name: OVapi — GTFS-RT Netherlands
+  # - name: OVapi — GTFS Netherlands
   #   source_type: gtfs
   #   layer_kind: transit_stops
   #   license: "CC0"
@@ -444,6 +455,23 @@ data_sources:
   #     portal_url: https://ckan.dataplatform.nl
   #     package_id: <package-id>
   #
+  # CBS — residents per 100 m square. Paging and the missing-value codes are
+  # handled by the WFS connector; the equity rule reads the column "Einwohner".
+  #
+  # - name: CBS — Vierkantstatistieken 100 m (2024)
+  #   source_type: wfs
+  #   layer_kind: population_grid
+  #   license: "CC BY 4.0"
+  #   attribution: "Centraal Bureau voor de Statistiek"
+  #   source_url: https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data
+  #   config:
+  #     url: https://service.pdok.nl/cbs/vierkantstatistieken100m/2024/wfs/v1_0
+  #     layer_name: vierkant_100m
+  #     bbox_axis_order: yx
+  #     keep_properties: [aantalInwoners, aantalInwoners0Tot15Jaar, aantalInwoners65JaarEnOuder]
+  #     property_rename: { aantalInwoners: Einwohner }
+  #     null_values: [-99997, -99995]
+  #
   # CBS StatLine — Dutch national statistics (demographics, modal split).
   #
   # - name: CBS — Bevolking per wijk
@@ -462,22 +490,22 @@ measures:
     category: public_space
     title_de: Autofreie Zone um den Domplein erweitern
     title_en: Expand the car-free zone around Domplein
-    summary_de: Erweiterung der autofreien Innenstadt auf angrenzende Strassen rund um Domplein, Oudegracht und Twijnstraat.
+    summary_de: Erweiterung der autofreien Innenstadt auf angrenzende Straßen rund um Domplein, Oudegracht und Twijnstraat.
     summary_en: Extend the existing car-free core around Dom Square to adjacent streets, creating a continuous pedestrian-cycling zone.
     effort_level: major
     status: proposed
     description_de_md: |
       ## Vorschlag
-      Erweiterung des Programms Autoluwe Binnenstad durch Fussgaengerzonen in den
-      Strassen rund um den Domplein, die Oudegracht und die Twijnstraat. Dadurch
-      entsteht eine zusammenhaengende autofreie Zone im historischen Stadtkern.
+      Erweiterung des Programms Autoluwe Binnenstad durch Fußgängerzonen in den
+      Straßen rund um den Domplein, die Oudegracht und die Twijnstraat. Dadurch
+      entsteht eine zusammenhängende autofreie Zone im historischen Stadtkern.
 
       ## Datenbasis
-      - OSM Radnetz und Strassennetz
-      - Verkehrszaehlungen der Gemeente Utrecht
+      - OSM Radnetz und Straßennetz
+      - Verkehrszählungen der Gemeente Utrecht
 
       ## Unsicherheiten
-      - Auswirkungen auf Anlieferverkehr und Einzelhandel muessen mit Stakeholdern
+      - Auswirkungen auf Anlieferverkehr und Einzelhandel müssen mit Stakeholdern
         abgestimmt werden.
     description_en_md: |
       ## Proposal
@@ -499,7 +527,7 @@ measures:
     category: bike_infra
     title_de: Ausbau Radverkehrskorridor Catharijnesingel–Maliebaan
     title_en: Catharijnesingel–Maliebaan cycling corridor upgrade
-    summary_de: Durchgehend geschuetzter Radweg von Catharijnesingel ueber Maliebaan bis De Uithof mit gesicherten Kreuzungen.
+    summary_de: Durchgehend geschützter Radweg von Catharijnesingel über Maliebaan bis De Uithof mit gesicherten Kreuzungen.
     summary_en: Upgrade the east-west cycling corridor from Catharijnesingel via Maliebaan to De Uithof with protected intersections and wider cycle paths.
     effort_level: major
     status: proposed
@@ -507,11 +535,11 @@ measures:
       ## Vorschlag
       Der Korridor Catharijnesingel – Maliebaan – De Uithof ist eine der wichtigsten
       Ost-West-Radachsen Utrechts. Breitere, baulich getrennte Radwege und gesicherte
-      Kreuzungen wuerden die Sicherheit und Kapazitaet deutlich erhoehen.
+      Kreuzungen würden die Sicherheit und Kapazität deutlich erhöhen.
 
       ## Datenbasis
       - OSM Radnetz (Overpass)
-      - Strassen mit Tempolimit
+      - Straßen mit Tempolimit
     description_en_md: |
       ## Proposal
       The Catharijnesingel–Maliebaan–De Uithof corridor is one of Utrecht's most
@@ -530,17 +558,17 @@ measures:
 
   - slug: school-zone-fietsstraten
     category: school_routes
-    title_de: Fahrradstrassen-Pilot an Schulen in Overvecht
+    title_de: Fahrradstraßen-Pilot an Schulen in Overvecht
     title_en: School zone fietsstraten (bicycle streets) pilot in Overvecht
-    summary_de: Umwidmung von Strassen an fuenf Grundschulen zu Fahrradstrassen mit zeitweiser Sperrung fuer Kfz-Verkehr.
+    summary_de: Umwidmung von Straßen an fünf Grundschulen zu Fahrradstraßen mit zeitweiser Sperrung für Kfz-Verkehr.
     summary_en: Convert streets near five primary schools to fietsstraten with timed car access restrictions during school hours.
     effort_level: quick_win
     status: proposed
     description_de_md: |
       ## Vorschlag
-      Pilotprojekt an fuenf Grundschulen in Overvecht mit zeitweiser Kfz-Sperrung
-      zu Schulbeginn und -ende. Overvecht ist ein Fokusgebiet fuer soziale
-      Gerechtigkeit — Kinder profitieren ueberproportional.
+      Pilotprojekt an fünf Grundschulen in Overvecht mit zeitweiser Kfz-Sperrung
+      zu Schulbeginn und -ende. Overvecht ist ein Fokusgebiet für soziale
+      Gerechtigkeit — Kinder profitieren überproportional.
     description_en_md: |
       ## Proposal
       Pilot at five primary schools in Overvecht with timed car restrictions at
@@ -561,7 +589,7 @@ measures:
     category: transit_frequency
     title_de: Uithoflijn Tram — Taktverdichtung auf 4 Minuten
     title_en: Uithoflijn tram — peak frequency to 4 minutes
-    summary_de: Erhoehung der Taktfrequenz der Uithoflijn (Linie 22) von 6 auf 4 Minuten in der Hauptverkehrszeit.
+    summary_de: Erhöhung der Taktfrequenz der Uithoflijn (Linie 22) von 6 auf 4 Minuten in der Hauptverkehrszeit.
     summary_en: Increase Uithoflijn (line 22) tram frequency from 6 to 4 minutes during peak hours, reducing overcrowding on the university corridor.
     effort_level: medium
     status: proposed
@@ -569,8 +597,8 @@ measures:
       ## Vorschlag
       Die Uithoflijn verbindet Utrecht Centraal mit dem Utrecht Science Park
       (De Uithof) und ist stark ausgelastet. Eine Taktverdichtung von 6 auf
-      4 Minuten in der HVZ wuerde Ueberfuellung reduzieren und die Attraktivitaet
-      des OeV steigern.
+      4 Minuten in der HVZ würde Überfüllung reduzieren und die Attraktivität
+      des ÖV steigern.
     description_en_md: |
       ## Proposal
       The Uithoflijn connects Utrecht Centraal to Utrecht Science Park (De Uithof)
@@ -591,16 +619,16 @@ measures:
     category: parking
     title_de: Ausbau P+R Leidsche Rijn und Abbau innerstädtischer Parkplätze
     title_en: Expand P+R Leidsche Rijn and reduce inner-city parking
-    summary_de: Verdopplung der P+R-Kapazitaet bei Leidsche Rijn Centrum bei gleichzeitiger Umwidmung von 500 Innenstadt-Parkplaetzen.
+    summary_de: Verdopplung der P+R-Kapazität bei Leidsche Rijn Centrum bei gleichzeitiger Umwidmung von 500 Innenstadt-Parkplätzen.
     summary_en: Double P+R capacity at Leidsche Rijn Centrum while converting 500 inner-city parking spaces to bike parking and public space.
     effort_level: major
     status: proposed
     description_de_md: |
       ## Vorschlag
-      Ausbau des P+R-Angebots am Stadtrand (Leidsche Rijn) als Anreiz fuer
+      Ausbau des P+R-Angebots am Stadtrand (Leidsche Rijn) als Anreiz für
       Pendler, das Auto vor der Stadt abzustellen. Gleichzeitig werden 500
-      Pkw-Stellplaetze in der Innenstadt in Fahrradabstellplaetze und
-      oeffentlichen Raum umgewandelt.
+      Pkw-Stellplätze in der Innenstadt in Fahrradabstellplätze und
+      öffentlichen Raum umgewandelt.
     description_en_md: |
       ## Proposal
       Expand P+R at the city edge (Leidsche Rijn) to intercept commuter car

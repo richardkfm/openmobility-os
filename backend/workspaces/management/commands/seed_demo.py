@@ -126,6 +126,7 @@ class Command(BaseCommand):
                     "target_value": g.get("target_value"),
                     "current_value": g.get("current_value"),
                     "unit": g.get("unit", ""),
+                    "direction": g.get("direction", "increase"),
                     "deadline_year": g.get("deadline_year"),
                     "rationale_de": g.get("rationale_de", ""),
                     "rationale_en": g.get("rationale_en", ""),

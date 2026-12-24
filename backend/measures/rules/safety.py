@@ -6,7 +6,8 @@ VRU (vulnerable road user) involvement to produce differentiated measures.
 
 from ._common import MeasureCandidate, score, select_by_layer
 
-_SEVERITY_WEIGHT = {"fatal": 3, "serious": 2, "minor": 1}
+# "injury": seriousness not published by the register; counted at the lowest weight.
+_SEVERITY_WEIGHT = {"fatal": 3, "serious": 2, "minor": 1, "injury": 1}
 
 
 def rule_accident_cluster(workspace, feature_sets):
@@ -20,13 +21,8 @@ def rule_accident_cluster(workspace, feature_sets):
 
     fatal = [a for a in accidents if _severity(a) == "fatal"]
     serious = [a for a in accidents if _severity(a) == "serious"]
-    minor = [a for a in accidents if _severity(a) == "minor"]
 
-    severity_score = (
-        len(fatal) * _SEVERITY_WEIGHT["fatal"]
-        + len(serious) * _SEVERITY_WEIGHT["serious"]
-        + len(minor) * _SEVERITY_WEIGHT["minor"]
-    )
+    severity_score = sum(_SEVERITY_WEIGHT.get(_severity(a), 0) for a in accidents)
 
     vru_accidents = [a for a in accidents if _is_vru(a)]
     vru_severe = [a for a in vru_accidents if _severity(a) in ("fatal", "serious")]

@@ -1,0 +1,13 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'de' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "Something went wrong" %} · OpenMobility OS</title>
+</head>
+<body style="font-family: system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.5; color: #0f172a; background: #f8fafc">
+  <h1 style="font-size: 1.5rem">{% trans "Something went wrong" %}</h1>
+  <p>{% trans "The server could not build this page. Please try again in a moment. If it keeps happening, tell the operator of this site." %}</p>
+  <p><a href="/" style="color: #047857">{% trans "Go to all cities" %}</a></p>
+</body>
+</html>

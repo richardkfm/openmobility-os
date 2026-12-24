@@ -39,9 +39,9 @@
            @omos:storyview.document="active = $event.detail.key; reading = $event.detail.reading; open = true"
            @omos:storyview-cleared.document="active = null; reading = ''"
            @omos:storyview-dismissed.document="active = null; reading = ''">
-        <button @click="open = !open" class="flex items-center justify-between w-full font-semibold text-xs uppercase tracking-wide text-slate-500">
+        <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="flex items-center justify-between w-full font-semibold text-xs uppercase tracking-wide text-slate-500">
           {% trans "Story views" %}
-          <span x-text="open ? '▲' : '▼'" class="text-slate-400"></span>
+          <span x-text="open ? '▲' : '▼'" class="text-slate-500"></span>
         </button>
         <div x-show="open && !active" class="flex flex-col gap-3 mt-2.5">
           {% if has_cycling_gap_data %}
@@ -54,7 +54,7 @@
               </span>
               {% trans "Cycling gap analysis" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "Overlays cycling accident clusters, protected lanes, and count stations." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "Overlays cycling accident clusters, protected lanes, and count stations." %}</p>
           </div>
           {% endif %}
           {% if has_safe_school_data %}
@@ -67,7 +67,7 @@
               </span>
               {% trans "Safe routes to school" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "Schools against nearby crashes and posted speed limits." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "Schools against nearby crashes and posted speed limits." %}</p>
           </div>
           {% endif %}
           {% if has_traffic_safety_data %}
@@ -80,7 +80,7 @@
               </span>
               {% trans "Traffic safety overview" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "City-wide accident density with speed limits and traffic counts." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "City-wide accident density with speed limits and traffic counts." %}</p>
           </div>
           {% endif %}
           {% if has_urban_heat_data %}
@@ -93,7 +93,7 @@
               </span>
               {% trans "Urban heat & shade" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "Sealed surfaces and heat corridors against green cover and trees." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "Sealed surfaces and heat corridors against green cover and trees." %}</p>
           </div>
           {% endif %}
           {% if has_flood_water_data %}
@@ -106,7 +106,7 @@
               </span>
               {% trans "Flood & water resilience" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "Water bodies and flood hazard against impervious, sealed ground." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "Water bodies and flood hazard against impervious, sealed ground." %}</p>
           </div>
           {% endif %}
           {% if has_cooling_green_data %}
@@ -119,7 +119,7 @@
               </span>
               {% trans "Cooling green network" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "Parks, trees and fresh-air corridors relative to where people live." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "Parks, trees and fresh-air corridors relative to where people live." %}</p>
           </div>
           {% endif %}
           {% if has_walkability_data %}
@@ -132,7 +132,7 @@
               </span>
               {% trans "Parking vs walking" %}
             </button>
-            <p class="text-xs text-slate-400 mt-1.5">{% trans "The cars a street stores against what the same street is like on foot." %}</p>
+            <p class="text-xs text-slate-500 mt-1.5">{% trans "The cars a street stores against what the same street is like on foot." %}</p>
           </div>
           {% endif %}
         </div>
@@ -161,10 +161,10 @@
            @omos:storyview.document="onStoryView($event.detail)"
            @omos:storyview-cleared.document="storyIndicator = null"
            @omos:storyview-dismissed.document="storyIndicator = null">
-        <button @click="open = !open"
+        <button type="button" @click="open = !open" :aria-expanded="open.toString()"
                 class="flex items-center justify-between w-full font-semibold text-xs uppercase tracking-wide text-slate-500">
           {% trans "Target areas" %}
-          <span x-text="open ? '▲' : '▼'" class="text-slate-400"></span>
+          <span x-text="open ? '▲' : '▼'" class="text-slate-500"></span>
         </button>
 
         <div x-show="open" class="mt-2.5 flex flex-col gap-2.5">
@@ -258,7 +258,7 @@
 
               <div class="flex gap-2">
                 <button type="submit"
-                        class="flex-1 px-3 py-1.5 rounded-lg bg-brand-600 text-white text-sm hover:bg-brand-700">
+                        class="flex-1 px-3 py-1.5 rounded-lg bg-brand-700 text-white text-sm hover:bg-brand-800">
                   {% trans "Create and plan" %}
                 </button>
                 <button type="button" @click="cancelDrawing()"
@@ -275,9 +275,9 @@
 
       {# Layer toggles — start collapsed on small screens so the map stays above the fold. #}
       <div class="rounded-lg border bg-white p-4" x-data="{ open: window.matchMedia('(min-width: 1024px)').matches }">
-        <button @click="open = !open" class="flex items-center justify-between w-full font-semibold text-sm">
+        <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="flex items-center justify-between w-full font-semibold text-sm">
           {% trans "Layers" %}
-          <span x-text="open ? '▲' : '▼'" class="text-slate-400 text-xs"></span>
+          <span x-text="open ? '▲' : '▼'" class="text-slate-500 text-xs"></span>
         </button>
         <div x-show="open" class="mt-3 flex flex-col gap-2 text-sm" id="layer-controls">
           {% for layer in layers %}
@@ -305,7 +305,7 @@
               </label>
               {% if layer.value != "accidents" %}
               <button type="button" @click="expanded = !expanded"
-                      class="shrink-0 text-slate-400 hover:text-slate-700 transition-colors"
+                      class="shrink-0 text-slate-500 hover:text-slate-700 transition-colors"
                       :class="expanded ? 'text-slate-700' : ''"
                       :title="'{% trans "Display options" %}'" :aria-expanded="expanded">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
@@ -329,7 +329,7 @@
                 <span class="text-slate-500 shrink-0">{% trans "Opacity" %}</span>
                 <input type="range" min="10" max="100" x-model.number="opacity"
                        @input="onOpacityInput()" class="flex-1 min-w-0">
-                <span class="text-slate-400 w-8 text-right" x-text="opacity + '%'"></span>
+                <span class="text-slate-500 w-8 text-right" x-text="opacity + '%'"></span>
               </label>
               <button type="button" @click="toggleFocus()"
                       :class="focused ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'"
@@ -339,7 +339,7 @@
             {% endif %}
           </div>
           {% empty %}
-          <p class="text-xs text-slate-400">{% trans "No layers available. Sync data sources first." %}</p>
+          <p class="text-xs text-slate-500">{% trans "No layers available. Sync data sources first." %}</p>
           {% endfor %}
           <label class="flex items-center gap-2 cursor-pointer mt-2 pt-2 border-t">
             <input type="checkbox" id="toggle-measures">
@@ -419,7 +419,7 @@
               <div class="flex justify-between text-xs text-slate-500">
                 <span>{% trans "Always available" %}</span><span>{% trans "Usually empty" %}</span>
               </div>
-              <p class="text-xs text-slate-400" x-show="samples > 0">
+              <p class="text-xs text-slate-500" x-show="samples > 0">
                 <span x-text="samples"></span> {% trans "snapshots in window" %}
               </p>
               <p class="text-xs text-amber-600" x-show="enabled && samples === 0">
@@ -431,8 +431,8 @@
 
           {# Parked cars — the space the city gives to cars at rest #}
           {% if has_parked_car_data %}
-          {# The bay geometry the bands are drawn to, from this workspace's own
-             catalogue, so the picture and the count come from one place. #}
+          {% comment %} The bay geometry the bands are drawn to, from this workspace's own
+             catalogue, so the picture and the count come from one place. {% endcomment %}
           {{ parked_car_drawing|json_script:"parked-car-drawing" }}
           <div class="pt-2 border-t mt-2" x-data="parkedCars()" x-init="init()">
             <label class="flex items-center gap-2 cursor-pointer">
@@ -452,8 +452,8 @@
                 <option value="public">{% trans "Car parks: public only" %}</option>
                 <option value="public,customers">{% trans "Car parks: public and customer" %}</option>
               </select>
-              {# The two sprites differ on purpose: a solid car was surveyed, a
-                 dashed outline is our assumption. Never let them read alike. #}
+              {% comment %} The two sprites differ on purpose: a solid car was surveyed, a
+                 dashed outline is our assumption. Never let them read alike. {% endcomment %}
               <div class="flex items-center gap-3 text-xs text-slate-600">
                 <span class="flex items-center gap-1">
                   <svg width="9" height="15" viewBox="0 0 14 24" aria-hidden="true">
@@ -470,13 +470,13 @@
                 </span>
               </div>
               <p class="text-xs text-slate-600" x-show="counts.total > 0" x-text="countsNote"></p>
-              <p class="text-xs text-slate-400">
+              <p class="text-xs text-slate-500">
                 {% trans "Every car in a band is one car space, drawn to scale. Zoom in to tell them apart." %}
               </p>
               <p class="text-xs text-amber-600" x-show="enabled && loaded && counts.total === 0">
                 {% trans "No parking data in this workspace yet — sync a kerbside or car-park layer." %}
               </p>
-              <p class="text-xs text-slate-400">
+              <p class="text-xs text-slate-500">
                 {% trans "Capacity, not occupancy: how many cars fit, not how many are parked right now." %}
               </p>
             </div>
@@ -496,9 +496,9 @@
                 <option value="classes">{% trans "Quality for people on foot" %}</option>
                 <option value="space_split">{% trans "Who gets the space" %}</option>
               </select>
-              {# The class strip is the key to the colours, in the order a
+              {% comment %} The class strip is the key to the colours, in the order a
                  street improves — and "not enough data" is one of the five,
-                 never a hidden sixth state. #}
+                 never a hidden sixth state. {% endcomment %}
               <div x-show="mode === 'classes'" class="grid gap-1">
                 <template x-for="row in classRows" :key="row.key">
                   <span class="flex items-center gap-1.5 text-xs text-slate-600">
@@ -508,7 +508,7 @@
                 </template>
               </div>
               <div x-show="mode === 'space_split'" class="flex flex-col gap-1">
-                <div class="h-1.5 rounded" style="background:linear-gradient(90deg,#7c3aed,#e2e8f0,#15803d)"></div>
+                <div class="h-1.5 rounded" :style="palette, `background:${walkSpaceGradient()}`"></div>
                 <div class="flex justify-between text-xs text-slate-500">
                   <span>{% trans "Parked cars" %}</span><span>{% trans "People on foot" %}</span>
                 </div>
@@ -516,17 +516,17 @@
               </div>
               <p class="text-xs text-slate-600" x-show="loaded && streets > 0" x-text="classedNote"></p>
               <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                {# Off by default and popup-only when on. A 0-100 number drawn
+                {% comment %} Off by default and popup-only when on. A 0-100 number drawn
                    over a street claims a precision that banded inputs cannot
                    carry — but hiding it entirely would make the class a black
-                   box, which principle 3 forbids. #}
+                   box, which principle 3 forbids. {% endcomment %}
                 <input type="checkbox" x-model="showScores" @change="setShowScores($event.target.checked)">
                 {% trans "Show numeric scores (in popups)" %}
               </label>
               <p class="text-xs text-amber-600" x-show="loaded && !layersUsed.footways">
                 {% trans "No footway layer is synced, so comfort is unknown and most streets stay grey. Sync footways to give them a class." %}
               </p>
-              <p class="text-xs text-slate-400">
+              <p class="text-xs text-slate-500">
                 {% trans "A faint line means the class rests on thin data. Grey is a gap in the survey, not a bad street." %}
               </p>
             </div>
@@ -585,7 +585,7 @@
         </div>
 
         {% if not has_streets %}
-        <p class="text-xs text-slate-400 mb-4">
+        <p class="text-xs text-slate-500 mb-4">
           {% trans "Tip: sync a streets layer in the Data hub to unlock the “Density lines” view, which colours streets by accident density." %}
         </p>
         {% else %}
@@ -596,7 +596,7 @@
             <span>{% trans "Low" %}</span>
             <span>{% trans "High" %}</span>
           </div>
-          <p class="text-slate-400 mt-1">{% trans "Score = fatal×3 + serious×2 + minor×1 per street." %}</p>
+          <p class="text-slate-500 mt-1">{% trans "Score = fatal×3 + serious×2 + minor×1 per street." %}</p>
           <p x-show="densityEmpty" class="text-amber-600 mt-1">
             {% trans "No accident segments for the current filters — widen the years/modes or import more accident data." %}
           </p>
@@ -618,6 +618,13 @@
             <span class="flex items-center gap-1.5">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-500"></span>
               {% trans "Serious" %}
+            </span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer" x-show="hasUngraded" x-cloak>
+            <input type="checkbox" x-model="severity.injury" @change="applyFilter()" class="accent-amber-600">
+            <span class="flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#d97706"></span>
+              {% trans "Injury, seriousness not published" %}
             </span>
           </label>
           <label class="flex items-center gap-2 cursor-pointer">
@@ -737,9 +744,9 @@
 
       {# Saved views — persisted to localStorage, no login required #}
       <div class="rounded-lg border bg-white p-4 text-sm" x-data="savedViews()" x-init="init()">
-        <button @click="open = !open" class="flex items-center justify-between w-full font-semibold text-sm">
+        <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="flex items-center justify-between w-full font-semibold text-sm">
           {% trans "Saved views" %}
-          <span x-text="open ? '▲' : '▼'" class="text-slate-400 text-xs"></span>
+          <span x-text="open ? '▲' : '▼'" class="text-slate-500 text-xs"></span>
         </button>
         <div x-show="open" class="mt-3">
           <div class="flex flex-col gap-1 mb-3">
@@ -749,7 +756,7 @@
                 <button @click="deleteView(v.timestamp)" class="text-xs text-slate-300 group-hover:text-red-400 hover:text-red-500 px-1">×</button>
               </div>
             </template>
-            <p x-show="views.length === 0" class="text-xs text-slate-400">{% trans "No saved views yet." %}</p>
+            <p x-show="views.length === 0" class="text-xs text-slate-500">{% trans "No saved views yet." %}</p>
           </div>
           <div class="flex gap-1.5">
             <input type="text" x-model="newName"
@@ -788,14 +795,14 @@
           <div class="rounded-lg border bg-white/95 backdrop-blur shadow-md p-1 text-xs"
                x-data="basemapSwitcher()" x-init="init()">
             <div class="flex rounded overflow-hidden border">
-              <button @click="set('light')"
+              <button type="button" :aria-pressed="(mode === 'light').toString()" @click="set('light')"
                       :class="mode === 'light' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'"
                       class="px-2.5 py-1 transition-colors">{% trans "Light" %}</button>
-              <button @click="set('dark')"
+              <button type="button" :aria-pressed="(mode === 'dark').toString()" @click="set('dark')"
                       :class="mode === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'"
                       class="px-2.5 py-1 border-l transition-colors">{% trans "Dark" %}</button>
               {% if map_tile_url_satellite %}
-              <button @click="set('satellite')"
+              <button type="button" :aria-pressed="(mode === 'satellite').toString()" @click="set('satellite')"
                       :class="mode === 'satellite' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'"
                       class="px-2.5 py-1 border-l transition-colors">{% trans "Satellite" %}</button>
               {% endif %}
@@ -843,7 +850,7 @@
               <span class="text-slate-700" x-text="row.label"></span>
             </span>
           </template>
-          <span x-show="rows.length === 0" class="text-slate-400">{% trans "Toggle a layer to see its colour here." %}</span>
+          <span x-show="rows.length === 0" class="text-slate-500">{% trans "Toggle a layer to see its colour here." %}</span>
         </div>
       </div>
 
@@ -855,8 +862,19 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ layer_kinds|json_script:"layer-kinds" }}
 <script>
 const WORKSPACE_SLUG = "{{ workspace.slug }}";
+const WORKSPACE_NAME = "{{ workspace.name|escapejs }}";
+const LANGUAGE = "{{ LANGUAGE_CODE|escapejs }}";
+// Reversed on the server, so the link keeps the reader's language.
+const MEASURE_URL = "{% url 'measure_detail' workspace.slug '__slug__' %}";
+// A failed request also carries JSON. Without this check a server error would
+// be drawn as a city with no data.
+function okJson(r) {
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
 // Tile URLs are JS-escaped rather than HTML-escaped: HTML escaping would turn
 // the "&" between query parameters (API keys, WMTS) into a literal "&amp;".
 const MAP_TILE_URL = "{{ map_tile_url|escapejs }}";
@@ -875,7 +893,7 @@ const MAP_LIGHT_STYLE = "{{ map_light_style }}";
 const MAP_DARK_STYLE = "{{ map_dark_style }}";
 const MAP_VECTOR_STYLE_URL_LIGHT = "{{ map_vector_style_url_light|escapejs }}";
 const MAP_VECTOR_STYLE_URL_DARK = "{{ map_vector_style_url_dark|escapejs }}";
-const LAYER_KINDS = {{ layer_kinds|pprint|safe }};
+const LAYER_KINDS = JSON.parse(document.getElementById("layer-kinds").textContent);
 // value → translated label, built from the server-side `layers` context so the
 // legend stays gettext-correct and city-agnostic (no hardcoded copy in JS).
 const LAYER_LABELS = {
@@ -958,6 +976,9 @@ const HEAT_CORRIDOR_PAINT = [
   "fresh_air", FRESH_AIR_COLOR,
   LAYER_STYLE.heat_corridors.color   // default: heat island (warm)
 ];
+
+// Shared by the map paint and the legend, so the two cannot drift apart.
+const ACCIDENT_COLORS = { fatal: "#991b1b", serious: "#f97316", injury: "#d97706", minor: "#fbbf24" };
 
 // Status → color mapping for the Measure Pipeline display mode.
 const MEASURE_STATUS_COLORS = {
@@ -1493,6 +1514,7 @@ requestAnimationFrame(() => map.resize());
 window.addEventListener("omos:themechange", function () {
   if (readBasemapMode() === "auto") applyBasemap("auto", false);
 });
+window.addEventListener("omos:basemapchange", () => { if (_mapReady) refreshWalkColors(); });
 
 // Keep the map sized to the viewport on resize and device rotation. In
 // fullscreen the shell's flex layout sizes the map instead (components.css),
@@ -1757,13 +1779,24 @@ function registerMapIcons() {
 // listed in the legend. Dropping those streets would let a city nobody has
 // surveyed pass for a city with nothing wrong.
 const WALK_CLASS_ORDER = ["comfortable", "usable", "tight", "hostile", "unknown"];
-const WALK_CLASS_COLORS = {
-  comfortable: "#15803d",
-  usable: "#84cc16",
-  tight: "#f59e0b",
-  hostile: "#dc2626",
-  unknown: "#cbd5e1",
+// Blue to brown instead of green to red: the four classes stay apart for people
+// with colour-vision deficiencies. The dark map gets its own set, on which
+// "unknown" is the quietest colour, not the brightest.
+const WALK_PALETTES = {
+  light: { comfortable: "#08519c", usable: "#4292c6", tight: "#e07b00", hostile: "#7f2704", unknown: "#8a8f98" },
+  dark: { comfortable: "#c6dbef", usable: "#4fa3e3", tight: "#fdae6b", hostile: "#f0510b", unknown: "#6b7280" },
 };
+const walkPalette = () => WALK_PALETTES[resolveBasemap(readBasemapMode()) === "light" ? "light" : "dark"];
+const WALK_CLASS_COLORS = { ...walkPalette() };
+function refreshWalkColors() {
+  Object.assign(WALK_CLASS_COLORS, walkPalette());
+  if (map.getLayer("walkability-line")) {
+    map.setPaintProperty("walkability-line", "line-color",
+      walkabilityState.mode === "space_split" ? walkSpaceColorExpr() : walkClassColorExpr());
+  }
+  document.dispatchEvent(new CustomEvent("omos:layerschanged"));
+  document.dispatchEvent(new CustomEvent("omos:walkcolors"));
+}
 const WALK_CLASS_LABELS = {
   comfortable: "{% trans "Comfortable on foot" %}",
   usable: "{% trans "Usable on foot" %}",
@@ -1793,7 +1826,7 @@ const WALK_FACTOR_LABELS = {
 };
 // The space-split ramp deliberately reuses the parked-car purple at one end, so
 // the two halves of the Parking vs Walking view rhyme rather than compete.
-const WALK_SPACE_GRADIENT = "linear-gradient(90deg,#7c3aed,#e2e8f0,#15803d)";
+const walkSpaceGradient = () => `linear-gradient(90deg,#7c3aed,#e2e8f0,${WALK_CLASS_COLORS.comfortable})`;
 const WALK_SPACE_LABEL = "{% trans "Street space: parked cars ↔ people on foot" %}";
 const WALK_UNKNOWN_SPACE_LABEL = "{% trans "Widths not tagged" %}";
 
@@ -1837,8 +1870,8 @@ function walkSpaceColorExpr() {
 const WALK_CONFIDENCE_OPACITY = [
   "match", ["get", "confidence"],
   "high", 0.95,
-  "medium", 0.6,
-  0.35,
+  "medium", 0.8,
+  0.65,
 ];
 
 function walkOpacityExpr(mode) {
@@ -1850,6 +1883,25 @@ function walkOpacityExpr(mode) {
     0.3,
   ];
 }
+
+const ACCIDENT_LABELS = {
+  fatal: "{% trans "Fatal accident" %}",
+  serious: "{% trans "Accident with serious injuries" %}",
+  minor: "{% trans "Accident with minor injuries" %}",
+  injury: "{% trans "Accident with injuries (seriousness not published)" %}",
+  near_miss: "{% trans "Near miss" %}",
+  cyclist: "{% trans "Cyclists" %}",
+  pedestrian: "{% trans "Pedestrians" %}",
+  car: "{% trans "Car" %}",
+  truck: "{% trans "Truck" %}",
+  motorcycle: "{% trans "Motorcycle" %}",
+  bus: "{% trans "Bus" %}",
+  scooter: "{% trans "Scooter" %}",
+  moped: "{% trans "Moped" %}",
+  motorbike: "{% trans "Motorcycle" %}",
+  other: "{% trans "Other" %}",
+  tram: "{% trans "Tram" %}",
+};
 
 function escHtml(s) {
   const el = document.createElement("span");
@@ -1900,12 +1952,29 @@ function ensureLayerLoaded(kind) {
   return loading;
 }
 
+// Layers mix geometry types. Without this filter MapLibre closes every street
+// from end to end and fills the result as if it were an area.
+const IS_AREA = ["==", ["geometry-type"], "Polygon"];
+
+// Points stay above lines and areas whatever order the layers arrive in, so a
+// crash never disappears under the street it happened on.
+function raisePointLayers() {
+  map.getStyle().layers
+    .filter(l => !isBasemapLayer(l.id) && (l.type === "circle" || l.type === "symbol"))
+    .map(l => l.id)
+    .sort((a, b) => (a === "accidents-circle") - (b === "accidents-circle"))
+    .forEach(id => map.moveLayer(id));
+}
+
 function addGeoJsonLayer(id, url, color) {
   setLayerLoading(1);
   markLayerFailed(id, false);
   return fetch(url)
-    .then(r => r.json())
+    .then(okJson)
     .then(fc => {
+      if (id === "accidents") {
+        accidentsState.hasUngraded = (fc.features || []).some(f => f.properties?.severity === "injury");
+      }
       // Normalise a numeric `_year` on bike-infra features (from the connector's
       // `year`, or a passed-through `start_date` / `opening_date` on CSV/GeoJSON
       // imports) so the renderer can flag lanes added after the accident period.
@@ -1992,13 +2061,15 @@ function addGeoJsonLayer(id, url, color) {
               "match", ["get", "severity"],
               "fatal", 9,
               "serious", 6,
+              "injury", 5,
               4
             ],
             "circle-color": [
               "match", ["get", "severity"],
-              "fatal",   "#991b1b",
-              "serious", "#f97316",
-              "#fbbf24"
+              "fatal",   ACCIDENT_COLORS.fatal,
+              "serious", ACCIDENT_COLORS.serious,
+              "injury", ACCIDENT_COLORS.injury,
+              ACCIDENT_COLORS.minor
             ],
             "circle-opacity": 0.85,
             "circle-stroke-width": 1,
@@ -2008,13 +2079,29 @@ function addGeoJsonLayer(id, url, color) {
 
         // Popup on circle click
         map.on("click", "accidents-circle", (e) => {
-          const props = e.features[0].properties;
-          const content = Object.entries(props).slice(0, 8)
-            .map(([k, v]) => `<dt class="font-medium">${escHtml(k)}</dt><dd class="ml-2 text-slate-600">${escHtml(v)}</dd>`)
+          const p = e.features[0].properties;
+          const known = (v) => v !== undefined && v !== null && v !== "" && v !== "null";
+          let modes = p.involved_modes;
+          try { modes = JSON.parse(modes); } catch (_) { /* already plain text */ }
+          if (Array.isArray(modes)) modes = modes.map(m => ACCIDENT_LABELS[m] || m).join(", ");
+          const rows = [
+            ["{% trans "Date" %}", known(p.date) ? String(p.date).slice(0, 10) : p.year],
+            ["{% trans "Involved" %}", modes],
+            ["{% trans "Speed limit" %}", known(p.speed_limit) ? `${p.speed_limit} km/h` : ""],
+          ].filter(([, v]) => known(v))
+            .map(([k, v]) => `<dt class="font-medium">${k}</dt><dd class="ml-2 text-slate-600">${escHtml(v)}</dd>`)
             .join("");
+          const title = ACCIDENT_LABELS[p.incident_type === "near_miss" ? "near_miss" : p.severity]
+            || "{% trans "Accident" %}";
+          // A crowd report is not a police record, and the popup is the only
+          // place a reader looking at a single dot can find that out.
+          const origin = p.data_origin === "crowdsourced"
+            ? `<p class="mt-1 text-amber-800">{% trans "Reported by the public, not a police record. Not counted in the accident figures." %}</p>`
+            : "";
           new maplibregl.Popup()
             .setLngLat(e.lngLat)
-            .setHTML(`<dl class="text-xs grid gap-0.5">${content}</dl>`)
+            .setHTML(`<div class="text-xs"><div class="font-semibold">${escHtml(title)}</div>` +
+                     `<dl class="grid gap-0.5 mt-1">${rows}</dl>${origin}</div>`)
             .addTo(map);
         });
 
@@ -2062,9 +2149,9 @@ function addGeoJsonLayer(id, url, color) {
               `<div class="font-semibold">${escHtml(p.street_name || "{% trans "Unnamed street" %}")}</div>` +
               `<div>{% trans "Accidents" %}: ${escHtml(p.accident_count)}</div>` +
               `<div>{% trans "Score" %}: ${escHtml(p.severity_score)} ` +
-              `(${escHtml(p.fatal)}×3 / ${escHtml(p.serious)}×2 / ${escHtml(p.minor)}×1)</div>` +
+              `(${escHtml(p.fatal)}×3 / ${escHtml(p.serious)}×2 / ${escHtml((p.minor || 0) + (p.injury || 0))}×1)</div>` +
               (modeRows ? `<div class="text-slate-600">${modeRows}</div>` : "") +
-              `<div class="text-slate-400">{% trans "Snapped within" %} ${escHtml(p.snap_radius_m)} m</div>` +
+              `<div class="text-slate-500">{% trans "Snapped within" %} ${escHtml(p.snap_radius_m)} m</div>` +
               `</div>`
             )
             .addTo(map);
@@ -2086,10 +2173,10 @@ function addGeoJsonLayer(id, url, color) {
             paint: { "line-color": MEASURE_STATUS_PAINT, "line-width": 3.5, "line-opacity": 0.9 } });
         }
         if (types.has("Polygon") || types.has("MultiPolygon")) {
-          map.addLayer({ id: "measures-fill", type: "fill", source: "measures",
+          map.addLayer({ id: "measures-fill", type: "fill", source: "measures", filter: IS_AREA,
             layout: { visibility: startVis },
             paint: { "fill-color": MEASURE_STATUS_PAINT, "fill-opacity": 0.35 } });
-          map.addLayer({ id: "measures-outline", type: "line", source: "measures",
+          map.addLayer({ id: "measures-outline", type: "line", source: "measures", filter: IS_AREA,
             layout: { visibility: startVis },
             paint: { "line-color": MEASURE_STATUS_PAINT, "line-width": 1.5, "line-opacity": 0.8 } });
         }
@@ -2109,7 +2196,7 @@ function addGeoJsonLayer(id, url, color) {
           if (!map.getLayer(lid)) return;
           map.on("click", lid, (e) => {
             const p = e.features[0].properties;
-            const detailUrl = `/${WORKSPACE_SLUG}/measures/${escHtml(p.slug)}/`;
+            const detailUrl = MEASURE_URL.replace("__slug__", encodeURIComponent(p.slug));
             const statusColor = MEASURE_STATUS_COLORS[p.status] || "#6366f1";
             new maplibregl.Popup()
               .setLngLat(e.lngLat)
@@ -2117,7 +2204,7 @@ function addGeoJsonLayer(id, url, color) {
                 `<div class="text-xs grid gap-1.5" style="max-width:220px">` +
                 `<div class="font-semibold leading-snug">${escHtml(p.title)}</div>` +
                 `<div class="flex flex-wrap gap-1">` +
-                `<span class="px-1.5 py-0.5 rounded text-white text-xs leading-none" style="background:${statusColor}">${escHtml(p.status)}</span>` +
+                `<span class="px-1.5 py-0.5 rounded text-white text-xs leading-none" style="background:${statusColor}">${escHtml(MEASURE_STATUS_LABELS[p.status] || p.status)}</span>` +
                 `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-xs leading-none">${escHtml(p.effort_level)}</span>` +
                 `</div>` +
                 (p.summary ? `<div class="text-slate-600 leading-snug">${escHtml(p.summary)}</div>` : "") +
@@ -2218,14 +2305,15 @@ function addGeoJsonLayer(id, url, color) {
             applyBikeEraFilter();
           }
         }
-        if (types.has("Polygon") || types.has("MultiPolygon")) {
+        const isLineKind = (LAYER_STYLE[id] || {}).geom === "line";
+        if ((types.has("Polygon") || types.has("MultiPolygon")) && !isLineKind) {
           // heat_corridors mixes heat islands and fresh-air corridors in one
           // layer, coloured per-feature; every other area layer is flat-coloured.
           const areaColor = id === "heat_corridors" ? HEAT_CORRIDOR_PAINT : color;
-          map.addLayer({ id: id + "-fill", type: "fill", source: id,
+          map.addLayer({ id: id + "-fill", type: "fill", source: id, filter: IS_AREA,
             layout: { visibility: startVis },
             paint: { "fill-color": areaColor, "fill-opacity": 0.25 } });
-          map.addLayer({ id: id + "-outline", type: "line", source: id,
+          map.addLayer({ id: id + "-outline", type: "line", source: id, filter: IS_AREA,
             layout: { visibility: startVis },
             paint: { "line-color": areaColor, "line-width": 1, "line-opacity": 0.6 } });
         }
@@ -2285,6 +2373,7 @@ function addGeoJsonLayer(id, url, color) {
         // Re-apply any viewer-saved display mode / opacity now the sublayers exist.
         applyStoredLayerSettings(id);
       }
+      raisePointLayers();
     })
     .catch(err => {
       console.warn("Layer failed to load:", id, err);
@@ -2414,12 +2503,15 @@ map.on("load", () => {
     layout: { visibility: "none" },
     paint: {
       "fill-color": [
-        "interpolate", ["linear"], ["coalesce", ["get", "score"], 0],
-        0,   "#dbeafe",
-        25,  "#93c5fd",
-        50,  "#f97316",
-        75,  "#dc2626",
-        100, "#7f1d1d"
+        "case", ["==", ["typeof", ["get", "score"]], "number"],
+        ["interpolate", ["linear"], ["to-number", ["get", "score"]],
+          0,   "#dbeafe",
+          25,  "#93c5fd",
+          50,  "#f97316",
+          75,  "#dc2626",
+          100, "#7f1d1d"],
+        // No measure touches this district: nothing is known, which is not "low".
+        "#8a8f98"
       ],
       "fill-opacity": 0.55,
     },
@@ -2443,7 +2535,9 @@ map.on("load", () => {
       .setHTML(
         `<div class="text-xs grid gap-0.5">` +
         `<div class="font-semibold">${escHtml(p.district_name)}</div>` +
-        `<div>{% trans "Score" %}: ${escHtml(p.score)}/100</div>` +
+        (typeof p.score === "number"
+          ? `<div>{% trans "Score" %}: ${escHtml(p.score)}/100</div>`
+          : `<div>{% trans "No measures here yet, so no score" %}</div>`) +
         `<div class="text-slate-500">${escHtml(p.measure_count)} {% trans "measures" %}</div>` +
         `</div>`
       )
@@ -2562,6 +2656,20 @@ map.on("load", () => {
       }
     }
 
+    // The factors behind the class, best to worst, so the colour can be checked
+    // against what a person sees standing there.
+    let factors = p.factors;
+    if (typeof factors === "string") {
+      try { factors = JSON.parse(factors); } catch (_) { factors = {}; }
+    }
+    Object.entries(factors || {})
+      .filter(([, f]) => f && typeof f.value === "number")
+      .sort((a, b) => b[1].value - a[1].value)
+      .forEach(([key, f]) => {
+        const word = f.value >= 0.7 ? WALK_BAND_LABELS.good : f.value >= 0.4 ? WALK_BAND_LABELS.fair : WALK_BAND_LABELS.poor;
+        rows.push(`<div>${escHtml(WALK_FACTOR_LABELS[key] || key)}: <span class="font-medium">${escHtml(word)}</span></div>`);
+      });
+
     // What the score could not see. Naming it is the point: an unclassed street
     // is a survey gap someone can go and close, not a verdict on the street.
     // MapLibre hands array properties back as JSON strings, so the list has to
@@ -2590,7 +2698,7 @@ map.on("load", () => {
         .replace("%(safety)s", fmt(p.safety))
         .replace("%(comfort)s", fmt(p.comfort))
         .replace("%(coverage)s", fmt(p.coverage));
-      rows.push(`<div class="text-slate-400">${escHtml(t)}</div>`);
+      rows.push(`<div class="text-slate-500">${escHtml(t)}</div>`);
     }
 
     walkPopup
@@ -2765,7 +2873,7 @@ map.on("load", () => {
         (p.name ? `<div>${escHtml(p.name)}</div>` : "") +
         `<div>${count}</div>` +
         rows.map(r => `<div class="text-slate-500">${escHtml(r)}</div>`).join("") +
-        `<div class="text-slate-400">{% trans "Capacity, not occupancy." %}</div>` +
+        `<div class="text-slate-500">{% trans "Capacity, not occupancy." %}</div>` +
         `</div>`
       )
       .addTo(map);
@@ -2794,12 +2902,18 @@ map.on("load", () => {
   });
 });
 
+// The active accident filter in words, for the exported image. Kept up to date
+// by the filter component; empty while everything is shown.
+let _accidentFilterText = "";
+const accidentFilterText = () => _accidentFilterText;
+
 // Alpine.js component for the accident filter panel
 function accidentFilter() {
   return {
     enabled: false,       // mirrors the accidents layer toggle; panel x-shows on it
     viewMode: "circles",
-    severity: { fatal: true, serious: true, minor: true },
+    severity: { fatal: true, serious: true, injury: true, minor: true },
+    hasUngraded: false,   // register reports injuries without a grade
     modes: { cyclist: false, pedestrian: false, car: false, truck: false },
     availableYears: [],   // discovered from loaded accident features (desc)
     years: [],            // currently selected years; defaults to the most recent 3
@@ -2813,6 +2927,7 @@ function accidentFilter() {
       this.enabled = accidentsState.enabled;
       document.addEventListener("omos:layerschanged", () => {
         this.enabled = accidentsState.enabled;
+        this.hasUngraded = !!accidentsState.hasUngraded;
         // Saved views and story-view clears restore visibility wholesale and
         // update accidentsState.mode — follow it so the Circles/Heatmap/Density
         // buttons never contradict the map. Density data is fetched on demand,
@@ -2906,7 +3021,7 @@ function accidentFilter() {
 
       const url = `/api/v1/workspaces/${WORKSPACE_SLUG}/accident-density/?${params.toString()}`;
       fetch(url)
-        .then(r => r.json())
+        .then(okJson)
         .then(fc => {
           src.setData(fc);
           this.densityEmpty = !(fc.features && fc.features.length);
@@ -2914,7 +3029,19 @@ function accidentFilter() {
         .catch(() => { this.densityEmpty = true; });
     },
 
+    _describeFilter() {
+      const parts = [];
+      const grades = accidentsState.hasUngraded ? ["fatal", "injury"] : ["fatal", "serious", "minor"];
+      const on = grades.filter(g => this.severity[g]);
+      if (on.length < grades.length) parts.push(on.map(g => ACCIDENT_LABELS[g]).join(", "));
+      const modes = Object.entries(this.modes).filter(([, m]) => m).map(([k]) => ACCIDENT_LABELS[k] || k);
+      if (modes.length) parts.push(modes.join(", "));
+      if (this.years.length) parts.push([...this.years].sort().join(", "));
+      return parts.length ? "{% trans "Accidents shown" %}: " + parts.join(" · ") : "";
+    },
+
     applyFilter() {
+      _accidentFilterText = this._describeFilter();
       // Density mode re-aggregates server-side rather than client-side setFilter.
       if (this.viewMode === "density") {
         this.fetchDensity();
@@ -2967,7 +3094,7 @@ function accidentFilter() {
     },
 
     resetFilter() {
-      this.severity = { fatal: true, serious: true, minor: true };
+      this.severity = { fatal: true, serious: true, injury: true, minor: true };
       this.modes = { cyclist: false, pedestrian: false, car: false, truck: false };
       if (this.availableYears.length > 0) {
         this.years = this.availableYears.slice(0, 3);
@@ -3073,7 +3200,7 @@ function areaTargets() {
       });
       if (this.showAreas) {
         fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/focus-areas/`)
-          .then(r => r.json())
+          .then(okJson)
           .then(fc => { const src = map.getSource("focus-areas"); if (src) src.setData(fc); })
           .catch(() => {});
       }
@@ -3307,7 +3434,7 @@ const STORY_VIEWS = {
     // Derived overlays are not layer kinds, so they come on through the
     // registry rather than through a `.layer-toggle` checkbox.
     derived: ["walkability", "parked-cars"],
-    reading: "{% trans "Purple cars are the space the city gives to cars at rest — solid where OpenStreetMap records parking, dashed outline where we assumed it. Underneath, each street is coloured by what it is like on foot: green is comfortable, amber is tight, red is hostile, and pale grey means nobody has surveyed enough of it to say. A street thick with cars and drawn red or amber is one where the kerb is winning; a pale grey street is a survey gap to close before the argument can be made at all." %}",
+    reading: "{% trans "Purple cars are the space the city gives to cars at rest — solid where OpenStreetMap records parking, dashed outline where we assumed it. Underneath, each street is coloured by what it is like on foot: blue is comfortable, orange is tight, brown is hostile, and grey means nobody has surveyed enough of it to say. A street thick with cars and drawn orange or brown is one where the kerb is winning; a grey street is a survey gap to close before the argument can be made at all." %}",
   },
 };
 
@@ -3368,8 +3495,13 @@ function activateStoryView(key) {
   });
 
   _storyActive = key;
+  // The reading talks about what the map shows. If part of that is invented,
+  // the reader has to hear it first.
+  const shownKinds = [...cfg.layers, ...(cfg.accidents ? ["accidents"] : [])];
+  const reading = (shownKinds.some(k => DEMO_KINDS.has(k))
+    ? "{% trans "Part of this view uses example data, so do not draw conclusions from it." %} " : "") + cfg.reading;
   document.dispatchEvent(new CustomEvent("omos:storyview", { detail: {
-    key, accidents: cfg.accidents || null, modes: cfg.accidentModes || [], reading: cfg.reading,
+    key, accidents: cfg.accidents || null, modes: cfg.accidentModes || [], reading,
     indicator: cfg.indicator || null,
   } }));
   document.dispatchEvent(new CustomEvent("omos:layerschanged"));
@@ -3472,8 +3604,11 @@ function measureFilter() {
       const filter = clauses.length === 0 ? null
         : clauses.length === 1 ? clauses[0]
         : ["all", ...clauses];
-      ["measures-circle", "measures-line", "measures-fill", "measures-outline"].forEach(id => {
+      ["measures-circle", "measures-line"].forEach(id => {
         if (map.getLayer(id)) map.setFilter(id, filter);
+      });
+      ["measures-fill", "measures-outline"].forEach(id => {
+        if (map.getLayer(id)) map.setFilter(id, filter ? ["all", IS_AREA, filter] : IS_AREA);
       });
     },
 
@@ -3519,7 +3654,7 @@ function districtScores() {
         const params = new URLSearchParams();
         if (this.dimension) params.set("dimension", this.dimension);
         fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/district-scores/?${params.toString()}`)
-          .then(r => r.json())
+          .then(okJson)
           .then(fc => src.setData(fc))
           .catch(() => {});
       }, 200);
@@ -3594,7 +3729,7 @@ function mobilityGaps() {
         if (this.weekdays) params.set("weekdays", this.weekdays);
         if (this.formFactor) params.set("form_factors", this.formFactor);
         fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/shared-mobility-gaps/?${params.toString()}`)
-          .then(r => r.json())
+          .then(okJson)
           .then(fc => {
             this.samples = fc.samples || 0;
             src.setData(fc);
@@ -3735,7 +3870,7 @@ function parkedCars() {
         const key = params.toString();
         if (this._fetched[key]) return;
         fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/parked-cars/?${params.toString()}`)
-          .then(r => r.json())
+          .then(okJson)
           .then(fc => {
             this._fetched[key] = true;
             this.counts = fc.counts || { total: 0, surveyed: 0, modelled: 0 };
@@ -3755,6 +3890,7 @@ function parkedCars() {
 // switching mode repaints what is already on screen rather than fetching again.
 function walkability() {
   return {
+    palette: 0,
     enabled: false,
     mode: "classes",
     showScores: false,
@@ -3779,6 +3915,7 @@ function walkability() {
 
       document.addEventListener("omos:storyview", () => this._restore());
       document.addEventListener("omos:storyview-cleared", () => this._restore());
+      document.addEventListener("omos:walkcolors", () => { this.palette++; });
       registerDerivedLayer("walkability", {
         activate: () => this._setEnabled(true),
         deactivate: () => this._setEnabled(false),
@@ -3810,6 +3947,7 @@ function walkability() {
     },
 
     get classRows() {
+      void this.palette; // re-read the colours when the basemap changes
       return WALK_CLASS_ORDER.map(key => ({
         key,
         color: WALK_CLASS_COLORS[key],
@@ -3907,7 +4045,7 @@ function walkability() {
         const key = "all";
         if (this._fetched[key]) return;
         fetch(`/api/v1/workspaces/${WORKSPACE_SLUG}/walkability/`)
-          .then(r => r.json())
+          .then(okJson)
           .then(fc => {
             this._fetched[key] = true;
             this.counts = fc.counts || {};
@@ -4151,16 +4289,36 @@ function _legendShapeFor(s) {
   if (s.point === "icon") return "icon";
   return "dot";
 }
+// Layers whose data is made up for demonstration. Said in the legend because the
+// exported image carries the legend and nothing else from this page.
+const DEMO_KINDS = new Set([{% for layer in layers %}{% if layer.provenance.level == 'demo' %}"{{ layer.value }}",{% endif %}{% endfor %}]);
+const demoSuffix = (kind) => DEMO_KINDS.has(kind) ? " ({% trans "example data" %})" : "";
+const SPEED_LEGEND = [
+  ["30", "#16a34a", "{% trans "30 km/h or less" %}"],
+  ["50", "#f97316", "{% trans "50 km/h" %}"],
+  ["70", "#dc2626", "{% trans "70 km/h" %}"],
+  ["100", "#7f1d1d", "{% trans "100 km/h or more" %}"],
+  ["none", "#94a3b8", "{% trans "Speed limit not recorded" %}"],
+];
+const MEASURE_STATUS_LABELS = {
+  {% for value, label in measure_statuses %}"{{ value }}": "{{ label|escapejs }}",
+  {% endfor %}
+};
+
 // The accidents layer changes look with its view mode (circles / heatmap /
 // density), so its legend entry has to follow accidentsState, not LAYER_STYLE.
-function _legendAccidentRow() {
+function _legendAccidentRows() {
+  const demo = demoSuffix("accidents");
   if (accidentsState.mode === "density") {
-    return { key: "accidents", label: ACCIDENT_DENSITY_LABEL, shape: "ramp", gradient: ACCIDENT_DENSITY_GRADIENT, icon: "" };
+    return [{ key: "accidents", label: ACCIDENT_DENSITY_LABEL + demo, shape: "ramp", gradient: ACCIDENT_DENSITY_GRADIENT, icon: "" }];
   }
   if (accidentsState.mode === "heatmap") {
-    return { key: "accidents", label: ACCIDENT_HEATMAP_LABEL, shape: "ramp", gradient: ACCIDENT_HEATMAP_GRADIENT, icon: "" };
+    return [{ key: "accidents", label: ACCIDENT_HEATMAP_LABEL + demo, shape: "ramp", gradient: ACCIDENT_HEATMAP_GRADIENT, icon: "" }];
   }
-  return { key: "accidents", label: LAYER_LABELS["accidents"] || "accidents", color: LAYER_STYLE.accidents.color, shape: "dot", icon: "" };
+  const grades = accidentsState.hasUngraded ? ["fatal", "injury"] : ["fatal", "serious", "minor"];
+  return grades.map(g => ({
+    key: "accidents-" + g, label: ACCIDENT_LABELS[g] + demo, color: ACCIDENT_COLORS[g], shape: "dot", icon: "",
+  }));
 }
 
 function buildLegendRows() {
@@ -4168,7 +4326,12 @@ function buildLegendRows() {
   document.querySelectorAll(".layer-toggle").forEach(cb => {
     if (!cb.checked) return;
     const kind = cb.dataset.layer;
-    if (kind === "accidents") { rows.push(_legendAccidentRow()); return; }
+    if (kind === "accidents") { rows.push(..._legendAccidentRows()); return; }
+    if (kind === "streets_with_speed") {
+      SPEED_LEGEND.forEach(([key, color, label]) =>
+        rows.push({ key: "speed-" + key, label: label + demoSuffix(kind), color, shape: "line", icon: "" }));
+      return;
+    }
     // The dedicated bike layer is split into its two quality classes, which
     // are the whole point of the layer — surface both, not one teal line.
     if (kind === "dedicated_bike_network") {
@@ -4210,7 +4373,7 @@ function buildLegendRows() {
     }
     rows.push({
       key: kind,
-      label: LAYER_LABELS[kind] || kind,
+      label: (LAYER_LABELS[kind] || kind) + demoSuffix(kind),
       color: col,
       shape,
       gradient,
@@ -4218,7 +4381,10 @@ function buildLegendRows() {
     });
   });
   const mcb = document.getElementById("toggle-measures");
-  if (mcb && mcb.checked) rows.push({ key: "_measures", label: MEASURES_LABEL, color: "#6366f1", shape: "dot", icon: "" });
+  if (mcb && mcb.checked) {
+    Object.entries(MEASURE_STATUS_LABELS).forEach(([status, label]) =>
+      rows.push({ key: "_measures_" + status, label: MEASURES_LABEL + ": " + label, color: MEASURE_STATUS_COLORS[status], shape: "dot", icon: "" }));
+  }
   const dcb = document.getElementById("toggle-district-scores");
   if (dcb && dcb.checked) rows.push({ key: "_districts", label: DISTRICTS_LABEL, shape: "ramp", gradient: DISTRICT_GRADIENT, icon: "" });
   // Two rows, not one. The exported PNG carries this legend, and a published
@@ -4235,7 +4401,7 @@ function buildLegendRows() {
   const wcb = document.getElementById("toggle-walkability");
   if (wcb && wcb.checked) {
     if (walkabilityState.mode === "space_split") {
-      rows.push({ key: "_walk_space", label: WALK_SPACE_LABEL, shape: "ramp", gradient: WALK_SPACE_GRADIENT, icon: "" });
+      rows.push({ key: "_walk_space", label: WALK_SPACE_LABEL, shape: "ramp", gradient: walkSpaceGradient(), icon: "" });
       rows.push({ key: "_walk_space_unknown", label: WALK_UNKNOWN_SPACE_LABEL, color: WALK_CLASS_COLORS.unknown, shape: "line", icon: "" });
     } else {
       WALK_CLASS_ORDER.forEach(cls => {
@@ -4341,6 +4507,29 @@ document.getElementById("export-png")?.addEventListener("click", () => {
   const pr = Math.max(1, out.width / Math.max(1, map.getContainer().clientWidth));
   ctx.font = `${12 * pr}px Inter, system-ui, sans-serif`;
   ctx.textBaseline = "middle";
+
+  // Title strip — place, date and what is shown. The file leaves this page, so
+  // it has to say by itself what it is, and whether any of it is made up.
+  const shown = [...document.querySelectorAll(".layer-toggle")].filter(cb => cb.checked).map(cb => cb.dataset.layer);
+  const usesDemo = shown.some(k => DEMO_KINDS.has(k));
+  const dateText = new Date().toLocaleDateString(LANGUAGE, { day: "numeric", month: "short", year: "numeric" });
+  const headH = 28 * pr;
+  ctx.fillStyle = "rgba(255,255,255,0.95)";
+  ctx.fillRect(0, 0, out.width, headH);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `600 ${13 * pr}px Inter, system-ui, sans-serif`;
+  ctx.fillText(`${WORKSPACE_NAME} · ${dateText} · OpenMobility OS`, 10 * pr, headH / 2);
+  ctx.font = `${12 * pr}px Inter, system-ui, sans-serif`;
+  const strips = [];
+  if (usesDemo) strips.push(["{% trans "Contains example data. Not real measurements." %}", "#fef3c7", "#92400e"]);
+  const filterText = shown.includes("accidents") ? accidentFilterText() : "";
+  if (filterText) strips.push([filterText, "rgba(255,255,255,0.95)", "#334155"]);
+  strips.forEach(([text, background, color], i) => {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, headH + i * 22 * pr, out.width, 22 * pr);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 10 * pr, headH + (i + 0.5) * 22 * pr);
+  });
 
   // Basemap credit — bottom-right strip (HTML stripped to plain text). Copied
   // from the attribution control, which also lists a vector style's sources.

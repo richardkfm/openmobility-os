@@ -38,12 +38,16 @@ DEFAULT_WINDOW_YEARS = 3
 MIN_ROBUST_CASES = 5
 
 
-def _accident_baseline(features, *, severities, modes, window_years):
+def _accident_baseline(features, *, severities, modes, window_years, dataset_years=None):
     """Count matching accidents per year, plus the metadata to reproduce it.
 
     ``features`` are already clipped to the focus area by the caller.
+    ``dataset_years`` are the years the *whole* accidents layer covers. A year
+    without a crash inside a small area is a year of zero, not a missing year;
+    deriving the window from the area's own crashes would skip it and inflate
+    the yearly rate.
     """
-    years = sorted(
+    years = sorted(dataset_years) if dataset_years else sorted(
         {
             y
             for y in (_year_of(f) for f in features)
@@ -64,7 +68,21 @@ def _accident_baseline(features, *, severities, modes, window_years):
         key = _prop(f, "severity") or "unknown"
         by_severity[key] = by_severity.get(key, 0) + 1
 
+    # Some registers record that someone was hurt but not how badly. Those cases
+    # cannot be counted as "killed or seriously injured", and leaving them out
+    # silently would make the area look safer than anyone knows it to be.
+    ungraded = 0
+    if severities and SERIOUS in severities:
+        ungraded = sum(
+            1
+            for f in features
+            if _year_of(f) in recent
+            and _prop(f, "severity") == "injury"
+            and (not modes or _has_mode(f, modes))
+        )
+
     return round(len(matched) / n_years, 2), {
+        "ungraded_injury_cases": ungraded,
         "method": "count_per_year",
         "years": recent,
         "years_counted": n_years,
@@ -197,7 +215,14 @@ def unit_for(key: str, language_code: str = "de") -> str:
     return spec["unit_en"] if str(language_code).startswith("en") else spec["unit_de"]
 
 
-def compute_baseline(key: str, clipped_features_by_layer: dict) -> tuple[float, dict]:
+def accident_years(features) -> set[int]:
+    """Every year the given accident features cover."""
+    return {y for y in (_year_of(f) for f in features or []) if y is not None}
+
+
+def compute_baseline(
+    key: str, clipped_features_by_layer: dict, *, dataset_years=None
+) -> tuple[float, dict]:
     """Current value of the indicator inside an area, plus reproducible metadata.
 
     ``clipped_features_by_layer`` maps a layer kind to the GeoJSON features of
@@ -212,6 +237,7 @@ def compute_baseline(key: str, clipped_features_by_layer: dict) -> tuple[float, 
         severities=spec["severities"],
         modes=spec["modes"],
         window_years=spec["window_years"],
+        dataset_years=dataset_years,
     )
 
 

@@ -9,7 +9,7 @@
   {# Scoring formula #}
   <section class="rounded-lg border bg-white p-6">
     <h2 class="text-lg font-semibold mb-3">{% trans "Scoring formula" %}</h2>
-    <pre class="text-xs bg-slate-900 text-slate-100 rounded p-3 overflow-x-auto">priority_score = Σ(dimension_score × weight) / Σ(weights)</pre>
+    <pre tabindex="0" class="text-xs bg-slate-900 text-slate-100 rounded p-3 overflow-x-auto">priority_score = Σ(dimension_score × weight) / Σ(weights)</pre>
     <p class="text-sm text-slate-600 mt-3">{% trans "Each dimension score is 0–100. Weights for this workspace:" %}</p>
     <table class="text-sm border w-full mt-2">
       <thead class="bg-slate-100 text-left">
@@ -49,23 +49,30 @@
     {% if data_sources_with_meta %}
     <div class="rounded-lg border bg-white divide-y">
       {% for source, provenance in data_sources_with_meta %}
-      <div class="px-4 py-3 flex items-center justify-between gap-3">
+      <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div>
           <span class="font-medium text-sm">{{ source.name }}</span>
           {% include "datasets/_provenance_badge.html" with provenance=provenance %}
           <span class="ml-2 text-xs text-slate-500">{{ source.layer_kind }} · {{ source.source_type }}</span>
-          {% if source.attribution %}<span class="ml-2 text-xs text-slate-400">{{ source.attribution }}</span>{% endif %}
+          {% if source.attribution %}<span class="ml-2 text-xs text-slate-500">{{ source.attribution }}</span>{% endif %}
         </div>
-        <div class="text-xs text-slate-400 shrink-0">
+        <div class="text-xs text-slate-500">
           {% if source.last_synced_at %}{{ source.last_synced_at|date:"Y-m-d" }}{% else %}{% trans "not synced" %}{% endif %}
           {% if source.record_count %} · {{ source.record_count }} {% trans "records" %}{% endif %}
           {% if source.license %} · {{ source.license }}{% endif %}
+          {% if source.is_enabled and source.record_count %}
+          <span class="block text-right mt-0.5">
+            {% trans "Download:" %}
+            <a class="underline text-slate-600" href="{% url 'api_workspace_layer' workspace.slug source.layer_kind %}?download=csv&amp;source={{ source.pk }}">CSV</a>
+            <a class="underline text-slate-600 ml-1" href="{% url 'api_workspace_layer' workspace.slug source.layer_kind %}?download=geojson&amp;source={{ source.pk }}">GeoJSON</a>
+          </span>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-400">{% trans "No data sources configured." %}</div>
+    <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-500">{% trans "No data sources configured." %}</div>
     {% endif %}
   </section>
 
@@ -99,7 +106,7 @@
 
       <div>
         <h3 class="text-xs uppercase tracking-wide text-slate-500 mb-2">{% trans "Effect factors in use" %}</h3>
-        <table class="w-full text-xs">
+        <div class="overflow-x-auto"><table class="w-full text-xs">
           <thead class="text-slate-500 text-left border-b">
             <tr>
               <th class="py-1.5 pr-3">{% trans "Intervention" %}</th>
@@ -114,7 +121,7 @@
               <td class="py-1.5 pr-3 font-medium">{{ key }}</td>
               <td class="py-1.5 pr-3 whitespace-nowrap">
                 {{ factor.low }}–{{ factor.high }}
-                <span class="text-slate-400">({{ factor.central }})</span>
+                <span class="text-slate-500">({{ factor.central }})</span>
               </td>
               <td class="py-1.5 pr-3">
                 {{ factor.confidence }}
@@ -134,7 +141,7 @@
             </tr>
             {% endfor %}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       <div>
@@ -196,7 +203,7 @@
             reads “not enough data”.
           {% endblocktrans %}
         </p>
-        <table class="w-full text-xs">
+        <div class="overflow-x-auto"><table class="w-full text-xs">
           <thead class="text-slate-500 text-left border-b">
             <tr>
               <th class="py-1.5 pr-3">{% trans "Factor" %}</th>
@@ -220,7 +227,7 @@
             </tr>
             {% endfor %}
           </tbody>
-        </table>
+        </table></div>
         <p class="text-xs text-slate-600 leading-relaxed mt-3">
           {% blocktrans trimmed with safety=walkability_params.headline_weights.safety comfort=walkability_params.headline_weights.comfort comfortable=walkability_params.class_thresholds.comfortable usable=walkability_params.class_thresholds.usable tight=walkability_params.class_thresholds.tight %}
             The two components are combined {{ safety }} safety to {{ comfort }} comfort.

@@ -226,6 +226,9 @@ class SourceProvenanceTests(TestCase):
             "source_type": DataSource.SourceType.GEOJSON_URL,
             "layer_kind": DataSource.LayerKind.STREETS,
             "config": {"url": "https://example.com/x.geojson"},
+            # Provenance is only reported for sources that delivered something.
+            "last_synced_at": timezone.now(),
+            "record_count": 3,
         }
         defaults.update(overrides)
         return DataSource.objects.create(**defaults)
@@ -271,15 +274,20 @@ class SourceProvenanceTests(TestCase):
         # worst badge across the mix is the demo tier
         self.assertEqual(basis["worst"]["level"], "demo")
 
+    def test_sources_without_data_are_not_called_live(self):
+        self._make(name="Works")
+        self._make(name="Never synced", last_synced_at=None, record_count=0)
+        self._make(name="Came back empty", record_count=0)
+        basis = workspace_data_basis(self.workspace)
+        self.assertEqual((basis["live"], basis["no_data"]), (1, 2))
+
     def test_methodology_page_warns_about_demo_data(self):
         self._make(
             name="Beispiel — Unfälle",
             layer_kind=DataSource.LayerKind.ACCIDENTS,
             provenance=DataSource.Provenance.ILLUSTRATIVE_DEMO,
         )
-        response = Client().get(
-            reverse("workspace_methodology", kwargs={"workspace_slug": self.workspace.slug})
-        )
+        response = Client().get(f"/en/{self.workspace.slug}/methodology/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Illustrative demo")
         self.assertContains(response, "not real measurements")
@@ -566,9 +574,7 @@ class DataHubReadinessRenderingTests(TestCase):
             layer_kind=DataSource.LayerKind.STREETS,
             config={"url": "https://example.com/x.geojson"},
         )
-        response = self.client.get(
-            reverse("data_hub", kwargs={"workspace_slug": self.workspace.slug})
-        )
+        response = self.client.get(f"/en/{self.workspace.slug}/data/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Untouched source")
         self.assertContains(response, "No data")

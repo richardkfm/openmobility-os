@@ -47,9 +47,13 @@ goals:
     title_de: Vision Zero — keine Verkehrstoten bis 2030
     title_en: Vision Zero — no road fatalities by 2030
     target_value: 0
-    current_value: 6
+    current_value: 8
     unit: "pro Jahr / per year"
+    direction: decrease
     deadline_year: 2030
+    rationale_de: "Getötete im Straßenverkehr 2025 laut Leipzig-Informationssystem: 8 (2024: 11, 2023: 12)."
+    rationale_en: "People killed in traffic in 2025 according to the city's statistics service: 8 (2024: 11, 2023: 12)."
+    source_url: https://statistik.leipzig.de/
 
   - code: bike_share_2030
     title_de: Radverkehrsanteil 25% bis 2030
@@ -68,9 +72,10 @@ goals:
     target_value: 3.0
     current_value: 3.8
     unit: "Note / grade (1–6)"
+    direction: decrease
     rationale_de: "ADFC Fahrradklimatest 2022 — niedrigere Note ist besser."
     rationale_en: "ADFC cycling climate test 2022 — lower grade is better."
-    source_url: https://fahrradklima-test.adfc.de/ergebnisse
+    source_url: https://fkt.adfc.de/ueber-den-fkt/ergebnisse-2024
 
   # MiD 2017 (Mobilität in Deutschland) — modal-split baseline.
   # Update via: python manage.py import_kpis mid --file <mid-modal-split.csv>
@@ -90,6 +95,7 @@ goals:
     target_value: 30
     current_value: 43
     unit: "%"
+    direction: decrease
     deadline_year: 2030
     rationale_de: "Quelle: MiD 2017 (BMDV). Ziel: Reduktion auf 30% bis 2030."
     rationale_en: "Source: MiD 2017 (BMDV). Target: reduce to 30% by 2030."
@@ -574,25 +580,19 @@ data_sources:
   # /E-Mobilitaet/Ladesaeulenkarte/start.html
   #
   # - name: BNetzA — Ladesäulenregister Deutschland
-  #   source_type: csv
+  #   source_type: bnetza_charging
   #   layer_kind: ev_charging
   #   license: "DL-DE BY 2.0"
   #   attribution: "Bundesnetzagentur"
   #   config:
   #     url: <latest-csv-url>
-  #     delimiter: ";"
-  #     encoding: cp1252
-  #     lat_col: Breitengrad
-  #     lon_col: Längengrad
   #
-  # Umweltbundesamt Luftqualität — live REST feed of measurement stations with
-  # the latest aggregate values. Not auto-synced on seed (so a fresh
+  # Umweltbundesamt Luftqualität — the measurement stations still active inside
+  # the workspace (locations, not readings). Not auto-synced on seed (so a fresh
   # `docker compose up` never depends on third-party uptime); an operator hits
-  # "Sync" in the data hub to pull it. The exact path may change per UBA
-  # release — check
-  # https://www.umweltbundesamt.de/daten/luft/luftdaten#vorberichteapi
+  # "Sync" in the data hub to pull it.
   - name: UBA — Luftqualitätsmessstationen
-    source_type: rest
+    source_type: uba_air
     layer_kind: air_quality
     license: "DL-DE BY 2.0"
     attribution: "Umweltbundesamt"
@@ -600,22 +600,21 @@ data_sources:
     provenance: live
     config:
       url: https://www.umweltbundesamt.de/api/air_data/v3/stations/json
-      json_path: stations
-      geometry_mapping: { lat: latitude, lon: longitude }
   #
-  # opendata.leipzig.de (CKAN) — Radzählstellen (monthly cycle counters).
-  # Drop in the actual package_id from the portal browser:
-  #
-  # - name: opendata.leipzig.de — Radzählstellen
-  #   source_type: ckan
-  #   layer_kind: cycling_counts
-  #   license: "DL-DE BY 2.0"
-  #   attribution: "Stadt Leipzig"
-  #   source_url: https://opendata.leipzig.de/
-  #   config:
-  #     portal_url: https://opendata.leipzig.de
-  #     package_id: radzaehlstellen
-  #
+  # City of Leipzig — permanent bicycle counters (26 stations, municipal WFS).
+  - name: Stadt Leipzig — Dauerzählstellen Radverkehr
+    source_type: wfs
+    layer_kind: cycling_counts
+    license: "DL-DE BY 2.0"
+    attribution: "Stadt Leipzig"
+    source_url: https://opendata.leipzig.de/dataset/dauerzahlstellen-radverkehr-stationen-stadt-leipzig
+    provenance: live
+    config:
+      url: https://geodienste.leipzig.de/l3/OpenData/wfs
+      layer_name: OpenData:radverkehr_dauerzaehlstelle_standort_statisch
+      keep_properties: [stationname, stationid, installationdate]
+      property_rename: { stationname: name, stationid: station_id, installationdate: active_since }
+
   # Mobilithek (BMDV) — bundesweite GTFS-RT für ÖV. Open distributions
   # work today; subscriber-only feeds (e.g. DATEX II Roadworks) need an
   # operator-issued client cert.
@@ -631,10 +630,8 @@ data_sources:
   #     format_hint: gtfs
   #     inner_options: { layer: transit_stops }
   #
-  # Zensus 2022 — 100 m population grid (Destatis). Download the CSV from
-  # https://www.zensus2022.de → Ergebnisse → Gitterzellen. The file is
-  # ~800 MB nationwide; the connector clips to the workspace bbox
-  # automatically so only Leipzig cells are stored.
+  # Zensus 2022 — 100 m population grid (Destatis). The ZIP is nationwide;
+  # the connector clips it to the workspace, about 9,500 cells for Leipzig.
   #
   # - name: Zensus 2022 — Bevölkerungsraster 100 m
   #   source_type: zensus_grid
@@ -643,9 +640,9 @@ data_sources:
   #   attribution: "Statistisches Bundesamt (Destatis), Zensus 2022"
   #   source_url: https://www.zensus2022.de/
   #   config:
-  #     url: <Zensus 2022 grid CSV download URL>
+  #     url: https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip
   #     grid_id_column: Gitter_ID_100m
-  #     indicator_columns: ["Einwohner", "Alter_unter_18", "Alter_65_und_aelter"]
+  #     indicator_columns: ["Einwohner"]
   #     min_population: 1
   #
   # ---- Climate adaptation: official live sources -------------------------
@@ -673,18 +670,18 @@ data_sources:
   #     output_format: GEOJSON
   #     bbox_axis_order: yx
   #
-  # opendata.leipzig.de (CKAN) — Straßenbaumkataster (full municipal tree
-  # cadastre, far richer than OSM). Drop in the package_id from the portal:
+  # City of Leipzig — municipal tree register (167,509 trees in the map area).
+  # Off by default because of its size; trees outside the register are missing.
   #
-  # - name: opendata.leipzig.de — Straßenbaumkataster
-  #   source_type: ckan
+  # - name: Stadt Leipzig — Baumkataster
+  #   source_type: wfs
   #   layer_kind: trees
   #   license: "DL-DE BY 2.0"
   #   attribution: "Stadt Leipzig"
-  #   source_url: https://opendata.leipzig.de/
+  #   source_url: https://opendata.leipzig.de/dataset/baumkataster-stadt-leipzig1
   #   config:
-  #     portal_url: https://opendata.leipzig.de
-  #     package_id: strassenbaumkataster
+  #     url: https://geodienste.leipzig.de/l3/OpenData/wfs
+  #     layer_name: OpenData:Baeume
   #
   # DWD — Klimakennzahlen (Hitze-/Sommertage, Trockenheitsindex) als Raster
   # oder Stationsdaten. Open Data via https://opendata.dwd.de/

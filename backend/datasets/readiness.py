@@ -118,8 +118,13 @@ def layer_provenance_map(workspace) -> dict:
     A layer can be fed by several sources; the map panel shows the weakest one
     (a single demo source taints the layer) so the public is never misled.
     """
+    from measures.inputs import displaced_demo_sources  # noqa: PLC0415 — avoids a cycle
+
     worst: dict[str, str] = {}
-    for s in workspace.data_sources.filter(is_enabled=True):
+    displaced = displaced_demo_sources(workspace)
+    for s in _delivering_sources(workspace):
+        if s.pk in displaced:
+            continue
         current = worst.get(s.layer_kind)
         rank = _PROVENANCE_RANK.get(s.provenance, 2)
         if current is None or rank < _PROVENANCE_RANK.get(current, 2):
@@ -127,13 +132,23 @@ def layer_provenance_map(workspace) -> dict:
     return {kind: _provenance_badge(value) for kind, value in worst.items()}
 
 
-def workspace_data_basis(workspace) -> dict:
-    """Summarize the provenance mix across a workspace's enabled sources.
+def _delivering_sources(workspace):
+    """Enabled sources that have actually produced data."""
+    return workspace.data_sources.filter(
+        is_enabled=True, last_synced_at__isnull=False, record_count__gt=0
+    )
 
+
+def workspace_data_basis(workspace) -> dict:
+    """Summarize the provenance mix across the sources that delivered data.
+
+    A source that is configured but never synced, failed or came back empty is
+    counted in ``no_data``: calling it "live" would claim a basis nobody has.
     Returns counts plus a ``worst`` badge so the dashboard can warn at a glance
     when a workspace still leans on illustrative demo data.
     """
-    sources = workspace.data_sources.filter(is_enabled=True)
+    sources = _delivering_sources(workspace)
+    enabled_total = workspace.data_sources.filter(is_enabled=True).count()
     counts = {"live": 0, "snapshot": 0, "demo": 0}
     worst_rank = None
     worst_value = DataSource.Provenance.LIVE
@@ -149,6 +164,7 @@ def workspace_data_basis(workspace) -> dict:
         "live": counts["live"],
         "snapshot": counts["snapshot"],
         "demo": counts["demo"],
+        "no_data": enabled_total - total,
         "has_demo": counts["demo"] > 0,
         "worst": _provenance_badge(worst_value) if total else None,
     }
