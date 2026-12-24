@@ -45,7 +45,13 @@
 
   {# ── Outcome ─────────────────────────────────────────────────────────── #}
   <section class="rounded-lg border bg-white p-5">
-    <h2 class="font-semibold mb-3">{% trans "Expected outcome" %}</h2>
+    <h2 class="font-semibold">{% trans "Expected outcome" %}</h2>
+    <div class="mb-3">{% include "ui/_evidence.html" with ev=basis %}</div>
+    {% if basis.level == "example" %}
+    <p class="mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
+      ⚠ {% trans "This plan rests on made-up crashes. It shows how the page works and says nothing about this area." %}
+    </p>
+    {% endif %}
 
     <div class="grid gap-4 sm:grid-cols-3">
       <div>
@@ -189,6 +195,7 @@
             <td class="py-2 pr-3 whitespace-nowrap">
               {{ item.width_required_m|floatformat:1|unlocalize }} /
               {% if item.width_available_m %}{{ item.width_available_m|floatformat:1|unlocalize }}{% else %}?{% endif %} m
+              <span class="block">{% include "ui/_evidence_mark.html" with level=item.width_level ev=None %}</span>
               {% if item.needs_site_check %}
               <span class="block text-xs text-amber-700">{% trans "check on site" %}</span>
               {% endif %}
@@ -217,7 +224,7 @@
             </td>
             <td class="py-2 pr-3 whitespace-nowrap">
               −{{ item.effect_low|floatformat:2|unlocalize }} … −{{ item.effect_high|floatformat:2|unlocalize }}
-              <span class="block text-xs text-slate-500">{% trans "confidence" %}: {{ item.confidence }}</span>
+              <span class="block">{% include "ui/_evidence_mark.html" with ev=item.effect_basis %}</span>
             </td>
             <td class="py-2 text-xs">
               {% for s in item.sources %}
@@ -292,8 +299,8 @@
       <li>
         <span class="font-medium">{{ key }}</span>:
         {{ factor.low|floatformat:2|unlocalize }}–{{ factor.high|floatformat:2|unlocalize }}
-        ({% trans "planning figure" %} {{ factor.central|floatformat:2|unlocalize }},
-        {% trans "confidence" %} {{ factor.confidence }})
+        ({% trans "planning figure" %} {{ factor.central|floatformat:2|unlocalize }})
+        {% include "ui/_evidence_mark.html" with level="modelled" ev=None %}
         {% if factor.source.url %}
         — <a href="{{ factor.source.url }}" rel="noopener" target="_blank"
              class="text-brand-700 hover:underline">{{ factor.source.title }}</a>

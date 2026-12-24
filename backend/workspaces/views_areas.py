@@ -19,6 +19,15 @@ from django.views.decorators.http import require_POST
 
 from core.decorators import admin_required
 from core.utils import get_active_workspace
+from datasets.evidence import (
+    MEASURED,
+    MODELLED,
+    UNKNOWN,
+    Evidence,
+    combine,
+    from_inputs,
+    layer_evidence_map,
+)
 from datasets.models import NormalizedFeatureSet
 from goals.indicators import (
     INDICATORS,
@@ -30,6 +39,7 @@ from goals.indicators import (
 from goals.models import AreaTarget
 from measures.area_engine import build_area_plan
 from measures.effects import factors_for
+from measures.models import AreaPlanItem
 
 from .models import FocusArea
 
@@ -39,6 +49,24 @@ def _area_or_404(ws, area_slug):
         return FocusArea.objects.get(workspace=ws, slug=area_slug)
     except FocusArea.DoesNotExist as exc:
         raise Http404("No such focus area in this workspace") from exc
+
+
+def _plan_evidence(ws, plan) -> Evidence | None:
+    """What a plan's figures rest on. A projection is never more than modelled."""
+    if plan is None:
+        return None
+    method = _("Recorded crashes in the area, reduced by published effect sizes for each measure.")
+    inputs = (plan.assumptions or {}).get("data_inputs")
+    if inputs:
+        return from_inputs(inputs, workspace_slug=ws.slug, modelled=True, method=method)
+    # A plan built before the inputs were stored with it: say what the crash
+    # layer is today, which is what the plan would use if it were rebuilt.
+    crashes = layer_evidence_map(ws).get("accidents")
+    if crashes is None:
+        return Evidence(level=UNKNOWN)
+    crashes.level = combine(crashes.level, MODELLED)
+    crashes.method = method
+    return crashes
 
 
 def areas_list(request, workspace_slug):
@@ -54,6 +82,7 @@ def areas_list(request, workspace_slug):
                 "area": area,
                 "target": target,
                 "plan": plan,
+                "basis": _plan_evidence(ws, plan),
                 "indicator_label": label_for(target.indicator, lang) if target else "",
                 "unit": unit_for(target.indicator, lang) if target else "",
             }
@@ -78,8 +107,16 @@ def area_detail(request, workspace_slug, area_slug):
     target = area.current_target
     plan = target.plans.first() if target else None
     items = (
-        plan.items.select_related("measure").order_by("rank") if plan else []
+        list(plan.items.select_related("measure").order_by("rank")) if plan else []
     )
+    for item in items:
+        item.width_level = {
+            AreaPlanItem.WidthConfidence.TAGGED: MEASURED,
+            AreaPlanItem.WidthConfidence.ESTIMATED: MODELLED,
+        }.get(item.width_confidence, UNKNOWN)
+        item.effect_basis = Evidence(
+            level=MODELLED, note=_("little evidence") if item.confidence == "low" else ""
+        )
 
     # Cumulative projection, so the page can show how far down the ranked list
     # the target is reached — and, for a Vision Zero target, that it is not.
@@ -106,6 +143,7 @@ def area_detail(request, workspace_slug, area_slug):
             "target": target,
             "plan": plan,
             "items": items,
+            "basis": _plan_evidence(ws, plan),
             "cumulative": cumulative,
             "indicator_label": label_for(target.indicator, lang) if target else "",
             "unit": unit_for(target.indicator, lang) if target else "",

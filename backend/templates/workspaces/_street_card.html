@@ -1,0 +1,121 @@
+{% load i18n l10n omos_extras %}
+{% comment %}
+  Everything stored about one street section. The same markup fills the drawer
+  on the map (`in_map`) and the page of its own, so the two cannot differ.
+{% endcomment %}
+<article class="street-card" data-osm-id="{{ card.osm_id|unlocalize }}" aria-labelledby="street-card-title">
+  {{ card.geometry|json_script:"street-card-geometry" }}
+
+  <div>
+    {% if in_map %}<h2 id="street-card-title" tabindex="-1" class="text-lg font-bold leading-tight pr-8 street-card-title">{{ title }}</h2>
+    {% else %}<h1 id="street-card-title" class="text-2xl font-bold">{{ title }}</h1>{% endif %}
+    <p class="text-sm text-slate-600 mt-0.5">
+      {{ card.road_type }}{% if card.ref and card.ref != title %} · {{ card.ref }}{% endif %}{% if card.length_m %} · {% blocktrans trimmed with m=card.length_m %}{{ m }} m long{% endblocktrans %}{% endif %}
+    </p>
+    <p class="text-xs text-slate-500 mt-0.5">{% trans "Only this section, up to the next change in the map data. Not the whole street." %}</p>
+  </div>
+
+  {% with section=card.cross_section %}
+  <section class="mt-4" aria-label="{% trans 'Cross-section' %}">
+    {% if section.nothing_known %}
+    <p class="text-sm text-slate-600">{% trans "Nobody has recorded any widths for this section, so there is nothing to draw to scale." %}</p>
+    {% else %}
+    <svg class="street-section" viewBox="0 0 340 96" role="img" aria-label="{% trans 'Cross-section to scale; the same widths are listed below as text.' %}">
+      <defs>
+        <pattern id="street-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0v6" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+        </pattern>
+      </defs>
+      {% localize off %}
+      {% if section.drawing.bracket %}
+      <g class="ss-bracket">
+        <path d="M{{ section.drawing.bracket.x1 }} 22v-5H{{ section.drawing.bracket.x2 }}v5"/>
+        <text x="{{ section.drawing.bracket.mid }}" y="12">{{ section.drawing.bracket.width_m|floatformat:"-1" }} m</text>
+      </g>
+      {% endif %}
+      {% for s in section.drawing.strips %}
+      <g class="ss-{{ s.kind }}{% if s.width_m is None %} ss-open{% endif %}">
+        <rect x="{{ s.x }}" y="{% if s.kind == 'footway' %}58{% else %}62{% endif %}" width="{{ s.w }}" height="{% if s.kind == 'footway' %}12{% else %}8{% endif %}"/>
+        {% if s.width_m is None %}<rect class="ss-hatch" x="{{ s.x }}" y="{% if s.kind == 'footway' %}58{% else %}62{% endif %}" width="{{ s.w }}" height="{% if s.kind == 'footway' %}12{% else %}8{% endif %}" fill="url(#street-hatch)"/>{% endif %}
+        <g class="ss-icon" transform="translate({{ s.mid }} {% if s.kind == 'footway' %}42{% else %}46{% endif %})">
+          {% if s.kind == "footway" and s.form != "unknown" %}<circle cx="0" cy="-9" r="2.6"/><path d="M0-6v9M0 3l-3.5 9M0 3l3.5 9M-4.5 0 0-4l4.5 4" class="ss-stroke"/>
+          {% elif s.kind == "cycle" %}<circle cx="-6" cy="9" r="4.5" class="ss-stroke"/><circle cx="6" cy="9" r="4.5" class="ss-stroke"/><path d="M-6 9l3.5-8h6L0 9zM3.5 1 6 9M2.5-2h3" class="ss-stroke"/>
+          {% elif s.kind == "parking" %}<rect x="-7.5" y="2" width="15" height="8" rx="2"/><path d="M-5.5 2l1.5-5h8l1.5 5z"/><rect x="-6.5" y="10" width="3" height="4"/><rect x="3.5" y="10" width="3" height="4"/>
+          {% elif s.kind == "carriageway" %}{% if section.oneway %}<path d="M0 12V-6M-4-2 0-6l4 4" class="ss-stroke"/>{% else %}<path d="M-5-6v18M-9 8l4 4 4-4M5 12V-6M1-2l4-4 4 4" class="ss-stroke"/>{% endif %}{% endif %}
+        </g>
+        <text x="{{ s.mid }}" y="86">{% if s.width_m is None %}?{% else %}{% if s.basis != "measured" %}≈{% endif %}{{ s.width_m|floatformat:"-1" }}{% endif %}</text>
+      </g>
+      {% endfor %}
+      {% endlocalize %}
+    </svg>
+    <p class="flex justify-between text-xs text-slate-500"><span>{{ section.left_label }}</span><span>{% trans "Widths in metres" %}</span><span>{{ section.right_label }}</span></p>
+    {% endif %}
+    <details class="mt-1 text-sm">
+      <summary class="text-xs underline cursor-pointer text-slate-600">{% trans "Cross-section as text" %}</summary>
+      <ul class="mt-1 text-sm divide-y">
+        {% for s in section.strips %}
+        <li class="py-1 flex flex-wrap justify-between gap-x-3">
+          <span>{{ s.label }}{% if s.side_label %}, {{ s.side_label }}{% endif %}</span>
+          <span class="whitespace-nowrap">{% if s.width_m is None %}{% trans "width not recorded" %}{% else %}{{ s.width_m|floatformat:"-1" }} m {% include "ui/_evidence_mark.html" with level=s.basis ev=None %}{% endif %}</span>
+        </li>
+        {% endfor %}
+        {% if section.drawing.bracket %}
+        <li class="py-1 flex justify-between gap-3"><span>{% trans "Kerb to kerb" %}</span><span>{{ section.carriageway_width_m|floatformat:"-1" }} m {% include "ui/_evidence_mark.html" with level=section.kerb_level ev=None %}</span></li>
+        {% endif %}
+      </ul>
+    </details>
+    <div class="mt-1">{% include "ui/_evidence.html" with ev=section.evidence compact=in_map %}</div>
+  </section>
+  {% endwith %}
+
+  <dl class="mt-4 divide-y border-y">
+    {% for row in card.rows %}
+    <div class="py-2.5">
+      <dt class="text-xs text-slate-500">{{ row.label }}</dt>
+      <dd>
+        <p class="font-semibold">{{ row.value }}</p>
+        {% if row.detail %}<p class="text-sm text-slate-600">{{ row.detail|capfirst }}</p>{% endif %}
+        {% include "ui/_evidence.html" with ev=row.evidence compact=in_map %}
+      </dd>
+    </div>
+    {% endfor %}
+    <div class="py-2.5">
+      <dt class="text-xs text-slate-500">{% trans "Measures for this section" %}</dt>
+      <dd>
+        {% for measure in card.measures %}
+        <p class="text-sm"><a class="underline" href="{{ measure.url }}">{{ measure.title }}</a> <span class="text-slate-500">· {{ measure.status_label }}</span></p>
+        {% empty %}
+        <p class="text-sm text-slate-600">{% trans "None proposed" %}</p>
+        {% endfor %}
+      </dd>
+    </div>
+    <div class="py-2.5">
+      <dt class="text-xs text-slate-500">{% trans "Usually responsible" %}</dt>
+      <dd>
+        {% if card.contact %}
+        {% with c=card.contact %}
+        <p class="font-semibold">{% if c.url %}<a class="underline" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.office }}</a>{% else %}{{ c.office }}{% endif %}</p>
+        {% if c.report_url %}<p class="text-sm"><a class="underline" href="{{ c.report_url }}" target="_blank" rel="noopener">{% trans "Report a problem" %}</a></p>{% endif %}
+        {% if c.note %}<p class="text-sm text-slate-600">{{ c.note }}</p>{% endif %}
+        {% if c.checked_on %}<p class="text-xs text-slate-500">{% trans "Links checked on" %} {{ c.checked_on|iso_date }}</p>{% endif %}
+        {% include "ui/_evidence.html" with ev=c.evidence compact=True %}
+        {% endwith %}
+        {% else %}
+        <p class="text-sm text-slate-600">{% trans "Not stated by the city" %}</p>
+        {% endif %}
+        {% if is_admin %}<p class="text-sm"><a class="underline" href="{% url 'street_contacts' workspace.slug %}">{% trans "Edit responsible offices" %}</a></p>{% endif %}
+      </dd>
+    </div>
+  </dl>
+
+  <p class="mt-3 text-sm flex flex-wrap gap-x-4 gap-y-1">
+    {% if in_map %}
+    <a class="underline" href="{% url 'street_detail' workspace.slug card.osm_id %}">{% trans "Open as a page to share or print" %}</a>
+    {% else %}
+    <a class="underline" href="{% url 'workspace_map' workspace.slug %}?street={{ card.osm_id|unlocalize }}">{% trans "Show on map" %}</a>
+    {% endif %}
+    {% if card.links %}
+    <a class="underline" href="{{ card.links.edit }}" target="_blank" rel="noopener">{% trans "Correct this in OpenStreetMap" %}</a>
+    {% endif %}
+  </p>
+</article>

@@ -1,5 +1,5 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n %}
+{% load i18n omos_extras %}
 
 {% block content %}
 <div class="max-w-3xl flex flex-col gap-8">
@@ -30,6 +30,20 @@
         <tr class="border-t"><td class="px-3 py-2">{% trans "Alignment with local goals" %}</td><td class="px-3 py-2">{% if scoring_weights.goal_alignment %}{{ scoring_weights.goal_alignment }}{% else %}1.3{% endif %}</td></tr>
       </tbody>
     </table>
+  </section>
+
+  {# The four evidence words used on every page #}
+  <section id="evidence" class="rounded-lg border bg-white p-6">
+    <h2 class="text-lg font-semibold mb-3">{% trans "How well is a figure supported?" %}</h2>
+    <p class="text-sm text-slate-600 mb-3">{% trans "Every figure carries one of four words. A result is only as good as its weakest input: one made-up input makes it an example, one assumption makes it modelled." %}</p>
+    <dl class="text-sm divide-y">
+      {% for level in evidence_levels %}
+      <div class="py-2 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-3">
+        <dt>{% include "ui/_evidence_mark.html" with ev=None %}</dt>
+        <dd class="text-slate-600">{{ level|evidence_hint }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
   </section>
 
   {# Data sources #}

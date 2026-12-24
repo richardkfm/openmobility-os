@@ -2,6 +2,7 @@
 
 from django.contrib.gis.geos import Point
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from datasets.models import DataSource, NormalizedFeatureSet
 from measures.accident_kpis import compute_accident_kpis
@@ -41,6 +42,8 @@ class InputsBase(TestCase):
         )
 
     def add(self, kind, features, name="src", **source):
+        if features:
+            source.setdefault("last_synced_at", timezone.now())
         ds = DataSource.objects.create(
             workspace=self.ws,
             name=name,

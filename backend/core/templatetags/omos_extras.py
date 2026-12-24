@@ -3,9 +3,11 @@
 import re
 
 from django import template
+from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.formats import date_format
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language
+from django.utils.translation import get_language, pgettext
 
 register = template.Library()
 
@@ -53,6 +55,37 @@ def localized(obj, field):
         if value:
             return value
     return ""
+
+
+@register.filter
+def evidence_label(level):
+    """The word for an evidence level; see datasets/evidence.py."""
+    from datasets.evidence import level_label
+
+    return level_label(level)
+
+
+@register.filter
+def evidence_hint(level):
+    from datasets.evidence import level_hint
+
+    return level_hint(level)
+
+
+@register.filter
+def iso_date(value):
+    """A stored ISO timestamp as a short date in the reader's language."""
+    moment = parse_datetime(value) if isinstance(value, str) else value
+    if moment is None and isinstance(value, str):
+        moment = parse_date(value)
+    return day(moment)
+
+
+@register.filter
+def day(value):
+    """A date with the month as a word: 12/11 means two things in English."""
+    # Translators: Django date format; German puts a dot after the day.
+    return date_format(value, pgettext("date format", "j M Y")) if value else ""
 
 
 _BOLD = re.compile(r"\*\*(.+?)\*\*")

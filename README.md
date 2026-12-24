@@ -3,7 +3,7 @@
 
 # OpenMobility OS
 
-**Version:** 0.58.0 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
+**Version:** 0.59.0 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
 **License:** See [LICENSE](LICENSE)
 
 > The open, free, self-hostable operating system between open mobility data
@@ -32,7 +32,7 @@ workspaces — one developing its cycling infrastructure, the other a
 world-leading cycling city. Both ship real data connectors out of the box
 (Leipzig adds the city's bicycle counters and the UBA air-quality stations;
 Utrecht adds the national accident register and the OVapi transit GTFS), and any remaining placeholder layer is clearly
-labelled *illustrative demo* so it is never mistaken for real data. The
+labelled *example* so it is never mistaken for real data. The
 platform is **city-agnostic** from day one.
 Any city, small town, municipality, or region worldwide can be added
 through open data, APIs, and configuration — regardless of country,
@@ -166,6 +166,14 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
   calculated from, with licence, date and download, marks fixed assumptions as
   such, and offers a ready-made citation. Real and invented data are never mixed
   in one figure, and anything resting on example data says so next to the number
+- **One tap on a street shows everything known about it** — a street card for
+  the tapped section: a cross-section drawn to scale, speed limit, crashes,
+  walking, kerbside parking, cycling, proposed measures and the office that is
+  usually responsible. Gaps are shown as gaps. Each card has its own address to
+  share or print. See [docs/STREET_CARD.md](docs/STREET_CARD.md)
+- **Four words for trust, everywhere** — *measured*, *modelled*, *example* or
+  *unknown*, with a symbol, next to figures on every page, on the map and in the
+  API. "Why?" opens sources, assumptions and limits
 - **Download any map layer** as GeoJSON or CSV, with source and licence inside
 - **Interactive maps** — MapLibre GL JS with configurable tile sources
 - **Parked cars, made visible** — a map layer that lines every kerb with
@@ -314,10 +322,6 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
 - **Rule-based measures engine** — generates prioritized interventions
   from available data
 - **Transparent scoring** — nine dimensions, every value traceable to its source
-- **Honest data provenance** — every layer is labelled **live source**,
-  **official snapshot**, or **illustrative demo**, shown publicly on the
-  dashboard ("Data basis"), the map layer list, and the methodology page, so
-  visitors always know when a number is real versus an example
 - **Public shareable URLs** for every measure
 - **Methodology pages** — every formula and data source documented
 - **New-workspace wizard** — add any city in three steps; search for the place
@@ -391,6 +395,8 @@ back here.
 - [docs/AREA_TARGETS.md](docs/AREA_TARGETS.md) — setting a goal for an area of
   the city, the space budget behind a rebuild proposal, and why targets for
   road deaths are always zero
+- [docs/STREET_CARD.md](docs/STREET_CARD.md) — the street card, the four words
+  for how well a figure is supported, and responsible offices
 - [docs/PARKING_AND_WALKING.md](docs/PARKING_AND_WALKING.md) — the parked-car
   layer and the walking score: what each one claims, the ten factors and their
   weights, the class thresholds, the per-workspace overrides and the API

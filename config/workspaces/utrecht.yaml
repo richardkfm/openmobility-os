@@ -35,6 +35,26 @@ description_en: |
   is illustrative — for production use, sources, weights, and measures must
   be validated by the municipality.
 
+# Which office is usually responsible for a street. The first entry that fits
+# the road type or road number wins; one without either is the default.
+# Checked against the offices' own pages. Offices only, no names of people.
+street_contacts:
+  - office: Rijkswaterstaat Midden-Nederland
+    road_types: [motorway]
+    ref_prefixes: [A]
+    url: https://www.rijkswaterstaat.nl/over-ons/onze-organisatie/organisatiestructuur/midden-nederland/locatie-utrecht-papendorpseweg
+    checked_on: 2026-12-24
+  - office: Provincie Utrecht
+    ref_prefixes: [N]
+    url: https://www.provincie-utrecht.nl/onderwerpen/mobiliteit/beheer-van-wegen-en-paden
+    note_de: "Einige N-Straßen verwaltet Rijkswaterstaat statt der Provinz."
+    note_en: "Some N roads are managed by Rijkswaterstaat instead of the province."
+    checked_on: 2026-12-24
+  - office: Gemeente Utrecht
+    url: https://www.utrecht.nl/wonen-en-leven/onderhoud-openbare-ruimte
+    report_url: https://loket.digitaal.utrecht.nl/nl/producten/meldingen
+    checked_on: 2026-12-24
+
 goals:
   - code: modal_shift_2030
     title_de: Modal-Split Umweltverbund bis 2030

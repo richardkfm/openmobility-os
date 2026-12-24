@@ -8,6 +8,7 @@
       {% trans "Show on map" %} →
     </a>
   </div>
+  <div class="mb-3">{% include "ui/_evidence.html" with ev=transit_evidence %}</div>
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
     {% if transit_kpis.stop_count is not None %}
     <div class="rounded-lg border bg-white p-4">
@@ -25,6 +26,7 @@
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Area within reach of a stop" %}</div>
       <div class="text-2xl font-bold mt-1">{{ transit_kpis.coverage_pct }}%</div>
+      <div>{% include "ui/_evidence_mark.html" with level=transit_evidence.level ev=None %}</div>
       {% if transit_kpis.population_in_coverage %}
       <div class="text-xs text-slate-500">{% blocktrans trimmed with n=transit_kpis.population_in_coverage|intcomma %}~{{ n }} residents if they were spread evenly{% endblocktrans %}</div>
       {% endif %}

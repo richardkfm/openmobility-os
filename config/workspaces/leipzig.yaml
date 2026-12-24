@@ -32,6 +32,27 @@ description_en: |
   content is illustrative — for production use, sources, weights, and measures
   must be validated by the municipality.
 
+# Which office is usually responsible for a street. The first entry that fits
+# the road type or road number wins; one without either is the default.
+# Checked against the offices' own pages. Offices only, no names of people.
+street_contacts:
+  - office: Die Autobahn GmbH des Bundes, Niederlassung Ost
+    road_types: [motorway]
+    ref_prefixes: [A]
+    url: https://www.autobahn.de/ueber-uns/niederlassungen/ost
+    checked_on: 2026-12-24
+  - office: Stadt Leipzig, Mobilitäts- und Tiefbauamt
+    ref_prefixes: [B, S]
+    url: https://www.leipzig.de/service-portal/dienststelle/mobilitaets-und-tiefbauamt-66
+    report_url: https://buergerbeteiligung.sachsen.de/portal/leipzig/beteiligung/themen/1024271
+    note_de: "Einzelne Abschnitte von Bundes- und Staatsstraßen gehören dem Bund oder dem Freistaat Sachsen; dort ist das Landesamt für Straßenbau und Verkehr zuständig."
+    note_en: "Some sections of federal and state roads belong to the federal government or the state of Saxony; there the Landesamt für Straßenbau und Verkehr is responsible."
+    checked_on: 2026-12-24
+  - office: Stadt Leipzig, Mobilitäts- und Tiefbauamt
+    url: https://www.leipzig.de/service-portal/dienststelle/mobilitaets-und-tiefbauamt-66
+    report_url: https://buergerbeteiligung.sachsen.de/portal/leipzig/beteiligung/themen/1024271
+    checked_on: 2026-12-24
+
 goals:
   - code: modal_shift_2030
     title_de: Modal-Split Umweltverbund bis 2030

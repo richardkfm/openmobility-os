@@ -25,6 +25,17 @@ urlpatterns = [
         views.measures_list,
         name="api_measures_list",
     ),
+    # "nearest/" is not a number, so the two patterns cannot swallow each other.
+    path(
+        "workspaces/<slug:slug>/streets/nearest/",
+        views.nearest_street,
+        name="api_nearest_street",
+    ),
+    path(
+        "workspaces/<slug:slug>/streets/<int:osm_id>/",
+        views.street_card,
+        name="api_street_card",
+    ),
     path(
         "workspaces/<slug:workspace_slug>/features/<str:layer_kind>/",
         workspace_layer,

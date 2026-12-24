@@ -1,0 +1,52 @@
+{% load i18n humanize omos_extras %}
+{% comment %}
+  The evidence line: how well a figure is supported, and why when opened.
+  Expects `ev` (datasets.evidence.Evidence). `compact` shows only symbol and
+  word before opening; without it source, records and date follow (date only on
+  phones).
+{% endcomment %}
+{% if ev %}
+<details class="ev-line{% if compact %} ev-compact{% endif %}">
+  <summary>
+    {% include "ui/_evidence_mark.html" with level="" %}
+    {% if not compact %}
+    {% if ev.sources %}
+    <span class="ev-meta hidden sm:inline">· {{ ev.sources.0.name }}{% if ev.sources|length > 1 %} +{{ ev.sources|length|add:"-1" }}{% endif %}</span>
+    {% endif %}
+    {% if ev.record_count is not None %}
+    <span class="ev-meta hidden sm:inline">· {% blocktrans trimmed count n=ev.record_count with shown=ev.record_count|intcomma %}{{ shown }} record{% plural %}{{ shown }} records{% endblocktrans %}</span>
+    {% endif %}
+    {% if ev.as_of %}<span class="ev-meta">· {{ ev.as_of|day }}</span>{% endif %}
+    {% endif %}
+    <span class="ev-why">{% trans "Why?" %}</span>
+  </summary>
+  <div class="ev-body">
+    <p>{{ ev.hint }}</p>
+    {% if ev.method %}<p>{{ ev.method }}</p>{% endif %}
+    {% if ev.assumptions %}
+    <p class="ev-head">{% trans "Assumed" %}</p>
+    <ul>{% for text in ev.assumptions %}<li>{{ text }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if ev.limits %}
+    <p class="ev-head">{% trans "What it cannot show" %}</p>
+    <ul>{% for text in ev.limits %}<li>{{ text }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if ev.sources %}
+    <p class="ev-head">{% trans "Sources" %}</p>
+    <ul>
+      {% for source in ev.sources %}
+      <li>{% if source.source_url %}<a href="{{ source.source_url }}" target="_blank" rel="noopener">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}{% if source.license %} · {{ source.license }}{% endif %}{% if source.last_synced_at %} · {% trans "retrieved" %} {{ source.last_synced_at|iso_date }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if ev.downloads %}
+    <p class="ev-head">{% trans "Download the data" %}</p>
+    <ul>
+      {% for item in ev.downloads %}
+      <li>{{ item.label }}: <a href="{{ item.csv }}">CSV</a> · <a href="{{ item.geojson }}">GeoJSON</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</details>
+{% endif %}

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenMobility OS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:36+0000\n"
+"POT-Creation-Date: 2026-12-24 14:03+0000\n"
 "PO-Revision-Date: 2026-06-01 00:00+0000\n"
 "Last-Translator: OpenMobility OS contributors\n"
 "Language-Team: German\n"
@@ -38,6 +38,12 @@ msgid "Admin token required. Set ADMIN_TOKEN in .env and sign in."
 msgstr ""
 "Admin-Token erforderlich. Setze ADMIN_TOKEN in der .env-Datei und melde dich "
 "an."
+
+#. Translators: Django date format; German puts a dot after the day.
+#: core/templatetags/omos_extras.py:88
+msgctxt "date format"
+msgid "j M Y"
+msgstr "j. M Y"
 
 #: core/views.py:26
 msgid "OpenMobility OS — Open Platform for Municipal Mobility"
@@ -95,7 +101,9 @@ msgstr "Quelldatei hochladen / ersetzen"
 msgid ""
 "Upload a CSV or GeoJSON file directly. The file path will be auto-injected "
 "into config['url']."
-msgstr "CSV- oder GeoJSON-Datei direkt hochladen. Der Dateipfad wird automatisch in config['url'] eingetragen."
+msgstr ""
+"CSV- oder GeoJSON-Datei direkt hochladen. Der Dateipfad wird automatisch in "
+"config['url'] eingetragen."
 
 #: datasets/admin.py:112
 msgid "Enable selected sources (show on map)"
@@ -127,7 +135,9 @@ msgstr "%(n)d Quelle(n) erfolgreich synchronisiert."
 #: datasets/admin.py:144
 #, python-format
 msgid "%(n)d source(s) failed to sync — see error_message field."
-msgstr "%(n)d Quelle(n) konnten nicht synchronisiert werden — siehe Feld error_message."
+msgstr ""
+"%(n)d Quelle(n) konnten nicht synchronisiert werden — siehe Feld "
+"error_message."
 
 #: datasets/admin.py:187 templates/datasets/data_source_detail.html:205
 msgid "Configuration"
@@ -137,7 +147,9 @@ msgstr "Konfiguration"
 msgid ""
 "Edit the JSON config for this connector. The schema hint below lists every "
 "expected key."
-msgstr "JSON-Konfiguration dieses Konnektors bearbeiten. Der Schema-Hinweis unten nennt alle erwarteten Schlüssel."
+msgstr ""
+"JSON-Konfiguration dieses Konnektors bearbeiten. Der Schema-Hinweis unten "
+"nennt alle erwarteten Schlüssel."
 
 #: datasets/admin.py:199 templates/datasets/data_source_add.html:124
 #: templates/datasets/data_source_add.html:133
@@ -153,8 +165,8 @@ msgstr "Synchronisierungsstatus (nur lesbar)"
 msgid "Timestamps"
 msgstr "Zeitstempel"
 
-#: datasets/admin.py:212 templates/workspaces/health_dashboard.html:128
-#: templates/workspaces/map.html:683
+#: datasets/admin.py:212 templates/workspaces/health_dashboard.html:124
+#: templates/workspaces/map.html:682
 msgid "Status"
 msgstr "Status"
 
@@ -165,6 +177,115 @@ msgstr "Konnektor-Schema"
 #: datasets/admin.py:236
 msgid "Unknown connector type"
 msgstr "Unbekannter Konnektortyp"
+
+#: datasets/evidence.py:49
+msgid "Measured"
+msgstr "Gemessen"
+
+#: datasets/evidence.py:50 templates/workspaces/map.html:474
+msgid "Modelled"
+msgstr "Modelliert"
+
+#: datasets/evidence.py:51
+msgid "Example"
+msgstr "Beispiel"
+
+#: datasets/evidence.py:52
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: datasets/evidence.py:57
+msgid "Counted, surveyed or recorded in the named source."
+msgstr "In der genannten Quelle gezählt, erhoben oder eingetragen."
+
+#: datasets/evidence.py:58
+msgid "Calculated with at least one assumption or estimate."
+msgstr "Berechnet, mit mindestens einer Annahme oder Schätzung."
+
+#: datasets/evidence.py:59
+msgid "Made-up data that shows how the page works. Do not quote it."
+msgstr ""
+"Erfundene Daten, die zeigen, wie die Seite funktioniert. Nicht zitieren."
+
+#: datasets/evidence.py:60
+msgid "Nobody has recorded this yet."
+msgstr "Das hat noch niemand erfasst."
+
+#: datasets/evidence.py:113
+msgid ""
+"Recorded by volunteers in OpenStreetMap; a missing entry does not mean it is "
+"absent."
+msgstr ""
+"Von Freiwilligen in OpenStreetMap eingetragen. Fehlt ein Eintrag, kann es "
+"das vor Ort trotzdem geben."
+
+#: datasets/evidence.py:116
+msgid ""
+"Only crashes the police recorded. Many falls and near misses are never "
+"reported."
+msgstr ""
+"Nur Unfälle, die die Polizei aufgenommen hat. Viele Stürze und Beinahe-"
+"Unfälle werden nie gemeldet."
+
+#: datasets/evidence.py:117
+msgid "Few crashes can also mean that people avoid the place."
+msgstr "Wenige Unfälle können auch bedeuten, dass Menschen den Ort meiden."
+
+#: datasets/evidence.py:120
+msgid "Shows where parking is allowed, not how many cars are there."
+msgstr "Zeigt, wo Parken erlaubt ist, nicht wie viele Autos dort stehen."
+
+#: datasets/evidence.py:123
+msgid "The list of obstacles is known to be incomplete."
+msgstr "Die Liste der Hindernisse ist bekanntermaßen unvollständig."
+
+#: datasets/evidence.py:124
+msgid "Shows the planned timetable, not delays or cancelled trips."
+msgstr "Zeigt den geplanten Fahrplan, keine Verspätungen oder Ausfälle."
+
+#: datasets/evidence.py:125
+msgid "Straight-line distance; real walking routes are longer."
+msgstr "Luftlinie; echte Fußwege sind länger."
+
+#: datasets/evidence.py:225
+msgid "Nine scores from 0 to 100, weighted as shown on the methodology page."
+msgstr ""
+"Neun Werte von 0 bis 100, gewichtet wie auf der Methodik-Seite gezeigt."
+
+#: datasets/evidence.py:229
+#, python-format
+msgid "Fixed value, not calculated for this place: %(names)s."
+msgstr "Fester Wert, nicht für diesen Ort berechnet: %(names)s."
+
+#: datasets/evidence.py:243
+msgid ""
+"Sample measure with scores entered by hand. No stored data stands behind it."
+msgstr ""
+"Beispielmaßnahme mit von Hand eingetragenen Werten. Dahinter stehen keine "
+"gespeicherten Daten."
+
+#: datasets/evidence.py:251
+msgid ""
+"The scores were entered by hand; the page does not know what they rest on."
+msgstr ""
+"Die Werte wurden von Hand eingetragen; worauf sie beruhen, ist hier nicht "
+"bekannt."
+
+#: datasets/evidence.py:258
+msgid "fixed value"
+msgstr "fester Wert"
+
+#: datasets/evidence.py:263
+msgid "little data"
+msgstr "wenig Daten"
+
+#: datasets/evidence.py:271
+msgid "check before quoting"
+msgstr "vor dem Zitieren prüfen"
+
+#: datasets/evidence.py:274
+msgid "no source given"
+msgstr "keine Quelle angegeben"
 
 #: datasets/models.py:16
 msgid "CSV (upload or URL)"
@@ -246,7 +367,7 @@ msgstr "Radnetz"
 msgid "Dedicated bike lanes / paths"
 msgstr "Eigene Radwege und Radfahrstreifen"
 
-#: datasets/models.py:40 templates/workspaces/_transit_kpi_cards.html:14
+#: datasets/models.py:40 templates/workspaces/_transit_kpi_cards.html:15
 msgid "Transit stops"
 msgstr "ÖPNV-Haltestellen"
 
@@ -266,7 +387,7 @@ msgstr "Sharing — verfügbare Fahrzeuge"
 msgid "Shared mobility — stations"
 msgstr "Sharing — Stationen"
 
-#: datasets/models.py:47 templates/workspaces/map.html:2159
+#: datasets/models.py:47 templates/workspaces/map.html:2197
 msgid "Accidents"
 msgstr "Unfälle"
 
@@ -374,8 +495,8 @@ msgstr "Demografische Kennzahlen"
 msgid "Custom / other"
 msgstr "Benutzerdefiniert / Sonstige"
 
-#: datasets/models.py:76 templates/datasets/data_hub.html:65
-#: templates/workspaces/health_dashboard.html:84
+#: datasets/models.py:76 templates/datasets/data_hub.html:68
+#: templates/workspaces/health_dashboard.html:80
 msgid "Never synced"
 msgstr "Nie synchronisiert"
 
@@ -388,7 +509,7 @@ msgid "Active"
 msgstr "Aktiv"
 
 #: datasets/models.py:79 datasets/readiness.py:33
-#: templates/workspaces/health_dashboard.html:154 workspaces/models.py:191
+#: templates/workspaces/health_dashboard.html:150 workspaces/models.py:191
 msgid "Error"
 msgstr "Fehler"
 
@@ -412,7 +533,10 @@ msgstr "Datenherkunft"
 msgid ""
 "Whether this source is a live feed, a stored snapshot of official data, or "
 "illustrative demo data that is not a real measurement."
-msgstr "Gibt an, ob diese Quelle live abgerufen wird, ein gespeicherter amtlicher Datenstand ist oder aus Beispieldaten besteht, die keine echten Messungen sind."
+msgstr ""
+"Gibt an, ob diese Quelle live abgerufen wird, ein gespeicherter amtlicher "
+"Datenstand ist oder aus Beispieldaten besteht, die keine echten Messungen "
+"sind."
 
 #: datasets/models.py:133 templates/datasets/data_source_detail.html:34
 msgid "Enabled"
@@ -455,7 +579,7 @@ msgstr "Veraltet"
 msgid "Last sync %(d)d days ago — consider re-syncing."
 msgstr "Letzte Synchronisierung vor %(d)d Tagen — erneut synchronisieren."
 
-#: datasets/readiness.py:58 templates/workspaces/_accident_kpi_cards.html:54
+#: datasets/readiness.py:58
 msgid "Thin"
 msgstr "Dünn"
 
@@ -477,123 +601,134 @@ msgstr "Kürzlich synchronisiert, %(n)d Datensätze."
 msgid ""
 "Placeholder data, not a real measurement — replace with a real source before "
 "drawing conclusions."
-msgstr "Beispieldaten, keine echten Messungen — vor Schlussfolgerungen durch eine echte Quelle ersetzen."
+msgstr ""
+"Beispieldaten, keine echten Messungen — vor Schlussfolgerungen durch eine "
+"echte Quelle ersetzen."
 
 #: datasets/readiness.py:104
 msgid ""
 "A stored copy of official data — real, but may lag behind the live source."
-msgstr "Gespeicherte Kopie amtlicher Daten — echt, aber möglicherweise älter als die Live-Quelle."
+msgstr ""
+"Gespeicherte Kopie amtlicher Daten — echt, aber möglicherweise älter als die "
+"Live-Quelle."
 
 #: datasets/readiness.py:111
 msgid "Connected to a live, authoritative data source."
 msgstr "Verbunden mit einer maßgeblichen Live-Datenquelle."
 
-#: datasets/views.py:49
+#: datasets/views.py:53
 #, python-format
 msgid "Data hub — %(name)s"
 msgstr "Daten-Hub — %(name)s"
 
-#: datasets/views.py:73 templates/datasets/catalog_index.html:9
+#: datasets/views.py:77 templates/datasets/catalog_index.html:9
 msgid "Browse data catalog"
 msgstr "Datenkatalog durchsuchen"
 
-#: datasets/views.py:82 datasets/views.py:140 datasets/views.py:204
+#: datasets/views.py:86 datasets/views.py:144 datasets/views.py:208
 msgid "Unknown or non-discoverable connector."
 msgstr "Unbekannter Konnektor oder Konnektor ohne Katalog."
 
-#: datasets/views.py:123
+#: datasets/views.py:127
 #, python-format
 msgid "Catalog: %(name)s"
 msgstr "Katalog: %(name)s"
 
-#: datasets/views.py:180 datasets/views.py:245
+#: datasets/views.py:184 datasets/views.py:249
 msgid "created"
 msgstr "angelegt"
 
-#: datasets/views.py:180 datasets/views.py:245
+#: datasets/views.py:184 datasets/views.py:249
 msgid "updated"
 msgstr "aktualisiert"
 
-#: datasets/views.py:182 datasets/views.py:247
+#: datasets/views.py:186 datasets/views.py:251
 #, python-format
 msgid "Data source %(verb)s: %(n)s"
 msgstr "Datenquelle %(verb)s: %(n)s"
 
-#: datasets/views.py:209
+#: datasets/views.py:213
 msgid "Missing catalog entry id."
 msgstr "Kennung des Katalogeintrags fehlt."
 
-#: datasets/views.py:224
+#: datasets/views.py:228
 msgid "Catalog entry no longer available."
 msgstr "Dieser Katalogeintrag ist nicht mehr verfügbar."
 
-#: datasets/views.py:302
+#: datasets/views.py:306
 #, python-format
 msgid ""
 "Config is not valid JSON (%(err)s). Expected an object like {\"url\": "
 "\"https://…\"}."
-msgstr "Die Konfiguration ist kein gültiges JSON (%(err)s). Erwartet wird ein Objekt wie {\"url\": \"https://…\"}."
+msgstr ""
+"Die Konfiguration ist kein gültiges JSON (%(err)s). Erwartet wird ein Objekt "
+"wie {\"url\": \"https://…\"}."
 
-#: datasets/views.py:317
+#: datasets/views.py:321
 msgid ""
 "Choose a connector and a layer kind, and enter the config as a JSON object."
-msgstr "Wählen Sie einen Konnektor und einen Ebenentyp und geben Sie die Konfiguration als JSON-Objekt ein."
+msgstr ""
+"Wählen Sie einen Konnektor und einen Ebenentyp und geben Sie die "
+"Konfiguration als JSON-Objekt ein."
 
-#: datasets/views.py:342
+#: datasets/views.py:346
 #, python-format
 msgid "Data source added: %(n)s"
 msgstr "Datenquelle hinzugefügt: %(n)s"
 
-#: datasets/views.py:383 templates/datasets/data_source_add.html:20
+#: datasets/views.py:387 templates/datasets/data_source_add.html:20
 #: templates/datasets/data_source_add.html:23
 #: templates/datasets/data_source_add.html:148
 msgid "Add data source"
 msgstr "Datenquelle hinzufügen"
 
-#: datasets/views.py:404
+#: datasets/views.py:408
 msgid "File uploaded and config updated."
 msgstr "Datei hochgeladen und Konfiguration aktualisiert."
 
-#: datasets/views.py:451
+#: datasets/views.py:455
 msgid "Snapshots are only available for shared-mobility sources."
 msgstr "Momentaufnahmen gibt es nur für Sharing-Quellen."
 
-#: datasets/views.py:460
+#: datasets/views.py:464
 #, python-format
 msgid "Snapshot failed: %(err)s"
 msgstr "Momentaufnahme fehlgeschlagen: %(err)s"
 
-#: datasets/views.py:465
+#: datasets/views.py:469
 #, python-format
 msgid "Snapshot captured: %(n)d vehicles across %(c)d grid cells."
 msgstr "Momentaufnahme gespeichert: %(n)d Fahrzeuge in %(c)d Rasterzellen."
 
-#: datasets/views.py:480
+#: datasets/views.py:484
 #, python-format
 msgid "Data source enabled: %(n)s"
 msgstr "Datenquelle aktiviert: %(n)s"
 
-#: datasets/views.py:482
+#: datasets/views.py:486
 #, python-format
 msgid "Data source disabled: %(n)s"
 msgstr "Datenquelle deaktiviert: %(n)s"
 
-#: datasets/views.py:520
+#: datasets/views.py:524
 #, python-format
 msgid "Unknown connector: %(t)s"
 msgstr "Unbekannter Konnektor: %(t)s"
 
-#: datasets/views.py:575
+#: datasets/views.py:579
 msgid "Data source deleted."
 msgstr "Datenquelle gelöscht."
 
-#: datasets/views.py:654
+#: datasets/views.py:658
 msgid ""
 "The source answered but returned nothing usable for this area. Either there "
 "is no data here, or its format has changed — run “Test connection” to check."
-msgstr "Die Quelle hat geantwortet, aber nichts Verwertbares für dieses Gebiet geliefert. Entweder gibt es hier keine Daten oder das Format hat sich geändert — prüfen Sie es mit „Verbindung testen“."
+msgstr ""
+"Die Quelle hat geantwortet, aber nichts Verwertbares für dieses Gebiet "
+"geliefert. Entweder gibt es hier keine Daten oder das Format hat sich "
+"geändert — prüfen Sie es mit „Verbindung testen“."
 
-#: datasets/views.py:676
+#: datasets/views.py:680
 #, python-format
 msgid "Synced %(n)d records."
 msgstr "%(n)d Datensätze synchronisiert."
@@ -658,6 +793,25 @@ msgstr ""
 msgid "This target can only be zero."
 msgstr "Dieses Ziel kann nur null sein."
 
+#: measures/accident_kpis.py:135
+msgid "few records"
+msgstr "wenige Einträge"
+
+#: measures/accident_kpis.py:140
+#, python-format
+msgid ""
+"The number of records is %(pct)s%% of what a typical injury rate would "
+"suggest for this population. Registers differ in what they record, so "
+"compare cities with care."
+msgstr ""
+"Die Zahl der Einträge liegt bei %(pct)s%% dessen, was eine typische "
+"Unfallrate bei dieser Einwohnerzahl erwarten ließe. Register erfassen "
+"Unterschiedliches, deshalb Städte nur mit Vorsicht vergleichen."
+
+#: measures/accident_kpis.py:149
+msgid "Each record is one crash; the figures count them."
+msgstr "Jeder Eintrag ist ein Unfall; die Zahlen zählen diese Einträge."
+
 #: measures/models.py:16
 msgid "Bike infrastructure"
 msgstr "Radinfrastruktur"
@@ -693,7 +847,7 @@ msgstr "Tempo / Verkehrsberuhigung"
 #: measures/models.py:24 measures/models.py:117
 #: templates/core/methodology.html:21
 #: templates/workspaces/_accident_kpi_cards.html:6
-#: templates/workspaces/map.html:365 templates/workspaces/methodology.html:23
+#: templates/workspaces/map.html:364 templates/workspaces/methodology.html:23
 msgid "Traffic safety"
 msgstr "Verkehrssicherheit"
 
@@ -717,12 +871,12 @@ msgstr "Rückgewinnung öffentlichen Raums"
 msgid "Electrification / EV charging"
 msgstr "Elektrifizierung / Ladeinfrastruktur"
 
-#: measures/models.py:30 templates/workspaces/map.html:1911
+#: measures/models.py:30 templates/workspaces/map.html:1949
 #: templates/workspaces/wizard.html:81 workspaces/models.py:24
 msgid "Other"
 msgstr "Sonstige"
 
-#: measures/models.py:33 templates/workspaces/map.html:736
+#: measures/models.py:33 templates/workspaces/map.html:735
 msgid "Quick win"
 msgstr "Schneller Erfolg"
 
@@ -734,23 +888,23 @@ msgstr "Mittlerer Aufwand"
 msgid "Major project"
 msgstr "Großprojekt"
 
-#: measures/models.py:38 templates/workspaces/map.html:689
+#: measures/models.py:38 templates/workspaces/map.html:688
 msgid "Proposed"
 msgstr "Vorgeschlagen"
 
-#: measures/models.py:39 templates/workspaces/map.html:696
+#: measures/models.py:39 templates/workspaces/map.html:695
 msgid "Planned"
 msgstr "Geplant"
 
-#: measures/models.py:40 templates/workspaces/map.html:703
+#: measures/models.py:40 templates/workspaces/map.html:702
 msgid "In progress"
 msgstr "In Bearbeitung"
 
-#: measures/models.py:41 templates/workspaces/map.html:710
+#: measures/models.py:41 templates/workspaces/map.html:709
 msgid "Done"
 msgstr "Erledigt"
 
-#: measures/models.py:42 templates/workspaces/map.html:717
+#: measures/models.py:42 templates/workspaces/map.html:716
 msgid "Rejected"
 msgstr "Abgelehnt"
 
@@ -763,12 +917,12 @@ msgid "Raw indicators and debug info supporting this measure."
 msgstr "Rohindikatoren und Debug-Informationen zu dieser Maßnahme."
 
 #: measures/models.py:116 templates/core/methodology.html:20
-#: templates/workspaces/map.html:364 templates/workspaces/methodology.html:22
+#: templates/workspaces/map.html:363 templates/workspaces/methodology.html:22
 msgid "Climate impact"
 msgstr "Klimawirkung"
 
 #: measures/models.py:118 templates/core/methodology.html:22
-#: templates/workspaces/map.html:367 templates/workspaces/methodology.html:24
+#: templates/workspaces/map.html:366 templates/workspaces/methodology.html:24
 msgid "Quality of life"
 msgstr "Lebensqualität"
 
@@ -802,17 +956,17 @@ msgstr "Politische Durchsetzbarkeit"
 msgid "Alignment with local goals"
 msgstr "Übereinstimmung mit lokalen Zielen"
 
-#: measures/models.py:127 templates/workspaces/map.html:371
-#: templates/workspaces/map.html:605
+#: measures/models.py:127 templates/workspaces/map.html:370
+#: templates/workspaces/map.html:604
 msgid "Low"
 msgstr "Niedrig"
 
-#: measures/models.py:128 templates/workspaces/map.html:741
+#: measures/models.py:128 templates/workspaces/map.html:740
 msgid "Medium"
 msgstr "Mittel"
 
-#: measures/models.py:129 templates/workspaces/map.html:371
-#: templates/workspaces/map.html:606
+#: measures/models.py:129 templates/workspaces/map.html:370
+#: templates/workspaces/map.html:605
 msgid "High"
 msgstr "Hoch"
 
@@ -892,6 +1046,490 @@ msgstr "Nur Leichtverletzte"
 msgid "Share of the area's baseline harm on this segment."
 msgstr "Anteil des Gebiets-Basiswerts auf diesem Abschnitt."
 
+#: measures/street_card.py:178 templates/workspaces/map.html:2137
+msgid "Speed limit"
+msgstr "Tempolimit"
+
+#: measures/street_card.py:183
+msgid "No speed limit"
+msgstr "Kein Tempolimit"
+
+#: measures/street_card.py:188 measures/street_card.py:200
+#: measures/street_card.py:723
+#, python-format
+msgid "%(kmh)s km/h"
+msgstr "%(kmh)s km/h"
+
+#: measures/street_card.py:204
+#, python-format
+msgid ""
+"Only the zone “%(zone)s” is recorded; the limit is the general rule for it."
+msgstr ""
+"Eingetragen ist nur die Zone „%(zone)s“; das Limit ist die allgemeine Regel "
+"dafür."
+
+#: measures/street_card.py:213 measures/street_card.py:217
+#: measures/street_card.py:385 measures/street_card.py:466
+msgid "Not recorded"
+msgstr "Nicht erfasst"
+
+#: measures/street_card.py:215
+#, python-format
+msgid "Only the zone “%(zone)s” is recorded."
+msgstr "Eingetragen ist nur die Zone „%(zone)s“."
+
+#: measures/street_card.py:221
+msgid "Crashes"
+msgstr "Unfälle"
+
+#: measures/street_card.py:227
+msgid "No crash data stored"
+msgstr "Keine Unfalldaten gespeichert"
+
+#: measures/street_card.py:229
+msgid "This does not mean that nothing happened here."
+msgstr "Das heißt nicht, dass hier nichts passiert ist."
+
+#: measures/street_card.py:246
+#, python-format
+msgid "%(n)s crash"
+msgid_plural "%(n)s crashes"
+msgstr[0] "%(n)s Unfall"
+msgstr[1] "%(n)s Unfälle"
+
+#: measures/street_card.py:248
+msgid "No real crash data yet"
+msgstr "Noch keine echten Unfalldaten"
+
+#: measures/street_card.py:250
+msgid "None recorded"
+msgstr "Keine erfasst"
+
+#: measures/street_card.py:256 templates/workspaces/_accident_kpi_cards.html:28
+msgid "fatal"
+msgstr "tödlich"
+
+#: measures/street_card.py:257 templates/workspaces/_accident_kpi_cards.html:33
+msgid "serious"
+msgstr "schwer"
+
+#: measures/street_card.py:258 templates/workspaces/_accident_kpi_cards.html:34
+msgid "minor"
+msgstr "leicht"
+
+#: measures/street_card.py:259 templates/workspaces/_accident_kpi_cards.html:30
+msgid "with injuries, seriousness not published"
+msgstr "mit Verletzten, Schwere nicht veröffentlicht"
+
+#: measures/street_card.py:267
+#, python-format
+msgid "%(n)s with someone on foot"
+msgstr "%(n)s mit Beteiligten zu Fuß"
+
+#: measures/street_card.py:271
+#, python-format
+msgid "%(n)s with someone cycling"
+msgstr "%(n)s mit Beteiligten auf dem Rad"
+
+#: measures/street_card.py:281
+#, python-format
+msgid ""
+"Each crash counts for the nearest street within %(m)s m. A crash at a "
+"junction therefore counts for one of its streets only."
+msgstr ""
+"Jeder Unfall zählt für die nächste Straße im Umkreis von %(m)s m. Ein Unfall "
+"an einer Kreuzung zählt deshalb nur für eine ihrer Straßen."
+
+#: measures/street_card.py:295
+msgid "On foot"
+msgstr "Zu Fuß"
+
+#: measures/street_card.py:326
+#, python-format
+msgid "Weak points known so far: %(reasons)s"
+msgstr "Bisher bekannte Schwachstellen: %(reasons)s"
+
+#: measures/street_card.py:328
+msgid "no pavement data stored for this city yet"
+msgstr "für diese Stadt sind noch keine Gehwegdaten gespeichert"
+
+#: measures/street_card.py:332 measures/street_card.py:700
+#: templates/workspaces/map.html:1852
+msgid "Not enough data"
+msgstr "Nicht genug Daten"
+
+#: measures/street_card.py:340
+#, python-format
+msgid "Not enough data on: %(list)s"
+msgstr "Zu wenig Daten zu: %(list)s"
+
+#: measures/street_card.py:352
+msgid ""
+"Up to ten properties of the street are scored and weighted. The formula is "
+"on the methodology page."
+msgstr ""
+"Bis zu zehn Eigenschaften der Straße werden bewertet und gewichtet. Die "
+"Formel steht auf der Methodik-Seite."
+
+#: measures/street_card.py:357
+#, python-format
+msgid "Pulled down by: %(reasons)s"
+msgstr "Abgewertet durch: %(reasons)s"
+
+#: measures/street_card.py:363
+msgid "Parking at the kerb"
+msgstr "Parken am Straßenrand"
+
+#: measures/street_card.py:375
+msgid "Mapped separately"
+msgstr "Getrennt erfasst"
+
+#: measures/street_card.py:377
+msgid "Parking exists beside this section but is not counted here."
+msgstr ""
+"Neben diesem Abschnitt gibt es Parkplätze, sie sind hier aber nicht "
+"mitgezählt."
+
+#: measures/street_card.py:389
+#, python-format
+msgid "Not recorded, about %(n)s spaces assumed"
+msgstr "Nicht erfasst, etwa %(n)s Plätze angenommen"
+
+#: measures/street_card.py:392 measures/street_card.py:439
+msgid "Length of the section divided by the length of a parking space."
+msgstr "Länge des Abschnitts geteilt durch die Länge eines Parkplatzes."
+
+#: measures/street_card.py:394
+msgid ""
+"Cars are assumed to park here because they usually do on this type of street."
+msgstr ""
+"Es wird angenommen, dass hier Autos parken, weil das in dieser Art von "
+"Straße üblich ist."
+
+#: measures/street_card.py:405
+msgid "No parking"
+msgstr "Kein Parken"
+
+#: measures/street_card.py:414
+msgid "Allowed, number unknown"
+msgstr "Erlaubt, Anzahl unbekannt"
+
+#: measures/street_card.py:420 measures/street_card.py:499
+#: templates/workspaces/map.html:2896
+msgid "both sides"
+msgstr "beidseitig"
+
+#: measures/street_card.py:421 measures/street_card.py:422
+#: templates/workspaces/map.html:2897 templates/workspaces/map.html:2898
+msgid "one side"
+msgstr "einseitig"
+
+#: measures/street_card.py:423 templates/workspaces/map.html:2899
+msgid "one side (side not recorded)"
+msgstr "einseitig (Seite nicht erfasst)"
+
+#: measures/street_card.py:425 templates/workspaces/map.html:2892
+msgid "at an angle to the kerb"
+msgstr "schräg zum Bordstein"
+
+#: measures/street_card.py:426 templates/workspaces/map.html:2893
+msgid "nose-in to the kerb"
+msgstr "quer zum Bordstein"
+
+#: measures/street_card.py:427 templates/workspaces/map.html:2891
+msgid "parallel to the kerb"
+msgstr "längs zum Bordstein"
+
+#: measures/street_card.py:430
+msgid "cars stand on the pavement"
+msgstr "Autos stehen auf dem Gehweg"
+
+#: measures/street_card.py:434
+#, python-format
+msgid "About %(n)s spaces"
+msgstr "Etwa %(n)s Plätze"
+
+#: measures/street_card.py:441
+msgid ""
+"Side and layout are recorded; the number of spaces is calculated from them."
+msgstr ""
+"Seite und Aufstellung sind erfasst; die Zahl der Plätze ist daraus berechnet."
+
+#: measures/street_card.py:453
+msgid "Cycling"
+msgstr "Radfahren"
+
+#: measures/street_card.py:455
+msgid "Cycle street"
+msgstr "Fahrradstraße"
+
+#: measures/street_card.py:461 measures/street_card.py:587
+msgid "Separated cycle track"
+msgstr "Baulich getrennter Radweg"
+
+#: measures/street_card.py:462 measures/street_card.py:588
+msgid "Painted cycle lane"
+msgstr "Markierter Radstreifen"
+
+#: measures/street_card.py:463 measures/street_card.py:589
+msgid "Separate cycle path beside the road"
+msgstr "Eigener Radweg neben der Straße"
+
+#: measures/street_card.py:464
+msgid "Shares a lane with cars or buses"
+msgstr "Teilt sich die Spur mit Autos oder Bussen"
+
+#: measures/street_card.py:465
+msgid "No cycle lane"
+msgstr "Kein Radstreifen"
+
+#: measures/street_card.py:481
+#, python-format
+msgid "Found by nearness: a cycle path runs within %(m)s m of this section."
+msgstr ""
+"Über die Nähe gefunden: Ein Radweg verläuft höchstens %(m)s m neben diesem "
+"Abschnitt."
+
+#: measures/street_card.py:493
+msgid "A separate cycle path may still run alongside."
+msgstr "Trotzdem kann ein eigener Radweg daneben verlaufen."
+
+#: measures/street_card.py:507
+#, python-format
+msgid "On one side. Other side: %(other)s"
+msgstr "Auf einer Seite. Andere Seite: %(other)s"
+
+#: measures/street_card.py:532
+msgid "north side"
+msgstr "Nordseite"
+
+#: measures/street_card.py:533
+msgid "north-east side"
+msgstr "Nordostseite"
+
+#: measures/street_card.py:534
+msgid "east side"
+msgstr "Ostseite"
+
+#: measures/street_card.py:535
+msgid "south-east side"
+msgstr "Südostseite"
+
+#: measures/street_card.py:536
+msgid "south side"
+msgstr "Südseite"
+
+#: measures/street_card.py:537
+msgid "south-west side"
+msgstr "Südwestseite"
+
+#: measures/street_card.py:538
+msgid "west side"
+msgstr "Westseite"
+
+#: measures/street_card.py:539
+msgid "north-west side"
+msgstr "Nordwestseite"
+
+#: measures/street_card.py:541
+msgid "left side"
+msgstr "linke Seite"
+
+#: measures/street_card.py:541
+msgid "right side"
+msgstr "rechte Seite"
+
+#: measures/street_card.py:556
+msgid "Width of the roadway: number of lanes times an assumed lane width."
+msgstr "Breite der Fahrbahn: Zahl der Spuren mal eine angenommene Spurbreite."
+
+#: measures/street_card.py:558
+msgid "Width of parking spaces: a planning standard, not measured here."
+msgstr "Breite der Parkplätze: ein Planungsmaß, nicht hier gemessen."
+
+#: measures/street_card.py:561
+msgid "Drawn to scale from the widths stored in the map data."
+msgstr "Maßstäblich gezeichnet nach den Breiten in den Kartendaten."
+
+#: measures/street_card.py:563
+msgid ""
+"Hatched strips marked “?”: nobody has recorded the width. Drawn at a "
+"placeholder size."
+msgstr ""
+"Schraffierte Streifen mit „?“: Die Breite hat niemand erfasst. Sie sind mit "
+"einem Platzhaltermaß gezeichnet."
+
+#: measures/street_card.py:569
+msgid "some widths unknown"
+msgstr "einige Breiten unbekannt"
+
+#: measures/street_card.py:582
+msgid "Roadway"
+msgstr "Fahrbahn"
+
+#: measures/street_card.py:584
+msgid "Parked cars on the pavement"
+msgstr "Parkende Autos auf dem Gehweg"
+
+#: measures/street_card.py:584 templates/workspaces/map.html:519
+msgid "Parked cars"
+msgstr "Geparkte Autos"
+
+#: measures/street_card.py:591
+msgid "Pavement not recorded"
+msgstr "Gehweg nicht erfasst"
+
+#: measures/street_card.py:592
+msgid "Pavement, mapped separately"
+msgstr "Gehweg, getrennt erfasst"
+
+#: measures/street_card.py:593
+msgid "Pavement"
+msgstr "Gehweg"
+
+#: measures/street_card.py:653
+msgid ""
+"Looked up by type of road and road number in the list the city keeps here. "
+"For a single section, another office can be responsible."
+msgstr ""
+"Nach Straßenart und Straßennummer in der Liste nachgeschlagen, die die Stadt "
+"hier pflegt. Für einen einzelnen Abschnitt kann eine andere Stelle zuständig "
+"sein."
+
+#: measures/street_card.py:677
+msgid "Motorway"
+msgstr "Autobahn"
+
+#: measures/street_card.py:678
+msgid "Expressway"
+msgstr "Schnellstraße"
+
+#: measures/street_card.py:679 measures/street_card.py:680
+msgid "Main road"
+msgstr "Hauptstraße"
+
+#: measures/street_card.py:681
+msgid "Connecting road"
+msgstr "Verbindungsstraße"
+
+#: measures/street_card.py:682
+msgid "Minor road"
+msgstr "Nebenstraße"
+
+#: measures/street_card.py:683
+msgid "Residential street"
+msgstr "Wohnstraße"
+
+#: measures/street_card.py:684
+msgid "Traffic-calmed street"
+msgstr "Verkehrsberuhigter Bereich"
+
+#: measures/street_card.py:685
+msgid "Pedestrian street"
+msgstr "Fußgängerzone"
+
+#: measures/street_card.py:686
+msgid "Access road"
+msgstr "Zufahrt"
+
+#: measures/street_card.py:687
+msgid "Track"
+msgstr "Feld- oder Waldweg"
+
+#: measures/street_card.py:688
+msgid "Cycle path"
+msgstr "Radweg"
+
+#: measures/street_card.py:689
+msgid "Footpath"
+msgstr "Fußweg"
+
+#: measures/street_card.py:690
+msgid "Path"
+msgstr "Weg"
+
+#: measures/street_card.py:691
+msgid "Road"
+msgstr "Straße"
+
+#: measures/street_card.py:696 templates/workspaces/map.html:1848
+msgid "Comfortable on foot"
+msgstr "Angenehm zu Fuß"
+
+#: measures/street_card.py:697 templates/workspaces/map.html:1849
+msgid "Usable on foot"
+msgstr "Brauchbar zu Fuß"
+
+#: measures/street_card.py:698 templates/workspaces/map.html:1850
+msgid "Tight on foot"
+msgstr "Eng zu Fuß"
+
+#: measures/street_card.py:699 templates/workspaces/map.html:1851
+msgid "Hostile on foot"
+msgstr "Abweisend zu Fuß"
+
+#: measures/street_card.py:705 templates/workspaces/map.html:1863
+msgid "pavement"
+msgstr "Gehweg"
+
+#: measures/street_card.py:706 templates/workspaces/map.html:1864
+msgid "traffic speed"
+msgstr "Geschwindigkeit"
+
+#: measures/street_card.py:707 templates/workspaces/map.html:1865
+msgid "traffic lanes"
+msgstr "Fahrstreifen"
+
+#: measures/street_card.py:708 templates/workspaces/map.html:1866
+msgid "crossings"
+msgstr "Querungen"
+
+#: measures/street_card.py:709 templates/workspaces/map.html:1867
+msgid "obstacles"
+msgstr "Hindernisse"
+
+#: measures/street_card.py:710 templates/workspaces/map.html:1868
+msgid "footway width"
+msgstr "Gehwegbreite"
+
+#: measures/street_card.py:711 templates/workspaces/map.html:1869
+msgid "kerbside parking"
+msgstr "Parken am Straßenrand"
+
+#: measures/street_card.py:712 templates/workspaces/map.html:1870
+msgid "step-free access"
+msgstr "stufenloser Zugang"
+
+#: measures/street_card.py:713 templates/workspaces/map.html:1871
+msgid "surface"
+msgstr "Belag"
+
+#: measures/street_card.py:714 templates/workspaces/map.html:1872
+msgid "lighting"
+msgstr "Beleuchtung"
+
+#: measures/street_card.py:727
+#, python-format
+msgid "none on %(m)s m"
+msgstr "keine auf %(m)s m"
+
+#: measures/street_card.py:729
+#, python-format
+msgid "%(n)s on %(m)s m"
+msgstr "%(n)s auf %(m)s m"
+
+#: measures/street_card.py:731 measures/street_card.py:737
+msgid "none"
+msgstr "keine"
+
+#: measures/transit_kpis.py:108
+msgid ""
+"Reach is a circle around each stop, and residents are treated as evenly "
+"spread."
+msgstr ""
+"Die Reichweite ist ein Kreis um jede Haltestelle; die Einwohner gelten als "
+"gleichmäßig verteilt."
+
 #: measures/views.py:22
 #, python-format
 msgid "Generated %(g)d new, updated %(u)d."
@@ -909,7 +1547,9 @@ msgstr "Diese Seite gibt es nicht"
 msgid ""
 "The address may be mistyped, or the measure or area it pointed to has been "
 "removed."
-msgstr "Vielleicht ist die Adresse falsch geschrieben, oder die Maßnahme oder das Gebiet wurde entfernt."
+msgstr ""
+"Vielleicht ist die Adresse falsch geschrieben, oder die Maßnahme oder das "
+"Gebiet wurde entfernt."
 
 #: templates/404.html:13 templates/500.html:11
 msgid "Go to all cities"
@@ -923,7 +1563,10 @@ msgstr "Etwas ist schiefgelaufen"
 msgid ""
 "The server could not build this page. Please try again in a moment. If it "
 "keeps happening, tell the operator of this site."
-msgstr "Der Server konnte diese Seite nicht erstellen. Bitte versuchen Sie es gleich noch einmal. Bleibt der Fehler bestehen, informieren Sie die Betreiber dieser Seite."
+msgstr ""
+"Der Server konnte diese Seite nicht erstellen. Bitte versuchen Sie es gleich "
+"noch einmal. Bleibt der Fehler bestehen, informieren Sie die Betreiber "
+"dieser Seite."
 
 #: templates/admin/base_site.html:4
 msgid "Django site admin"
@@ -990,11 +1633,11 @@ msgstr "Admin"
 msgid "Toggle dark mode"
 msgstr "Dunkles Design umschalten"
 
-#: templates/base.html:105 templates/workspaces/map.html:812
+#: templates/base.html:105 templates/workspaces/map.html:823
 msgid "Dark"
 msgstr "Dunkel"
 
-#: templates/base.html:105 templates/workspaces/map.html:809
+#: templates/base.html:105 templates/workspaces/map.html:820
 msgid "Light"
 msgstr "Hell"
 
@@ -1017,7 +1660,9 @@ msgstr "Offen · Kostenlos · Selbst betreibbar"
 #: templates/core/about.html:13
 msgid ""
 "The missing operating system between mobility data and political decisions."
-msgstr "Das fehlende Betriebssystem zwischen Mobilitätsdaten und politischen Entscheidungen."
+msgstr ""
+"Das fehlende Betriebssystem zwischen Mobilitätsdaten und politischen "
+"Entscheidungen."
 
 #: templates/core/about.html:16
 msgid ""
@@ -1025,7 +1670,12 @@ msgid ""
 "prioritization, and transparency platform that turns scattered open data "
 "into traceable, defensible choices — so the case for safer streets and "
 "better mobility can be made in the open, in any city, in any country."
-msgstr "OpenMobility OS ist keine weitere Routing-App. Es ist eine Plattform für Entscheidungen, Prioritäten und Transparenz: Sie macht aus verstreuten offenen Daten nachvollziehbare, begründete Entscheidungen — damit sich sichere Straßen und bessere Mobilität öffentlich begründen lassen, in jeder Stadt und jedem Land."
+msgstr ""
+"OpenMobility OS ist keine weitere Routing-App. Es ist eine Plattform für "
+"Entscheidungen, Prioritäten und Transparenz: Sie macht aus verstreuten "
+"offenen Daten nachvollziehbare, begründete Entscheidungen — damit sich "
+"sichere Straßen und bessere Mobilität öffentlich begründen lassen, in jeder "
+"Stadt und jedem Land."
 
 #: templates/core/about.html:32
 msgid "What it is"
@@ -1067,24 +1717,31 @@ msgstr "Betriebsmodi"
 msgid ""
 "One codebase, three ways to run it — pick the scope that matches your "
 "installation."
-msgstr "Eine Codebasis, drei Betriebsarten — wählen Sie die, die zu Ihrer Installation passt."
+msgstr ""
+"Eine Codebasis, drei Betriebsarten — wählen Sie die, die zu Ihrer "
+"Installation passt."
 
 #: templates/core/about.html:60
 msgid ""
 "The landing page lists every workspace — ideal for showcases and open "
 "catalogues."
-msgstr "Die Startseite listet alle Arbeitsbereiche — ideal für Vorführungen und offene Verzeichnisse."
+msgstr ""
+"Die Startseite listet alle Arbeitsbereiche — ideal für Vorführungen und "
+"offene Verzeichnisse."
 
 #: templates/core/about.html:64
 msgid ""
 "One municipality; the landing page redirects straight into that workspace."
-msgstr "Eine Kommune; die Startseite leitet direkt in deren Arbeitsbereich weiter."
+msgstr ""
+"Eine Kommune; die Startseite leitet direkt in deren Arbeitsbereich weiter."
 
 #: templates/core/about.html:68
 msgid ""
 "A county, region, or state — one installation hosts many workspaces side by "
 "side."
-msgstr "Ein Landkreis, eine Region oder ein Land — eine Installation führt viele Arbeitsbereiche nebeneinander."
+msgstr ""
+"Ein Landkreis, eine Region oder ein Land — eine Installation führt viele "
+"Arbeitsbereiche nebeneinander."
 
 #: templates/core/about.html:75
 msgid "Self-hosting in under a minute"
@@ -1094,7 +1751,9 @@ msgstr "Selbst betreiben in unter einer Minute"
 msgid ""
 "No proprietary SaaS, no hidden dependencies. Clone it, set two secrets, and "
 "bring the whole stack up with Docker Compose."
-msgstr "Keine proprietären Cloud-Dienste, keine versteckten Abhängigkeiten. Klonen, zwei Geheimnisse setzen und alles mit Docker Compose starten."
+msgstr ""
+"Keine proprietären Cloud-Dienste, keine versteckten Abhängigkeiten. Klonen, "
+"zwei Geheimnisse setzen und alles mit Docker Compose starten."
 
 #: templates/core/about.html:93
 msgid "quickstart — bash"
@@ -1104,7 +1763,8 @@ msgstr "Schnellstart — bash"
 msgid "Copy the quickstart commands to the clipboard"
 msgstr "Schnellstart-Befehle in die Zwischenablage kopieren"
 
-#: templates/core/about.html:100 templates/workspaces/measure_detail.html:176
+#: templates/core/about.html:100 templates/workspaces/measure_detail.html:167
+#: templates/workspaces/street.html:21
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -1120,7 +1780,9 @@ msgstr ".env bearbeiten — SECRET_KEY und ADMIN_TOKEN setzen"
 msgid ""
 "Every change keeps this command working end-to-end — self-hosting first is a "
 "project principle, not an afterthought."
-msgstr "Dieser Befehl funktioniert nach jeder Änderung vollständig — Selbst-Hosting ist ein Grundsatz des Projekts, kein Nachgedanke."
+msgstr ""
+"Dieser Befehl funktioniert nach jeder Änderung vollständig — Selbst-Hosting "
+"ist ein Grundsatz des Projekts, kein Nachgedanke."
 
 #: templates/core/about.html:119
 msgid "Principles we never violate"
@@ -1138,7 +1800,9 @@ msgstr "Stadt-unabhängig"
 msgid ""
 "No logic is wired to any one place. Leipzig is just a demo — every feature "
 "works for any municipality, anywhere."
-msgstr "Nichts ist fest auf einen Ort zugeschnitten. Leipzig ist nur ein Beispiel — jede Funktion läuft für jede Kommune der Welt."
+msgstr ""
+"Nichts ist fest auf einen Ort zugeschnitten. Leipzig ist nur ein Beispiel — "
+"jede Funktion läuft für jede Kommune der Welt."
 
 #: templates/core/about.html:135
 msgid "API-first & connector-based"
@@ -1148,7 +1812,9 @@ msgstr "API zuerst, über Konnektoren"
 msgid ""
 "Data enters through pluggable adapters — CSV, GeoJSON, OpenStreetMap, GTFS "
 "and more. Core code never assumes a vendor."
-msgstr "Daten kommen über austauschbare Konnektoren herein — CSV, GeoJSON, OpenStreetMap, GTFS und mehr. Der Kern setzt nie einen Anbieter voraus."
+msgstr ""
+"Daten kommen über austauschbare Konnektoren herein — CSV, GeoJSON, "
+"OpenStreetMap, GTFS und mehr. Der Kern setzt nie einen Anbieter voraus."
 
 #: templates/core/about.html:143 templates/core/landing.html:81
 msgid "Transparent scoring"
@@ -1158,7 +1824,9 @@ msgstr "Transparente Bewertung"
 msgid ""
 "No black boxes. Every score exposes its sources, inputs, formula, and "
 "uncertainty — traceable back to the raw data."
-msgstr "Keine Blackbox. Jede Bewertung zeigt Quellen, Eingangswerte, Formel und Unsicherheit — bis zu den Rohdaten zurückverfolgbar."
+msgstr ""
+"Keine Blackbox. Jede Bewertung zeigt Quellen, Eingangswerte, Formel und "
+"Unsicherheit — bis zu den Rohdaten zurückverfolgbar."
 
 #: templates/core/about.html:151
 msgid "Self-hosting first"
@@ -1168,7 +1836,9 @@ msgstr "Selbst-Hosting zuerst"
 msgid ""
 "Docker Compose is the entry point. No mandatory SaaS — a municipality can "
 "always run the whole stack on its own hardware."
-msgstr "Docker Compose ist der Einstieg. Kein Cloud-Dienst ist Pflicht — eine Kommune kann alles auf eigener Hardware betreiben."
+msgstr ""
+"Docker Compose ist der Einstieg. Kein Cloud-Dienst ist Pflicht — eine "
+"Kommune kann alles auf eigener Hardware betreiben."
 
 #: templates/core/about.html:159
 msgid "Open public layer"
@@ -1178,7 +1848,9 @@ msgstr "Offener öffentlicher Zugang"
 msgid ""
 "Read access is always free and login-less. Only write actions are protected, "
 "so the public can always check the work."
-msgstr "Lesen ist immer kostenlos und ohne Anmeldung möglich. Nur Änderungen sind geschützt, damit die Öffentlichkeit die Arbeit jederzeit prüfen kann."
+msgstr ""
+"Lesen ist immer kostenlos und ohne Anmeldung möglich. Nur Änderungen sind "
+"geschützt, damit die Öffentlichkeit die Arbeit jederzeit prüfen kann."
 
 #: templates/core/about.html:167
 msgid "Internationalized from day one"
@@ -1188,7 +1860,9 @@ msgstr "Von Anfang an mehrsprachig"
 msgid ""
 "Every user-facing string goes through translation. The platform speaks the "
 "local language, not just English."
-msgstr "Jeder Text auf der Oberfläche ist übersetzbar. Die Plattform spricht die Sprache vor Ort, nicht nur Englisch."
+msgstr ""
+"Jeder Text auf der Oberfläche ist übersetzbar. Die Plattform spricht die "
+"Sprache vor Ort, nicht nur Englisch."
 
 #: templates/core/about.html:181
 msgid "Deployment mode:"
@@ -1235,7 +1909,7 @@ msgstr "Demo"
 msgid "goals"
 msgstr "Ziele"
 
-#: templates/core/landing.html:61 templates/workspaces/map.html:2550
+#: templates/core/landing.html:61 templates/workspaces/map.html:2590
 msgid "measures"
 msgstr "Maßnahmen"
 
@@ -1296,7 +1970,7 @@ msgid "Dimension"
 msgstr "Dimension"
 
 #: templates/core/methodology.html:17 templates/workspaces/methodology.html:18
-#: templates/workspaces/methodology.html:213
+#: templates/workspaces/methodology.html:227
 msgid "Weight"
 msgstr "Gewicht"
 
@@ -1348,19 +2022,26 @@ msgstr ""
 msgid ""
 "fully implemented; emits transit_stops, transit_routes, or transit_coverage "
 "layers from a static GTFS zip"
-msgstr "vollständig umgesetzt; erzeugt aus einem statischen GTFS-ZIP die Ebenen transit_stops, transit_routes oder transit_coverage"
+msgstr ""
+"vollständig umgesetzt; erzeugt aus einem statischen GTFS-ZIP die Ebenen "
+"transit_stops, transit_routes oder transit_coverage"
 
 #: templates/core/methodology.html:48
 msgid ""
 "fully implemented; emits shared_vehicles or shared_stations layers from a "
 "GBFS auto-discovery feed (bikes, scooters, cars); supports GBFS v2 and v3"
-msgstr "vollständig umgesetzt; erzeugt aus einem GBFS-Verzeichnis (Räder, Scooter, Autos) die Ebenen shared_vehicles oder shared_stations; unterstützt GBFS v2 und v3"
+msgstr ""
+"vollständig umgesetzt; erzeugt aus einem GBFS-Verzeichnis (Räder, Scooter, "
+"Autos) die Ebenen shared_vehicles oder shared_stations; unterstützt GBFS v2 "
+"und v3"
 
 #: templates/core/methodology.html:49
 msgid ""
 "fully implemented for German Destatis data and generic international CSV "
 "imports"
-msgstr "vollständig umgesetzt für deutsche Destatis-Daten und allgemeine internationale CSV-Importe"
+msgstr ""
+"vollständig umgesetzt für deutsche Destatis-Daten und allgemeine "
+"internationale CSV-Importe"
 
 #: templates/core/methodology.html:50 templates/core/methodology.html:51
 #: templates/core/methodology.html:52
@@ -1473,7 +2154,8 @@ msgstr "Katalog-URL"
 
 #: templates/datasets/catalog_browse.html:30
 msgid "Override if BMDV rotated the DCAT-AP feed."
-msgstr "Anpassen, falls das BMDV die Adresse des DCAT-AP-Katalogs geändert hat."
+msgstr ""
+"Anpassen, falls das BMDV die Adresse des DCAT-AP-Katalogs geändert hat."
 
 #: templates/datasets/catalog_browse.html:37
 msgid "Use this URL"
@@ -1508,7 +2190,9 @@ msgstr "Hinzufügen und synchronisieren"
 msgid ""
 "Pick a source provider to browse available datasets and add them to this "
 "workspace."
-msgstr "Wählen Sie einen Anbieter, um verfügbare Datensätze zu durchsuchen und zu diesem Arbeitsbereich hinzuzufügen."
+msgstr ""
+"Wählen Sie einen Anbieter, um verfügbare Datensätze zu durchsuchen und zu "
+"diesem Arbeitsbereich hinzuzufügen."
 
 #: templates/datasets/catalog_index.html:15
 msgid "Back to data hub"
@@ -1523,7 +2207,7 @@ msgstr "Kein Konnektor mit Katalog registriert."
 #: templates/datasets/data_source_detail.html:13
 #: templates/workspaces/base_workspace.html:29
 #: templates/workspaces/dashboard.html:25
-#: templates/workspaces/dashboard.html:171
+#: templates/workspaces/dashboard.html:172
 msgid "Data hub"
 msgstr "Daten-Hub"
 
@@ -1532,83 +2216,88 @@ msgid "Browse catalog"
 msgstr "Katalog durchsuchen"
 
 #: templates/datasets/data_hub.html:15
+#: templates/workspaces/street_contacts.html:7
+msgid "Responsible offices"
+msgstr "Zuständige Stellen"
+
+#: templates/datasets/data_hub.html:18
 msgid "Add source"
 msgstr "Quelle hinzufügen"
 
-#: templates/datasets/data_hub.html:60
+#: templates/datasets/data_hub.html:63
 #: templates/datasets/data_source_detail.html:36
 msgid "Disabled"
 msgstr "Deaktiviert"
 
-#: templates/datasets/data_hub.html:64
-#: templates/workspaces/health_dashboard.html:90
-#: templates/workspaces/measure_detail.html:150
-#: templates/workspaces/methodology.html:61
+#: templates/datasets/data_hub.html:67
+#: templates/workspaces/health_dashboard.html:86
+#: templates/workspaces/measure_detail.html:140
+#: templates/workspaces/methodology.html:75
 msgid "records"
 msgstr "Datensätze"
 
-#: templates/datasets/data_hub.html:65
+#: templates/datasets/data_hub.html:68
 msgid "Last synced:"
 msgstr "Zuletzt synchronisiert:"
 
-#: templates/datasets/data_hub.html:67
+#: templates/datasets/data_hub.html:70
 msgid "local file"
 msgstr "lokale Datei"
 
-#: templates/datasets/data_hub.html:78
+#: templates/datasets/data_hub.html:81
 msgid "Fetch data now"
 msgstr "Daten jetzt abrufen"
 
-#: templates/datasets/data_hub.html:80
+#: templates/datasets/data_hub.html:83
 msgid "Sync"
 msgstr "Synchronisieren"
 
-#: templates/datasets/data_hub.html:88
+#: templates/datasets/data_hub.html:91
 #: templates/datasets/data_source_detail.html:63
 msgid "Disable this source (hide from map)"
 msgstr "Diese Quelle deaktivieren (auf der Karte ausblenden)"
 
-#: templates/datasets/data_hub.html:90
+#: templates/datasets/data_hub.html:93
 #: templates/datasets/data_source_detail.html:65
 msgid "Disable"
 msgstr "Deaktivieren"
 
-#: templates/datasets/data_hub.html:93
+#: templates/datasets/data_hub.html:96
 #: templates/datasets/data_source_detail.html:69
 msgid "Enable this source (show on map)"
 msgstr "Diese Quelle aktivieren (auf der Karte zeigen)"
 
-#: templates/datasets/data_hub.html:95
+#: templates/datasets/data_hub.html:98
 #: templates/datasets/data_source_detail.html:71
 msgid "Enable"
 msgstr "Aktivieren"
 
-#: templates/datasets/data_hub.html:101
+#: templates/datasets/data_hub.html:104
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: templates/datasets/data_hub.html:110
+#: templates/datasets/data_hub.html:113
 msgid "data source(s)"
 msgstr "Datenquelle(n)"
 
-#: templates/datasets/data_hub.html:111 templates/workspaces/dashboard.html:43
-#: templates/workspaces/dashboard.html:172
+#: templates/datasets/data_hub.html:114 templates/workspaces/dashboard.html:43
+#: templates/workspaces/dashboard.html:173
 msgid "active"
 msgstr "aktiv"
 
-#: templates/datasets/data_hub.html:116
+#: templates/datasets/data_hub.html:119
 msgid "No data sources yet."
 msgstr "Noch keine Datenquellen."
 
-#: templates/datasets/data_hub.html:118
+#: templates/datasets/data_hub.html:121
 msgid "Browse the catalog"
 msgstr "Den Katalog durchsuchen"
 
-#: templates/datasets/data_hub.html:119
+#: templates/datasets/data_hub.html:122
 msgid "or"
 msgstr "oder"
 
-#: templates/datasets/data_hub.html:120
+#: templates/datasets/data_hub.html:123
 msgid "add a custom source"
 msgstr "eine eigene Quelle hinzufügen"
 
@@ -1627,7 +2316,7 @@ msgid "e.g. OSM bike network"
 msgstr "z. B. OSM-Radnetz"
 
 #: templates/datasets/data_source_add.html:40
-#: templates/workspaces/health_dashboard.html:78
+#: templates/workspaces/health_dashboard.html:74
 #: templates/workspaces/workspace_comparison.html:92
 msgid "Layer kind"
 msgstr "Ebenentyp"
@@ -1704,7 +2393,10 @@ msgid ""
 "Upload a CSV, GeoJSON, or ZIP file from your computer. ZIP archives are auto-"
 "extracted (first matching CSV is used). The path will be auto-filled into "
 "the config."
-msgstr "CSV-, GeoJSON- oder ZIP-Datei von Ihrem Computer hochladen. ZIP-Archive werden automatisch entpackt (die erste passende CSV wird verwendet). Der Pfad wird automatisch in die Konfiguration eingetragen."
+msgstr ""
+"CSV-, GeoJSON- oder ZIP-Datei von Ihrem Computer hochladen. ZIP-Archive "
+"werden automatisch entpackt (die erste passende CSV wird verwendet). Der "
+"Pfad wird automatisch in die Konfiguration eingetragen."
 
 #: templates/datasets/data_source_add.html:127
 #: templates/datasets/data_source_detail.html:105
@@ -1734,7 +2426,7 @@ msgid "Sync this data source now"
 msgstr "Diese Datenquelle jetzt synchronisieren"
 
 #: templates/datasets/data_source_detail.html:56
-#: templates/workspaces/health_dashboard.html:104
+#: templates/workspaces/health_dashboard.html:100
 msgid "Sync now"
 msgstr "Jetzt synchronisieren"
 
@@ -1747,7 +2439,7 @@ msgid "Sync warnings"
 msgstr "Warnungen bei der Synchronisierung"
 
 #: templates/datasets/data_source_detail.html:101
-#: templates/workspaces/health_dashboard.html:130
+#: templates/workspaces/health_dashboard.html:126
 msgid "Records"
 msgstr "Datensätze"
 
@@ -1772,7 +2464,10 @@ msgid ""
 "GBFS feeds are real-time only. Capture snapshots over time to unlock the "
 "map's availability gap analysis — where vehicles are reliably available "
 "versus persistently empty."
-msgstr "GBFS-Quellen liefern nur den aktuellen Stand. Sammeln Sie über längere Zeit Momentaufnahmen, um auf der Karte zu sehen, wo Fahrzeuge verlässlich verfügbar sind und wo dauerhaft keine stehen."
+msgstr ""
+"GBFS-Quellen liefern nur den aktuellen Stand. Sammeln Sie über längere Zeit "
+"Momentaufnahmen, um auf der Karte zu sehen, wo Fahrzeuge verlässlich "
+"verfügbar sind und wo dauerhaft keine stehen."
 
 #: templates/datasets/data_source_detail.html:128
 msgid "Snapshots stored"
@@ -1792,14 +2487,23 @@ msgid ""
 "      <code>python manage.py collect_mobility_snapshots</code> (e.g. every "
 "15 min via cron).\n"
 "      The map's “Availability gaps” overlay appears once snapshots exist."
-msgstr "Tipp: Für aussagekräftige Lücken regelmäßig sammeln mit\n      <code>python manage.py collect_mobility_snapshots</code> (z. B. alle 15 Minuten per Cron).\n      Die Kartenebene „Verfügbarkeitslücken“ erscheint, sobald Momentaufnahmen vorliegen."
+msgstr ""
+"Tipp: Für aussagekräftige Lücken regelmäßig sammeln mit\n"
+"      <code>python manage.py collect_mobility_snapshots</code> (z. B. alle "
+"15 Minuten per Cron).\n"
+"      Die Kartenebene „Verfügbarkeitslücken“ erscheint, sobald "
+"Momentaufnahmen vorliegen."
 
 #: templates/datasets/data_source_detail.html:154
 msgid ""
 "Upload a CSV, GeoJSON, or ZIP file to use as the data source instead of a "
 "remote URL. ZIP archives are auto-extracted (first matching CSV is used). "
 "The file path will be auto-injected into the config."
-msgstr "CSV-, GeoJSON- oder ZIP-Datei hochladen und anstelle einer URL als Datenquelle verwenden. ZIP-Archive werden automatisch entpackt (die erste passende CSV wird verwendet). Der Dateipfad wird automatisch in die Konfiguration eingetragen."
+msgstr ""
+"CSV-, GeoJSON- oder ZIP-Datei hochladen und anstelle einer URL als "
+"Datenquelle verwenden. ZIP-Archive werden automatisch entpackt (die erste "
+"passende CSV wird verwendet). Der Dateipfad wird automatisch in die "
+"Konfiguration eingetragen."
 
 #: templates/datasets/data_source_detail.html:163
 msgid "Upload file"
@@ -1833,7 +2537,39 @@ msgstr "Diese Datenquelle endgültig löschen"
 msgid "Delete data source"
 msgstr "Datenquelle löschen"
 
+#: templates/ui/_evidence.html:17
+#, python-format
+msgid "%(shown)s record"
+msgid_plural "%(shown)s records"
+msgstr[0] "%(shown)s Eintrag"
+msgstr[1] "%(shown)s Einträge"
+
+#: templates/ui/_evidence.html:21
+msgid "Why?"
+msgstr "Warum?"
+
+#: templates/ui/_evidence.html:27
+msgid "Assumed"
+msgstr "Angenommen"
+
+#: templates/ui/_evidence.html:31
+msgid "What it cannot show"
+msgstr "Was das nicht zeigt"
+
+#: templates/ui/_evidence.html:35
+msgid "Sources"
+msgstr "Quellen"
+
+#: templates/ui/_evidence.html:38
+msgid "retrieved"
+msgstr "abgerufen"
+
+#: templates/ui/_evidence.html:43
+msgid "Download the data"
+msgstr "Daten herunterladen"
+
 #: templates/workspaces/_accident_kpi_cards.html:8
+#: templates/workspaces/_street_card.html:115
 #: templates/workspaces/_transit_kpi_cards.html:8
 msgid "Show on map"
 msgstr "Auf der Karte zeigen"
@@ -1843,71 +2579,34 @@ msgid ""
 "Example data. These accidents are invented to show how the page works; "
 "nobody was hurt in them. Connect an official accident source to see real "
 "figures."
-msgstr "Beispieldaten. Diese Unfälle sind erfunden und zeigen nur, wie die Seite funktioniert; niemand wurde dabei verletzt. Verbinden Sie eine amtliche Unfallquelle, um echte Zahlen zu sehen."
+msgstr ""
+"Beispieldaten. Diese Unfälle sind erfunden und zeigen nur, wie die Seite "
+"funktioniert; niemand wurde dabei verletzt. Verbinden Sie eine amtliche "
+"Unfallquelle, um echte Zahlen zu sehen."
 
-#: templates/workspaces/_accident_kpi_cards.html:18
+#: templates/workspaces/_accident_kpi_cards.html:19
 msgid "Accident records"
 msgstr "Erfasste Unfälle"
 
-#: templates/workspaces/_accident_kpi_cards.html:25
+#: templates/workspaces/_accident_kpi_cards.html:26
 msgid "Severity breakdown"
 msgstr "Aufteilung nach Schwere"
 
-#: templates/workspaces/_accident_kpi_cards.html:27
-msgid "fatal"
-msgstr "tödlich"
-
-#: templates/workspaces/_accident_kpi_cards.html:29
-msgid "with injuries, seriousness not published"
-msgstr "mit Verletzten, Schwere nicht veröffentlicht"
-
-#: templates/workspaces/_accident_kpi_cards.html:32
-msgid "serious"
-msgstr "schwer"
-
-#: templates/workspaces/_accident_kpi_cards.html:33
-msgid "minor"
-msgstr "leicht"
-
-#: templates/workspaces/_accident_kpi_cards.html:39
+#: templates/workspaces/_accident_kpi_cards.html:40
 msgid "Expected per year"
 msgstr "Erwartet pro Jahr"
 
-#: templates/workspaces/_accident_kpi_cards.html:41
+#: templates/workspaces/_accident_kpi_cards.html:42
 msgid "based on population"
 msgstr "auf Basis der Bevölkerungszahl"
-
-#: templates/workspaces/_accident_kpi_cards.html:48
-msgid "Data sufficiency"
-msgstr "Datenlage"
-
-#: templates/workspaces/_accident_kpi_cards.html:53
-msgid "Good"
-msgstr "Gut"
-
-#: templates/workspaces/_accident_kpi_cards.html:55
-msgid "Placeholder"
-msgstr "Kaum Daten"
-
-#: templates/workspaces/_accident_kpi_cards.html:58
-msgid "of expected volume"
-msgstr "der erwarteten Menge"
-
-#: templates/workspaces/_accident_kpi_cards.html:65
-msgid ""
-"Fewer records than a typical injury rate would suggest. Registers differ in "
-"what they record, so compare cities with care."
-msgstr "Weniger Datensätze, als eine typische Unfallrate erwarten ließe. Register erfassen Unterschiedliches; vergleichen Sie Städte daher mit Vorsicht."
-
-#: templates/workspaces/_accident_kpi_cards.html:67
-msgid "Consider syncing an official accident register."
-msgstr "Synchronisieren Sie möglichst ein amtliches Unfallregister."
 
 #: templates/workspaces/_measures_list.html:20
 msgid ""
 "Generated by the OpenMobility OS rules engine from your data — review before "
 "acting."
-msgstr "Von den Regeln in OpenMobility OS aus Ihren Daten erzeugt — vor dem Handeln prüfen."
+msgstr ""
+"Von den Regeln in OpenMobility OS aus Ihren Daten erzeugt — vor dem Handeln "
+"prüfen."
 
 #: templates/workspaces/_measures_list.html:21
 msgid "Suggested by OMOS"
@@ -1917,53 +2616,131 @@ msgstr "Vorschlag von OMOS"
 msgid "Entered by the city"
 msgstr "Von der Stadt eingetragen"
 
-#: templates/workspaces/_measures_list.html:27
-msgid "Based on example data"
-msgstr "Beruht auf Beispieldaten"
-
-#: templates/workspaces/_measures_list.html:34
-#: templates/workspaces/map.html:2220
+#: templates/workspaces/_measures_list.html:32
+#: templates/workspaces/map.html:2259
 msgid "Priority"
 msgstr "Priorität"
 
-#: templates/workspaces/_measures_list.html:54
+#: templates/workspaces/_measures_list.html:52
 msgid "No measures match the current filters."
 msgstr "Keine Maßnahmen entsprechen den aktuellen Filtern."
 
-#: templates/workspaces/_measures_list.html:55
+#: templates/workspaces/_measures_list.html:53
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
-#: templates/workspaces/_transit_kpi_cards.html:20
+#: templates/workspaces/_street_card.html:13
+#, python-format
+msgid "%(m)s m long"
+msgstr "%(m)s m lang"
+
+#: templates/workspaces/_street_card.html:15
+msgid ""
+"Only this section, up to the next change in the map data. Not the whole "
+"street."
+msgstr ""
+"Nur dieser Abschnitt, bis zum nächsten Wechsel in den Kartendaten. Nicht die "
+"ganze Straße."
+
+#: templates/workspaces/_street_card.html:19
+msgid "Cross-section"
+msgstr "Querschnitt"
+
+#: templates/workspaces/_street_card.html:21
+msgid ""
+"Nobody has recorded any widths for this section, so there is nothing to draw "
+"to scale."
+msgstr ""
+"Für diesen Abschnitt hat niemand Breiten erfasst, deshalb gibt es nichts "
+"maßstäblich zu zeichnen."
+
+#: templates/workspaces/_street_card.html:23
+msgid "Cross-section to scale; the same widths are listed below as text."
+msgstr "Querschnitt im Maßstab; dieselben Breiten stehen darunter als Text."
+
+#: templates/workspaces/_street_card.html:51
+msgid "Widths in metres"
+msgstr "Breiten in Metern"
+
+#: templates/workspaces/_street_card.html:54
+msgid "Cross-section as text"
+msgstr "Querschnitt als Text"
+
+#: templates/workspaces/_street_card.html:59
+msgid "width not recorded"
+msgstr "Breite nicht erfasst"
+
+#: templates/workspaces/_street_card.html:63
+msgid "Kerb to kerb"
+msgstr "Von Bordstein zu Bordstein"
+
+#: templates/workspaces/_street_card.html:83
+msgid "Measures for this section"
+msgstr "Maßnahmen für diesen Abschnitt"
+
+#: templates/workspaces/_street_card.html:88
+msgid "None proposed"
+msgstr "Keine vorgeschlagen"
+
+#: templates/workspaces/_street_card.html:93
+msgid "Usually responsible"
+msgstr "Meist zuständig"
+
+#: templates/workspaces/_street_card.html:98
+msgid "Report a problem"
+msgstr "Problem melden"
+
+#: templates/workspaces/_street_card.html:100
+#: templates/workspaces/street_contacts.html:41
+msgid "Links checked on"
+msgstr "Links geprüft am"
+
+#: templates/workspaces/_street_card.html:104
+msgid "Not stated by the city"
+msgstr "Von der Stadt nicht angegeben"
+
+#: templates/workspaces/_street_card.html:106
+msgid "Edit responsible offices"
+msgstr "Zuständige Stellen bearbeiten"
+
+#: templates/workspaces/_street_card.html:113
+msgid "Open as a page to share or print"
+msgstr "Als Seite zum Teilen oder Drucken öffnen"
+
+#: templates/workspaces/_street_card.html:118
+msgid "Correct this in OpenStreetMap"
+msgstr "In OpenStreetMap korrigieren"
+
+#: templates/workspaces/_transit_kpi_cards.html:21
 msgid "Average headway"
 msgstr "Mittlerer Takt"
 
-#: templates/workspaces/_transit_kpi_cards.html:21
+#: templates/workspaces/_transit_kpi_cards.html:22
 msgid "min"
 msgstr "Min."
 
-#: templates/workspaces/_transit_kpi_cards.html:26
+#: templates/workspaces/_transit_kpi_cards.html:27
 msgid "Area within reach of a stop"
 msgstr "Fläche im Einzugsbereich einer Haltestelle"
 
-#: templates/workspaces/_transit_kpi_cards.html:29
+#: templates/workspaces/_transit_kpi_cards.html:31
 #, python-format
 msgid "~%(n)s residents if they were spread evenly"
 msgstr "~%(n)s Menschen, wenn alle gleichmäßig verteilt wohnten"
 
-#: templates/workspaces/_transit_kpi_cards.html:35
+#: templates/workspaces/_transit_kpi_cards.html:37
 msgid "Night service"
 msgstr "Nachtangebot"
 
-#: templates/workspaces/_transit_kpi_cards.html:37
+#: templates/workspaces/_transit_kpi_cards.html:39
 msgid "of stops served 22:00–05:00"
 msgstr "der Haltestellen mit Bedienung 22:00–05:00"
 
-#: templates/workspaces/_transit_kpi_cards.html:42
+#: templates/workspaces/_transit_kpi_cards.html:44
 msgid "Barrier-free stops"
 msgstr "Barrierefreie Haltestellen"
 
-#: templates/workspaces/_transit_kpi_cards.html:44
+#: templates/workspaces/_transit_kpi_cards.html:46
 msgid "wheelchair-accessible"
 msgstr "mit dem Rollstuhl zugänglich"
 
@@ -2016,31 +2793,39 @@ msgid "Expected outcome"
 msgstr "Erwartetes Ergebnis"
 
 #: templates/workspaces/area_detail.html:52
+msgid ""
+"This plan rests on made-up crashes. It shows how the page works and says "
+"nothing about this area."
+msgstr ""
+"Dieser Plan beruht auf erfundenen Unfällen. Er zeigt, wie die Seite "
+"funktioniert, und sagt nichts über dieses Gebiet aus."
+
+#: templates/workspaces/area_detail.html:58
 msgid "Today (baseline)"
 msgstr "Heute (Basiswert)"
 
-#: templates/workspaces/area_detail.html:57 templates/workspaces/areas.html:56
+#: templates/workspaces/area_detail.html:63 templates/workspaces/areas.html:56
 msgid "After the plan"
 msgstr "Nach Umsetzung des Plans"
 
-#: templates/workspaces/area_detail.html:60
+#: templates/workspaces/area_detail.html:66
 #, python-format
 msgid "range %(hi)s–%(lo)s"
 msgstr "Spanne %(hi)s–%(lo)s"
 
-#: templates/workspaces/area_detail.html:66 templates/workspaces/areas.html:60
+#: templates/workspaces/area_detail.html:72 templates/workspaces/areas.html:60
 msgid "Target"
 msgstr "Ziel"
 
-#: templates/workspaces/area_detail.html:69
+#: templates/workspaces/area_detail.html:75
 msgid "Vision Zero — nothing else is a target"
 msgstr "Vision Zero — etwas anderes ist kein Ziel"
 
-#: templates/workspaces/area_detail.html:77
+#: templates/workspaces/area_detail.html:83
 msgid "Still open:"
 msgstr "Weiterhin offen:"
 
-#: templates/workspaces/area_detail.html:78
+#: templates/workspaces/area_detail.html:84
 #, python-format
 msgid ""
 "even with every segment below rebuilt, about %(n)s %(unit)s are still "
@@ -2049,7 +2834,7 @@ msgstr ""
 "selbst wenn jeder Abschnitt unten umgebaut wird, sind in diesem Gebiet "
 "weiterhin rund %(n)s %(unit)s pro Jahr zu erwarten."
 
-#: templates/workspaces/area_detail.html:83
+#: templates/workspaces/area_detail.html:89
 msgid ""
 "For a target of zero people killed or seriously injured, that is not a "
 "partial success — it is the part of the problem this plan does not yet solve."
@@ -2057,11 +2842,11 @@ msgstr ""
 "Bei einem Ziel von null Getöteten und Schwerverletzten ist das kein "
 "Teilerfolg — es ist der Teil des Problems, den dieser Plan noch nicht löst."
 
-#: templates/workspaces/area_detail.html:91 templates/workspaces/areas.html:75
+#: templates/workspaces/area_detail.html:97 templates/workspaces/areas.html:77
 msgid "The plan is projected to reach the target."
 msgstr "Der Plan erreicht das Ziel voraussichtlich."
 
-#: templates/workspaces/area_detail.html:97
+#: templates/workspaces/area_detail.html:103
 #, python-format
 msgid ""
 "%(n)s further injury accident is not in this figure: the accident register "
@@ -2071,10 +2856,16 @@ msgid_plural ""
 "%(n)s further injury accidents are not in this figure: the accident register "
 "does not say how serious they were. The real number of seriously injured "
 "people may be higher."
-msgstr[0] "%(n)s weiterer Unfall mit Verletzten ist hier nicht enthalten: Das Unfallregister nennt die Schwere nicht. Tatsächlich können mehr Menschen schwer verletzt worden sein."
-msgstr[1] "%(n)s weitere Unfälle mit Verletzten sind hier nicht enthalten: Das Unfallregister nennt die Schwere nicht. Tatsächlich können mehr Menschen schwer verletzt worden sein."
+msgstr[0] ""
+"%(n)s weiterer Unfall mit Verletzten ist hier nicht enthalten: Das "
+"Unfallregister nennt die Schwere nicht. Tatsächlich können mehr Menschen "
+"schwer verletzt worden sein."
+msgstr[1] ""
+"%(n)s weitere Unfälle mit Verletzten sind hier nicht enthalten: Das "
+"Unfallregister nennt die Schwere nicht. Tatsächlich können mehr Menschen "
+"schwer verletzt worden sein."
 
-#: templates/workspaces/area_detail.html:107
+#: templates/workspaces/area_detail.html:113
 #, python-format
 msgid ""
 "Note: only %(n)s recorded cases in this area over the counting window (below "
@@ -2085,11 +2876,11 @@ msgstr ""
 "(unter %(min)s). Raten auf kleinen Fallzahlen schwanken stark zufällig — die "
 "Prognose ist nur als Größenordnung zu lesen."
 
-#: templates/workspaces/area_detail.html:118
+#: templates/workspaces/area_detail.html:124
 msgid "What the rebuild costs"
 msgstr "Was der Umbau kostet"
 
-#: templates/workspaces/area_detail.html:120
+#: templates/workspaces/area_detail.html:126
 msgid ""
 "The space for new cycling infrastructure has to come from somewhere. This is "
 "where, so the trade-off is on the table before the debate starts."
@@ -2097,27 +2888,27 @@ msgstr ""
 "Der Platz für neue Radinfrastruktur muss irgendwoher kommen. Hier steht, "
 "woher — damit die Abwägung auf dem Tisch liegt, bevor die Debatte beginnt."
 
-#: templates/workspaces/area_detail.html:128
+#: templates/workspaces/area_detail.html:134
 msgid "Parking spaces removed"
 msgstr "Entfallende Stellplätze"
 
-#: templates/workspaces/area_detail.html:132
+#: templates/workspaces/area_detail.html:138
 msgid "Motor-traffic lanes reallocated"
 msgstr "Umgewidmete Kfz-Spuren"
 
-#: templates/workspaces/area_detail.html:136
+#: templates/workspaces/area_detail.html:142
 msgid "Segments needing a site check"
 msgstr "Abschnitte mit Prüfbedarf vor Ort"
 
-#: templates/workspaces/area_detail.html:140
+#: templates/workspaces/area_detail.html:146
 msgid "Segments that do not fit"
 msgstr "Abschnitte ohne ausreichenden Platz"
 
-#: templates/workspaces/area_detail.html:150
+#: templates/workspaces/area_detail.html:156
 msgid "Proposed segments"
 msgstr "Vorgeschlagene Abschnitte"
 
-#: templates/workspaces/area_detail.html:152
+#: templates/workspaces/area_detail.html:158
 msgid ""
 "Ordered so that segments where someone was killed or seriously injured come "
 "first, whatever the case counts elsewhere. The order sequences the work — it "
@@ -2127,61 +2918,56 @@ msgstr ""
 "stehen, unabhängig von Fallzahlen anderswo. Die Reihenfolge ordnet die "
 "Umsetzung — sie ist kein Grund, etwas wegzulassen."
 
-#: templates/workspaces/area_detail.html:164
+#: templates/workspaces/area_detail.html:170
 msgid "Measure"
 msgstr "Maßnahme"
 
-#: templates/workspaces/area_detail.html:165
+#: templates/workspaces/area_detail.html:171
 msgid "Length"
 msgstr "Länge"
 
-#: templates/workspaces/area_detail.html:166
+#: templates/workspaces/area_detail.html:172
 msgid "Width needed / available"
 msgstr "Breite benötigt / verfügbar"
 
-#: templates/workspaces/area_detail.html:167
+#: templates/workspaces/area_detail.html:173
 msgid "Space from"
 msgstr "Platz aus"
 
-#: templates/workspaces/area_detail.html:168
+#: templates/workspaces/area_detail.html:174
 msgid "Share of harm"
 msgstr "Anteil am Schaden"
 
-#: templates/workspaces/area_detail.html:169
+#: templates/workspaces/area_detail.html:175
 msgid "Expected effect"
 msgstr "Erwartete Wirkung"
 
-#: templates/workspaces/area_detail.html:170
-#: templates/workspaces/methodology.html:116
+#: templates/workspaces/area_detail.html:176
+#: templates/workspaces/methodology.html:130
 msgid "Source"
 msgstr "Quelle"
 
-#: templates/workspaces/area_detail.html:182
+#: templates/workspaces/area_detail.html:188
 msgid "killed / seriously injured"
 msgstr "Getötete / Schwerverletzte"
 
-#: templates/workspaces/area_detail.html:193
+#: templates/workspaces/area_detail.html:200
 msgid "check on site"
 msgstr "vor Ort prüfen"
 
-#: templates/workspaces/area_detail.html:200
+#: templates/workspaces/area_detail.html:207
 msgid "parking spaces"
 msgstr "Stellplätze"
 
-#: templates/workspaces/area_detail.html:205
+#: templates/workspaces/area_detail.html:212
 msgid "lane(s)"
 msgstr "Spur(en)"
 
-#: templates/workspaces/area_detail.html:210
+#: templates/workspaces/area_detail.html:217
 msgid "obstacles:"
 msgstr "Zwangspunkte:"
 
-#: templates/workspaces/area_detail.html:220
-#: templates/workspaces/area_detail.html:296
-msgid "confidence"
-msgstr "Konfidenz"
-
-#: templates/workspaces/area_detail.html:232
+#: templates/workspaces/area_detail.html:239
 #, python-format
 msgid ""
 "No segment proposed. %(n)s case is recorded here, but no rule in the "
@@ -2191,10 +2977,16 @@ msgid_plural ""
 "No segments proposed. %(n)s cases are recorded here, but no rule in the "
 "catalogue suggests a change for them. This is a gap in the tool, not a sign "
 "that the area is safe."
-msgstr[0] "Kein Abschnitt vorgeschlagen. Hier ist %(n)s Fall erfasst, aber keine Regel im Katalog schlägt dafür eine Änderung vor. Das ist eine Lücke im Werkzeug, kein Zeichen, dass das Gebiet sicher ist."
-msgstr[1] "Keine Abschnitte vorgeschlagen. Hier sind %(n)s Fälle erfasst, aber keine Regel im Katalog schlägt dafür eine Änderung vor. Das ist eine Lücke im Werkzeug, kein Zeichen, dass das Gebiet sicher ist."
+msgstr[0] ""
+"Kein Abschnitt vorgeschlagen. Hier ist %(n)s Fall erfasst, aber keine Regel "
+"im Katalog schlägt dafür eine Änderung vor. Das ist eine Lücke im Werkzeug, "
+"kein Zeichen, dass das Gebiet sicher ist."
+msgstr[1] ""
+"Keine Abschnitte vorgeschlagen. Hier sind %(n)s Fälle erfasst, aber keine "
+"Regel im Katalog schlägt dafür eine Änderung vor. Das ist eine Lücke im "
+"Werkzeug, kein Zeichen, dass das Gebiet sicher ist."
 
-#: templates/workspaces/area_detail.html:238
+#: templates/workspaces/area_detail.html:245
 msgid ""
 "No segments proposed — this area has no recorded harm of the kind this "
 "target measures."
@@ -2202,50 +2994,52 @@ msgstr ""
 "Keine Abschnitte vorgeschlagen — in diesem Gebiet ist kein Schaden der Art "
 "erfasst, die dieses Ziel misst."
 
-#: templates/workspaces/area_detail.html:250
+#: templates/workspaces/area_detail.html:257
 msgid "How far each step gets you"
 msgstr "Wie weit jeder Schritt trägt"
 
-#: templates/workspaces/area_detail.html:251
+#: templates/workspaces/area_detail.html:258
 msgid ""
 "Calculated with the planning figure for each measure. The real effect can be "
 "anywhere in the range given in the table above."
-msgstr "Berechnet mit dem Planungswert jeder Maßnahme. Die tatsächliche Wirkung kann überall in der Spanne liegen, die in der Tabelle oben steht."
+msgstr ""
+"Berechnet mit dem Planungswert jeder Maßnahme. Die tatsächliche Wirkung kann "
+"überall in der Spanne liegen, die in der Tabelle oben steht."
 
-#: templates/workspaces/area_detail.html:260
+#: templates/workspaces/area_detail.html:267
 msgid "left"
 msgstr "verbleibend"
 
-#: templates/workspaces/area_detail.html:270
+#: templates/workspaces/area_detail.html:277
 msgid "Assumptions behind these numbers"
 msgstr "Annahmen hinter diesen Zahlen"
 
-#: templates/workspaces/area_detail.html:273
+#: templates/workspaces/area_detail.html:280
 msgid "Baseline"
 msgstr "Basiswert"
 
-#: templates/workspaces/area_detail.html:275
+#: templates/workspaces/area_detail.html:282
 #, python-format
 msgid "%(n)s recorded cases across %(years)s."
 msgstr "%(n)s erfasste Fälle über %(years)s."
 
-#: templates/workspaces/area_detail.html:281
+#: templates/workspaces/area_detail.html:288
 msgid "Rules applied"
 msgstr "Angewandte Regeln"
 
-#: templates/workspaces/area_detail.html:288
+#: templates/workspaces/area_detail.html:295
 msgid "Effect factors used"
 msgstr "Verwendete Wirkungsfaktoren"
 
-#: templates/workspaces/area_detail.html:295
+#: templates/workspaces/area_detail.html:302
 msgid "planning figure"
 msgstr "Planwert"
 
-#: templates/workspaces/area_detail.html:303
+#: templates/workspaces/area_detail.html:310
 msgid "placeholder — not yet checked against the source"
 msgstr "Platzhalter — noch nicht gegen die Quelle geprüft"
 
-#: templates/workspaces/area_detail.html:311
+#: templates/workspaces/area_detail.html:318
 msgid ""
 "This is a projection built from published evidence applied to this area's "
 "own data — not a simulation of traffic and not a promise about any "
@@ -2278,7 +3072,7 @@ msgstr ""
 "sich ein Ziel beziehen könnte. Zuerst eine Unfall-Datenquelle im Datenhub "
 "anlegen."
 
-#: templates/workspaces/areas.html:43 workspaces/views.py:225
+#: templates/workspaces/areas.html:43 workspaces/views.py:251
 msgid "Vision Zero"
 msgstr "Vision Zero"
 
@@ -2286,7 +3080,7 @@ msgstr "Vision Zero"
 msgid "Today"
 msgstr "Heute"
 
-#: templates/workspaces/areas.html:68
+#: templates/workspaces/areas.html:70
 #, python-format
 msgid ""
 "Still expected after the whole plan is built: %(n)s %(unit)s. The target is "
@@ -2295,20 +3089,20 @@ msgstr ""
 "Nach vollständiger Umsetzung weiterhin zu erwarten: %(n)s %(unit)s. Das Ziel "
 "ist nicht erreicht — das ist eine offene Aufgabe, kein Ergebnis."
 
-#: templates/workspaces/areas.html:80
+#: templates/workspaces/areas.html:82
 #, python-format
 msgid "Costs approx. %(n)s parking spaces and %(lanes)s motor-traffic lane(s)."
 msgstr "Kostet ca. %(n)s Stellplätze und %(lanes)s Kfz-Spur(en)."
 
-#: templates/workspaces/areas.html:86
+#: templates/workspaces/areas.html:88
 msgid "No plan generated yet."
 msgstr "Noch kein Plan erzeugt."
 
-#: templates/workspaces/areas.html:91
+#: templates/workspaces/areas.html:93
 msgid "Open the plan"
 msgstr "Plan öffnen"
 
-#: templates/workspaces/areas.html:98
+#: templates/workspaces/areas.html:100
 msgid ""
 "No target areas yet. Open the map, pick a story view, and use “Define target "
 "area” to draw one."
@@ -2316,11 +3110,11 @@ msgstr ""
 "Noch keine Zielgebiete. Karte öffnen, eine Story-Ansicht wählen und über "
 "„Zielgebiet festlegen“ eines zeichnen."
 
-#: templates/workspaces/areas.html:103
+#: templates/workspaces/areas.html:105
 msgid "Go to the map"
 msgstr "Zur Karte"
 
-#: templates/workspaces/areas.html:108
+#: templates/workspaces/areas.html:110
 msgid ""
 "Projections estimate the effect of published road-safety evidence on this "
 "area's own data. They are planning figures with an uncertainty range, not a "
@@ -2337,15 +3131,15 @@ msgid "Dashboard"
 msgstr "Dashboard"
 
 #: templates/workspaces/base_workspace.html:20
-#: templates/workspaces/dashboard.html:157 templates/workspaces/map.html:13
-#: templates/workspaces/measure_detail.html:200
+#: templates/workspaces/dashboard.html:158 templates/workspaces/map.html:13
+#: templates/workspaces/measure_detail.html:192
 msgid "Map"
 msgstr "Karte"
 
 #: templates/workspaces/base_workspace.html:23
 #: templates/workspaces/dashboard.html:33
-#: templates/workspaces/dashboard.html:164 templates/workspaces/map.html:350
-#: templates/workspaces/map.html:4279
+#: templates/workspaces/dashboard.html:165 templates/workspaces/map.html:349
+#: templates/workspaces/map.html:4443
 #: templates/workspaces/measure_detail.html:9
 #: templates/workspaces/measures.html:8
 #: templates/workspaces/workspace_comparison.html:76
@@ -2361,15 +3155,15 @@ msgid "Generate measures"
 msgstr "Maßnahmen generieren"
 
 #: templates/workspaces/dashboard.html:37
-#: templates/workspaces/dashboard.html:76
+#: templates/workspaces/dashboard.html:75
 #: templates/workspaces/workspace_comparison.html:71
 msgid "Goals"
 msgstr "Ziele"
 
 #: templates/workspaces/dashboard.html:41
 #: templates/workspaces/health_dashboard.html:18
-#: templates/workspaces/health_dashboard.html:55
-#: templates/workspaces/methodology.html:37
+#: templates/workspaces/health_dashboard.html:54
+#: templates/workspaces/methodology.html:51
 msgid "Data sources"
 msgstr "Datenquellen"
 
@@ -2382,28 +3176,7 @@ msgstr "Einwohner:innen"
 msgid "Data basis"
 msgstr "Datengrundlage"
 
-#: templates/workspaces/dashboard.html:58
-#: templates/workspaces/health_dashboard.html:46
-msgid "live"
-msgstr "live"
-
-#: templates/workspaces/dashboard.html:59
-#: templates/workspaces/health_dashboard.html:47
-msgid "official snapshot"
-msgstr "amtlicher Datenstand"
-
-#: templates/workspaces/dashboard.html:60
-#: templates/workspaces/health_dashboard.html:48
-#: templates/workspaces/measure_detail.html:150
-msgid "illustrative demo"
-msgstr "Beispieldaten"
-
-#: templates/workspaces/dashboard.html:61
-#: templates/workspaces/health_dashboard.html:49
-msgid "without data"
-msgstr "ohne Daten"
-
-#: templates/workspaces/dashboard.html:63
+#: templates/workspaces/dashboard.html:62
 msgid "Some layers use placeholder data — see methodology."
 msgstr "Einige Ebenen verwenden Beispieldaten — siehe Methodik."
 
@@ -2441,7 +3214,7 @@ msgstr "Top-Maßnahmen"
 msgid "View all"
 msgstr "Alle anzeigen"
 
-#: templates/workspaces/dashboard.html:145
+#: templates/workspaces/dashboard.html:146
 msgid ""
 "No measures yet. Sync data sources, then generate measures from the button "
 "above."
@@ -2449,15 +3222,15 @@ msgstr ""
 "Noch keine Maßnahmen. Synchronisiere Datenquellen und generiere dann "
 "Maßnahmen über die Schaltfläche oben."
 
-#: templates/workspaces/dashboard.html:158
+#: templates/workspaces/dashboard.html:159
 msgid "Layers: streets, bike network, transit, schools, …"
 msgstr "Ebenen: Straßen, Radnetz, ÖPNV, Schulen, …"
 
-#: templates/workspaces/dashboard.html:165
+#: templates/workspaces/dashboard.html:166
 msgid "Filter by strategy, category, and effort level"
 msgstr "Nach Strategie, Kategorie und Aufwand filtern"
 
-#: templates/workspaces/dashboard.html:172
+#: templates/workspaces/dashboard.html:173
 msgid "sources"
 msgstr "Quellen"
 
@@ -2467,7 +3240,9 @@ msgstr "Zustand der Datenquellen"
 
 #: templates/workspaces/health_dashboard.html:11
 msgid "Data source sync status, freshness, and recent audit log"
-msgstr "Synchronisierungsstatus, Aktualität und letzte Protokolleinträge der Datenquellen"
+msgstr ""
+"Synchronisierungsstatus, Aktualität und letzte Protokolleinträge der "
+"Datenquellen"
 
 #: templates/workspaces/health_dashboard.html:22
 msgid "Passing"
@@ -2481,27 +3256,27 @@ msgstr "Fehler"
 msgid "Total features"
 msgstr "Objekte insgesamt"
 
-#: templates/workspaces/health_dashboard.html:81
+#: templates/workspaces/health_dashboard.html:77
 msgid "Last sync"
 msgstr "Letzte Synchronisierung"
 
-#: templates/workspaces/health_dashboard.html:113
+#: templates/workspaces/health_dashboard.html:109
 msgid "No data sources configured yet."
 msgstr "Noch keine Datenquellen eingerichtet."
 
-#: templates/workspaces/health_dashboard.html:121
+#: templates/workspaces/health_dashboard.html:117
 msgid "Recent syncs"
 msgstr "Letzte Synchronisierungen"
 
-#: templates/workspaces/health_dashboard.html:126
+#: templates/workspaces/health_dashboard.html:122
 msgid "Data source"
 msgstr "Datenquelle"
 
-#: templates/workspaces/health_dashboard.html:127
+#: templates/workspaces/health_dashboard.html:123
 msgid "Timestamp"
 msgstr "Zeitpunkt"
 
-#: templates/workspaces/health_dashboard.html:129
+#: templates/workspaces/health_dashboard.html:125
 msgid "Duration (ms)"
 msgstr "Dauer (ms)"
 
@@ -2524,7 +3299,9 @@ msgstr "Lücken im Radnetz"
 #: templates/workspaces/map.html:58
 msgid ""
 "Overlays cycling accident clusters, protected lanes, and count stations."
-msgstr "Zeigt Häufungen von Radunfällen, geschützte Radwege und Zählstellen übereinander."
+msgstr ""
+"Zeigt Häufungen von Radunfällen, geschützte Radwege und Zählstellen "
+"übereinander."
 
 #: templates/workspaces/map.html:69
 msgid "Safe routes to school"
@@ -2578,7 +3355,9 @@ msgstr "Parken und Gehen"
 
 #: templates/workspaces/map.html:136
 msgid "The cars a street stores against what the same street is like on foot."
-msgstr "Die Autos, die in einer Straße stehen, im Vergleich dazu, wie es sich dort zu Fuß geht."
+msgstr ""
+"Die Autos, die in einer Straße stehen, im Vergleich dazu, wie es sich dort "
+"zu Fuß geht."
 
 #: templates/workspaces/map.html:142
 msgid "Reading the map:"
@@ -2655,714 +3434,656 @@ msgstr "Alle Zielgebiete"
 msgid "Layers"
 msgstr "Ebenen"
 
-#: templates/workspaces/map.html:298
-msgid "demo"
-msgstr "Beispiel"
-
-#: templates/workspaces/map.html:298
-msgid "snapshot"
-msgstr "Datenstand"
-
-#: templates/workspaces/map.html:306
+#: templates/workspaces/map.html:305
 msgid "This layer could not be loaded. Switch it off and on again to retry."
 msgstr ""
 "Diese Ebene konnte nicht geladen werden. Zum erneuten Versuch aus- und "
 "wieder einschalten."
 
-#: templates/workspaces/map.html:307
+#: templates/workspaces/map.html:306
 msgid "not loaded"
 msgstr "nicht geladen"
 
-#: templates/workspaces/map.html:314
+#: templates/workspaces/map.html:313
 msgid "Display options"
 msgstr "Anzeigeoptionen"
 
-#: templates/workspaces/map.html:324
+#: templates/workspaces/map.html:323
 msgid "Display"
 msgstr "Anzeige"
 
-#: templates/workspaces/map.html:333
+#: templates/workspaces/map.html:332
 msgid "Opacity"
 msgstr "Deckkraft"
 
-#: templates/workspaces/map.html:341
+#: templates/workspaces/map.html:340
 msgid "Clear focus"
 msgstr "Hervorhebung aufheben"
 
-#: templates/workspaces/map.html:341
+#: templates/workspaces/map.html:340
 msgid "Focus this layer"
 msgstr "Diese Ebene hervorheben"
 
-#: templates/workspaces/map.html:346
+#: templates/workspaces/map.html:345
 msgid "No layers available. Sync data sources first."
 msgstr "Keine Ebenen verfügbar. Synchronisiere zuerst die Datenquellen."
 
-#: templates/workspaces/map.html:358 templates/workspaces/map.html:4280
+#: templates/workspaces/map.html:357 templates/workspaces/map.html:4444
 msgid "District scores"
 msgstr "Stadtteil-Bewertung"
 
-#: templates/workspaces/map.html:363
+#: templates/workspaces/map.html:362
 msgid "Overall priority"
 msgstr "Gesamtpriorität"
 
-#: templates/workspaces/map.html:366
+#: templates/workspaces/map.html:365
 msgid "Social equity"
 msgstr "Soziale Gerechtigkeit"
 
-#: templates/workspaces/map.html:382
+#: templates/workspaces/map.html:381
 msgid "Availability gaps"
 msgstr "Verfügbarkeitslücken"
 
-#: templates/workspaces/map.html:395
+#: templates/workspaces/map.html:394
 msgid "Last 24 hours"
 msgstr "Letzte 24 Stunden"
 
-#: templates/workspaces/map.html:396
+#: templates/workspaces/map.html:395
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: templates/workspaces/map.html:397
+#: templates/workspaces/map.html:396
 msgid "Last 4 weeks"
 msgstr "Letzte 4 Wochen"
 
-#: templates/workspaces/map.html:398
+#: templates/workspaces/map.html:397
 msgid "Last 90 days"
 msgstr "Letzte 90 Tage"
 
-#: templates/workspaces/map.html:402
+#: templates/workspaces/map.html:401
 msgid "Any time of day"
 msgstr "Alle Tageszeiten"
 
-#: templates/workspaces/map.html:403
+#: templates/workspaces/map.html:402
 msgid "Morning peak (7–9)"
 msgstr "Morgenspitze (7–9)"
 
-#: templates/workspaces/map.html:404
+#: templates/workspaces/map.html:403
 msgid "Evening peak (16–19)"
 msgstr "Abendspitze (16–19)"
 
-#: templates/workspaces/map.html:405
+#: templates/workspaces/map.html:404
 msgid "Night (22–5)"
 msgstr "Nacht (22–5)"
 
-#: templates/workspaces/map.html:409
+#: templates/workspaces/map.html:408
 msgid "Any day"
 msgstr "Alle Tage"
 
-#: templates/workspaces/map.html:410
+#: templates/workspaces/map.html:409
 msgid "Weekdays"
 msgstr "Werktage"
 
-#: templates/workspaces/map.html:411
+#: templates/workspaces/map.html:410
 msgid "Weekend"
 msgstr "Wochenende"
 
-#: templates/workspaces/map.html:415
+#: templates/workspaces/map.html:414
 msgid "All vehicle types"
 msgstr "Alle Fahrzeugarten"
 
-#: templates/workspaces/map.html:416
+#: templates/workspaces/map.html:415
 msgid "Bicycles"
 msgstr "Fahrräder"
 
-#: templates/workspaces/map.html:417
+#: templates/workspaces/map.html:416
 msgid "Cargo bikes"
 msgstr "Lastenräder"
 
-#: templates/workspaces/map.html:418
+#: templates/workspaces/map.html:417
 msgid "Scooters"
 msgstr "Scooter"
 
-#: templates/workspaces/map.html:419
+#: templates/workspaces/map.html:418
 msgid "Mopeds"
 msgstr "Mopeds"
 
-#: templates/workspaces/map.html:420 templates/workspaces/map.html:661
+#: templates/workspaces/map.html:419 templates/workspaces/map.html:660
 msgid "Cars"
 msgstr "Autos"
 
-#: templates/workspaces/map.html:424
+#: templates/workspaces/map.html:423
 msgid "Always available"
 msgstr "Immer verfügbar"
 
-#: templates/workspaces/map.html:424
+#: templates/workspaces/map.html:423
 msgid "Usually empty"
 msgstr "Meist leer"
 
-#: templates/workspaces/map.html:427
+#: templates/workspaces/map.html:426
 msgid "snapshots in window"
 msgstr "Momentaufnahmen im Zeitraum"
 
-#: templates/workspaces/map.html:430
+#: templates/workspaces/map.html:429
 msgid "No snapshots in this window yet — collect more or widen it."
-msgstr "Noch keine Momentaufnahmen in diesem Zeitraum — weitere sammeln oder den Zeitraum vergrößern."
+msgstr ""
+"Noch keine Momentaufnahmen in diesem Zeitraum — weitere sammeln oder den "
+"Zeitraum vergrößern."
 
-#: templates/workspaces/map.html:445
+#: templates/workspaces/map.html:444
 msgid "Parked cars (estimated)"
 msgstr "Geparkte Autos (geschätzt)"
 
-#: templates/workspaces/map.html:450
+#: templates/workspaces/map.html:449
 msgid "Surveyed and modelled"
 msgstr "Erfasst und modelliert"
 
-#: templates/workspaces/map.html:451
+#: templates/workspaces/map.html:450
 msgid "Surveyed only"
 msgstr "Nur erfasst"
 
-#: templates/workspaces/map.html:452
+#: templates/workspaces/map.html:451
 msgid "Modelled only"
 msgstr "Nur modelliert"
 
-#: templates/workspaces/map.html:456
+#: templates/workspaces/map.html:455
 msgid "Car parks: any access"
 msgstr "Parkplätze: alle"
 
-#: templates/workspaces/map.html:457
+#: templates/workspaces/map.html:456
 msgid "Car parks: public only"
 msgstr "Parkplätze: nur öffentliche"
 
-#: templates/workspaces/map.html:458
+#: templates/workspaces/map.html:457
 msgid "Car parks: public and customer"
 msgstr "Parkplätze: öffentliche und Kundenparkplätze"
 
-#: templates/workspaces/map.html:468
+#: templates/workspaces/map.html:467
 msgid "Surveyed"
 msgstr "Erfasst"
 
-#: templates/workspaces/map.html:475
-msgid "Modelled"
-msgstr "Modelliert"
-
-#: templates/workspaces/map.html:480
+#: templates/workspaces/map.html:479
 msgid ""
 "Every car in a band is one car space, drawn to scale. Zoom in to tell them "
 "apart."
-msgstr "Jedes gezeichnete Auto ist ein Stellplatz, maßstabsgetreu. Zoomen Sie hinein, um sie einzeln zu sehen."
+msgstr ""
+"Jedes gezeichnete Auto ist ein Stellplatz, maßstabsgetreu. Zoomen Sie "
+"hinein, um sie einzeln zu sehen."
 
-#: templates/workspaces/map.html:483
+#: templates/workspaces/map.html:482
 msgid ""
 "No parking data in this workspace yet — sync a kerbside or car-park layer."
-msgstr "Noch keine Parkdaten in diesem Arbeitsbereich — synchronisieren Sie eine Ebene mit Straßenparken oder Parkplätzen."
+msgstr ""
+"Noch keine Parkdaten in diesem Arbeitsbereich — synchronisieren Sie eine "
+"Ebene mit Straßenparken oder Parkplätzen."
 
-#: templates/workspaces/map.html:486
+#: templates/workspaces/map.html:485
 msgid ""
 "Capacity, not occupancy: how many cars fit, not how many are parked right "
 "now."
-msgstr "Kapazität, nicht Belegung: wie viele Autos Platz haben, nicht wie viele gerade dort stehen."
+msgstr ""
+"Kapazität, nicht Belegung: wie viele Autos Platz haben, nicht wie viele "
+"gerade dort stehen."
 
-#: templates/workspaces/map.html:497
+#: templates/workspaces/map.html:496
 msgid "Walking quality"
 msgstr "Qualität zu Fuß"
 
-#: templates/workspaces/map.html:502
+#: templates/workspaces/map.html:501
 msgid "Quality for people on foot"
 msgstr "Qualität für Menschen zu Fuß"
 
-#: templates/workspaces/map.html:503
+#: templates/workspaces/map.html:502
 msgid "Who gets the space"
 msgstr "Wer den Platz bekommt"
 
-#: templates/workspaces/map.html:520
-msgid "Parked cars"
-msgstr "Geparkte Autos"
-
-#: templates/workspaces/map.html:520
+#: templates/workspaces/map.html:519
 msgid "People on foot"
 msgstr "Menschen zu Fuß"
 
-#: templates/workspaces/map.html:532
+#: templates/workspaces/map.html:531
 msgid "Show numeric scores (in popups)"
 msgstr "Zahlenwerte anzeigen (im Infofenster)"
 
-#: templates/workspaces/map.html:535
+#: templates/workspaces/map.html:534
 msgid ""
 "No footway layer is synced, so comfort is unknown and most streets stay "
 "grey. Sync footways to give them a class."
-msgstr "Es ist keine Gehweg-Ebene synchronisiert. Der Komfort ist daher unbekannt und die meisten Straßen bleiben grau. Synchronisieren Sie Gehwege, um eine Einstufung zu erhalten."
+msgstr ""
+"Es ist keine Gehweg-Ebene synchronisiert. Der Komfort ist daher unbekannt "
+"und die meisten Straßen bleiben grau. Synchronisieren Sie Gehwege, um eine "
+"Einstufung zu erhalten."
 
-#: templates/workspaces/map.html:538
+#: templates/workspaces/map.html:537
 msgid ""
 "A faint line means the class rests on thin data. Grey is a gap in the "
 "survey, not a bad street."
-msgstr "Eine blasse Linie bedeutet: Die Einstufung beruht auf wenigen Daten. Grau ist eine Lücke in der Erfassung, keine schlechte Straße."
+msgstr ""
+"Eine blasse Linie bedeutet: Die Einstufung beruht auf wenigen Daten. Grau "
+"ist eine Lücke in der Erfassung, keine schlechte Straße."
 
-#: templates/workspaces/map.html:557
+#: templates/workspaces/map.html:556
 msgid "Accident filters"
 msgstr "Unfallfilter"
 
-#: templates/workspaces/map.html:561
+#: templates/workspaces/map.html:560
 msgid "Years"
 msgstr "Jahre"
 
-#: templates/workspaces/map.html:572
+#: templates/workspaces/map.html:571
 msgid "View"
 msgstr "Darstellung"
 
-#: templates/workspaces/map.html:578
+#: templates/workspaces/map.html:577
 msgid "Circles"
 msgstr "Punkte"
 
-#: templates/workspaces/map.html:584 templates/workspaces/map.html:1048
+#: templates/workspaces/map.html:583 templates/workspaces/map.html:1086
 msgid "Heatmap"
 msgstr "Heatmap"
 
-#: templates/workspaces/map.html:591
+#: templates/workspaces/map.html:590
 msgid "Density lines"
 msgstr "Dichte je Straße"
 
-#: templates/workspaces/map.html:598
+#: templates/workspaces/map.html:597
 msgid ""
 "Tip: sync a streets layer in the Data hub to unlock the “Density lines” "
 "view, which colours streets by accident density."
-msgstr "Tipp: Synchronisieren Sie im Daten-Hub eine Straßen-Ebene. Dann färbt die Darstellung „Dichte je Straße“ die Straßen nach Unfalldichte."
+msgstr ""
+"Tipp: Synchronisieren Sie im Daten-Hub eine Straßen-Ebene. Dann färbt die "
+"Darstellung „Dichte je Straße“ die Straßen nach Unfalldichte."
 
-#: templates/workspaces/map.html:608
+#: templates/workspaces/map.html:607
 msgid "Score = fatal×3 + serious×2 + minor×1 per street."
 msgstr "Wert = tödlich×3 + schwer×2 + leicht×1 je Straße."
 
-#: templates/workspaces/map.html:610
+#: templates/workspaces/map.html:609
 msgid ""
 "No accident segments for the current filters — widen the years/modes or "
 "import more accident data."
-msgstr "Keine Straßenabschnitte mit Unfällen für diese Filter — erweitern Sie Jahre oder Verkehrsmittel oder importieren Sie weitere Unfalldaten."
+msgstr ""
+"Keine Straßenabschnitte mit Unfällen für diese Filter — erweitern Sie Jahre "
+"oder Verkehrsmittel oder importieren Sie weitere Unfalldaten."
 
-#: templates/workspaces/map.html:616
+#: templates/workspaces/map.html:615
 msgid "Severity"
 msgstr "Schwere"
 
-#: templates/workspaces/map.html:622
+#: templates/workspaces/map.html:621
 msgid "Fatal"
 msgstr "Tödlich"
 
-#: templates/workspaces/map.html:629
+#: templates/workspaces/map.html:628
 msgid "Serious"
 msgstr "Schwer"
 
-#: templates/workspaces/map.html:636
+#: templates/workspaces/map.html:635
 msgid "Injury, seriousness not published"
 msgstr "Mit Verletzten, Schwere nicht veröffentlicht"
 
-#: templates/workspaces/map.html:643
+#: templates/workspaces/map.html:642
 msgid "Minor"
 msgstr "Leicht"
 
-#: templates/workspaces/map.html:649
+#: templates/workspaces/map.html:648
 msgid "Involved modes"
 msgstr "Beteiligte Verkehrsmittel"
 
-#: templates/workspaces/map.html:653 templates/workspaces/map.html:1902
+#: templates/workspaces/map.html:652 templates/workspaces/map.html:1940
 msgid "Cyclists"
 msgstr "Radfahrende"
 
-#: templates/workspaces/map.html:657 templates/workspaces/map.html:1903
+#: templates/workspaces/map.html:656 templates/workspaces/map.html:1941
 msgid "Pedestrians"
 msgstr "Zu Fuß Gehende"
 
-#: templates/workspaces/map.html:665
+#: templates/workspaces/map.html:664
 msgid "Trucks"
 msgstr "Lkw"
 
-#: templates/workspaces/map.html:670 templates/workspaces/map.html:750
+#: templates/workspaces/map.html:669 templates/workspaces/map.html:749
 msgid "Reset filters"
 msgstr "Filter zurücksetzen"
 
-#: templates/workspaces/map.html:680
+#: templates/workspaces/map.html:679
 msgid "Measure filters"
 msgstr "Maßnahmenfilter"
 
-#: templates/workspaces/map.html:722 templates/workspaces/measures.html:47
+#: templates/workspaces/map.html:721 templates/workspaces/measures.html:47
 msgid "Category"
 msgstr "Kategorie"
 
-#: templates/workspaces/map.html:725
+#: templates/workspaces/map.html:724
 msgid "All categories"
 msgstr "Alle Kategorien"
 
-#: templates/workspaces/map.html:731 templates/workspaces/measures.html:56
+#: templates/workspaces/map.html:730 templates/workspaces/measures.html:56
 msgid "Effort"
 msgstr "Aufwand"
 
-#: templates/workspaces/map.html:746
+#: templates/workspaces/map.html:745
 msgid "Major"
 msgstr "Großprojekt"
 
-#: templates/workspaces/map.html:757
+#: templates/workspaces/map.html:756
 msgid "Saved views"
 msgstr "Gespeicherte Ansichten"
 
-#: templates/workspaces/map.html:768
+#: templates/workspaces/map.html:767
 msgid "No saved views yet."
 msgstr "Noch keine gespeicherten Ansichten."
 
-#: templates/workspaces/map.html:772
+#: templates/workspaces/map.html:771
 msgid "View name…"
 msgstr "Name der Ansicht…"
 
-#: templates/workspaces/map.html:777
+#: templates/workspaces/map.html:776
+#: templates/workspaces/street_contacts.html:56
 msgid "Save"
 msgstr "Speichern"
 
-#: templates/workspaces/map.html:798
+#: templates/workspaces/map.html:797
 msgid "Loading map data…"
 msgstr "Kartendaten werden geladen…"
 
-#: templates/workspaces/map.html:816
+#: templates/workspaces/map.html:802
+msgid "Street card"
+msgstr "Straßenprofil"
+
+#: templates/workspaces/map.html:805
+msgid "Close street card"
+msgstr "Straßenprofil schließen"
+
+#: templates/workspaces/map.html:827
 msgid "Satellite"
 msgstr "Satellit"
 
-#: templates/workspaces/map.html:821
+#: templates/workspaces/map.html:832
 msgid "Follow app theme"
 msgstr "Design der Seite übernehmen"
 
-#: templates/workspaces/map.html:830 templates/workspaces/map.html:831
+#: templates/workspaces/map.html:841 templates/workspaces/map.html:842
 msgid "Exit full screen"
 msgstr "Vollbild beenden"
 
-#: templates/workspaces/map.html:830 templates/workspaces/map.html:831
+#: templates/workspaces/map.html:841 templates/workspaces/map.html:842
 msgid "Full screen"
 msgstr "Vollbild"
 
-#: templates/workspaces/map.html:862
+#: templates/workspaces/map.html:873
 msgid "Toggle a layer to see its colour here."
 msgstr "Schalten Sie eine Ebene ein, um ihre Farbe hier zu sehen."
 
-#: templates/workspaces/map.html:1046
+#: templates/workspaces/map.html:917
+msgid "Everything about this street"
+msgstr "Alles zu dieser Straße"
+
+#: templates/workspaces/map.html:1084
 msgid "Dots"
 msgstr "Punkte"
 
-#: templates/workspaces/map.html:1047
+#: templates/workspaces/map.html:1085
 msgid "Icons"
 msgstr "Symbole"
 
-#: templates/workspaces/map.html:1049
+#: templates/workspaces/map.html:1087
 msgid "Normal lines"
 msgstr "Normale Linien"
 
-#: templates/workspaces/map.html:1050
+#: templates/workspaces/map.html:1088
 msgid "Thick lines"
 msgstr "Dicke Linien"
 
-#: templates/workspaces/map.html:1051
+#: templates/workspaces/map.html:1089
 msgid "Dotted lines"
 msgstr "Gepunktete Linien"
 
-#: templates/workspaces/map.html:1052
+#: templates/workspaces/map.html:1090
 msgid "Filled"
 msgstr "Gefüllt"
 
-#: templates/workspaces/map.html:1053
+#: templates/workspaces/map.html:1091
 msgid "Outline only"
 msgstr "Nur Umriss"
 
-#: templates/workspaces/map.html:1810
-msgid "Comfortable on foot"
-msgstr "Angenehm zu Fuß"
-
-#: templates/workspaces/map.html:1811
-msgid "Usable on foot"
-msgstr "Brauchbar zu Fuß"
-
-#: templates/workspaces/map.html:1812
-msgid "Tight on foot"
-msgstr "Eng zu Fuß"
-
-#: templates/workspaces/map.html:1813
-msgid "Hostile on foot"
-msgstr "Abweisend zu Fuß"
-
-#: templates/workspaces/map.html:1814
-msgid "Not enough data"
-msgstr "Nicht genug Daten"
-
-#: templates/workspaces/map.html:1817
+#: templates/workspaces/map.html:1855
 msgid "good"
 msgstr "gut"
 
-#: templates/workspaces/map.html:1818
+#: templates/workspaces/map.html:1856
 msgid "fair"
 msgstr "mittel"
 
-#: templates/workspaces/map.html:1819
+#: templates/workspaces/map.html:1857
 msgid "poor"
 msgstr "schlecht"
 
-#: templates/workspaces/map.html:1820
+#: templates/workspaces/map.html:1858
 msgid "unknown"
 msgstr "unbekannt"
 
-#: templates/workspaces/map.html:1825
-msgid "pavement"
-msgstr "Gehweg"
-
-#: templates/workspaces/map.html:1826
-msgid "traffic speed"
-msgstr "Geschwindigkeit"
-
-#: templates/workspaces/map.html:1827
-msgid "traffic lanes"
-msgstr "Fahrstreifen"
-
-#: templates/workspaces/map.html:1828
-msgid "crossings"
-msgstr "Querungen"
-
-#: templates/workspaces/map.html:1829
-msgid "obstacles"
-msgstr "Hindernisse"
-
-#: templates/workspaces/map.html:1830
-msgid "footway width"
-msgstr "Gehwegbreite"
-
-#: templates/workspaces/map.html:1831
-msgid "kerbside parking"
-msgstr "Parken am Straßenrand"
-
-#: templates/workspaces/map.html:1832
-msgid "step-free access"
-msgstr "stufenloser Zugang"
-
-#: templates/workspaces/map.html:1833
-msgid "surface"
-msgstr "Belag"
-
-#: templates/workspaces/map.html:1834
-msgid "lighting"
-msgstr "Beleuchtung"
-
-#: templates/workspaces/map.html:1839
+#: templates/workspaces/map.html:1877
 msgid "Street space: parked cars ↔ people on foot"
 msgstr "Straßenraum: geparkte Autos ↔ Menschen zu Fuß"
 
-#: templates/workspaces/map.html:1840
+#: templates/workspaces/map.html:1878
 msgid "Widths not tagged"
 msgstr "Breiten nicht erfasst"
 
-#: templates/workspaces/map.html:1897
+#: templates/workspaces/map.html:1935
 msgid "Fatal accident"
 msgstr "Tödlicher Unfall"
 
-#: templates/workspaces/map.html:1898
+#: templates/workspaces/map.html:1936
 msgid "Accident with serious injuries"
 msgstr "Unfall mit Schwerverletzten"
 
-#: templates/workspaces/map.html:1899
+#: templates/workspaces/map.html:1937
 msgid "Accident with minor injuries"
 msgstr "Unfall mit Leichtverletzten"
 
-#: templates/workspaces/map.html:1900
+#: templates/workspaces/map.html:1938
 msgid "Accident with injuries (seriousness not published)"
 msgstr "Unfall mit Verletzten (Schwere nicht veröffentlicht)"
 
-#: templates/workspaces/map.html:1901
+#: templates/workspaces/map.html:1939
 msgid "Near miss"
 msgstr "Beinaheunfall"
 
-#: templates/workspaces/map.html:1904
+#: templates/workspaces/map.html:1942
 msgid "Car"
 msgstr "Auto"
 
-#: templates/workspaces/map.html:1905
+#: templates/workspaces/map.html:1943
 msgid "Truck"
 msgstr "Lkw"
 
-#: templates/workspaces/map.html:1906 templates/workspaces/map.html:1910
+#: templates/workspaces/map.html:1944 templates/workspaces/map.html:1948
 msgid "Motorcycle"
 msgstr "Motorrad"
 
-#: templates/workspaces/map.html:1907
+#: templates/workspaces/map.html:1945
 msgid "Bus"
 msgstr "Bus"
 
-#: templates/workspaces/map.html:1908
+#: templates/workspaces/map.html:1946
 msgid "Scooter"
 msgstr "Scooter"
 
-#: templates/workspaces/map.html:1909
+#: templates/workspaces/map.html:1947
 msgid "Moped"
 msgstr "Moped"
 
-#: templates/workspaces/map.html:1912
+#: templates/workspaces/map.html:1950
 msgid "Tram"
 msgstr "Straßenbahn"
 
-#: templates/workspaces/map.html:2097
+#: templates/workspaces/map.html:2135
 msgid "Date"
 msgstr "Datum"
 
-#: templates/workspaces/map.html:2098
+#: templates/workspaces/map.html:2136
 msgid "Involved"
 msgstr "Beteiligt"
 
-#: templates/workspaces/map.html:2099
-msgid "Speed limit"
-msgstr "Tempolimit"
-
-#: templates/workspaces/map.html:2104
+#: templates/workspaces/map.html:2142
 msgid "Accident"
 msgstr "Unfall"
 
-#: templates/workspaces/map.html:2108
+#: templates/workspaces/map.html:2146
 msgid ""
 "Reported by the public, not a police record. Not counted in the accident "
 "figures."
-msgstr "Aus der Bevölkerung gemeldet, kein Polizeibericht. In den Unfallzahlen nicht enthalten."
+msgstr ""
+"Aus der Bevölkerung gemeldet, kein Polizeibericht. In den Unfallzahlen nicht "
+"enthalten."
 
-#: templates/workspaces/map.html:2158
+#: templates/workspaces/map.html:2196 workspaces/views_streets.py:28
 msgid "Unnamed street"
 msgstr "Straße ohne Namen"
 
-#: templates/workspaces/map.html:2160 templates/workspaces/map.html:2548
+#: templates/workspaces/map.html:2198 templates/workspaces/map.html:2588
 msgid "Score"
 msgstr "Bewertung"
 
-#: templates/workspaces/map.html:2163
+#: templates/workspaces/map.html:2201
 msgid "Snapped within"
 msgstr "Zugeordnet im Umkreis von"
 
-#: templates/workspaces/map.html:2221
+#: templates/workspaces/map.html:2261
 msgid "View details"
 msgstr "Details ansehen"
 
-#: templates/workspaces/map.html:2549
+#: templates/workspaces/map.html:2589
 msgid "No measures here yet, so no score"
 msgstr "Hier noch keine Maßnahmen, daher keine Bewertung"
 
-#: templates/workspaces/map.html:2599
+#: templates/workspaces/map.html:2639
 msgid "Empty"
 msgstr "Leer"
 
-#: templates/workspaces/map.html:2599
+#: templates/workspaces/map.html:2639
 msgid "of the time"
 msgstr "der Zeit"
 
-#: templates/workspaces/map.html:2600
+#: templates/workspaces/map.html:2640
 msgid "Avg available"
 msgstr "Im Mittel verfügbar"
 
-#: templates/workspaces/map.html:2601
+#: templates/workspaces/map.html:2641
 msgid "Peak"
 msgstr "Höchstwert"
 
-#: templates/workspaces/map.html:2601
+#: templates/workspaces/map.html:2641
 msgid "samples"
 msgstr "Messungen"
 
-#: templates/workspaces/map.html:2652
+#: templates/workspaces/map.html:2693
 #, python-format
 msgid "Safety: %%(safety)s · Comfort: %%(comfort)s"
 msgstr "Sicherheit: %%(safety)s · Komfort: %%(comfort)s"
 
-#: templates/workspaces/map.html:2659
+#: templates/workspaces/map.html:2700
 #, python-format
 msgid "Pavement %%(foot)s m · parked cars %%(cars)s m"
 msgstr "Gehweg %%(foot)s m · geparkte Autos %%(cars)s m"
 
-#: templates/workspaces/map.html:2693
+#: templates/workspaces/map.html:2734
 #, python-format
 msgid "Not enough data on: %%(list)s"
 msgstr "Nicht genug Daten zu: %%(list)s"
 
-#: templates/workspaces/map.html:2699
+#: templates/workspaces/map.html:2740
 msgid "Pavement matched by nearness — it may belong to the parallel street."
 msgstr "Gehweg nach Nähe zugeordnet — er kann zur Parallelstraße gehören."
 
-#: templates/workspaces/map.html:2705
+#: templates/workspaces/map.html:2746
 #, python-format
 msgid ""
 "Score %%(score)s · safety %%(safety)s · comfort %%(comfort)s · coverage "
 "%%(coverage)s"
-msgstr "Bewertung %%(score)s · Sicherheit %%(safety)s · Komfort %%(comfort)s · Datenabdeckung %%(coverage)s"
+msgstr ""
+"Bewertung %%(score)s · Sicherheit %%(safety)s · Komfort %%(comfort)s · "
+"Datenabdeckung %%(coverage)s"
 
-#: templates/workspaces/map.html:2846
-msgid "parallel to the kerb"
-msgstr "längs zum Bordstein"
-
-#: templates/workspaces/map.html:2847
-msgid "at an angle to the kerb"
-msgstr "schräg zum Bordstein"
-
-#: templates/workspaces/map.html:2848
-msgid "nose-in to the kerb"
-msgstr "quer zum Bordstein"
-
-#: templates/workspaces/map.html:2851
-msgid "both sides"
-msgstr "beidseitig"
-
-#: templates/workspaces/map.html:2852 templates/workspaces/map.html:2853
-msgid "one side"
-msgstr "einseitig"
-
-#: templates/workspaces/map.html:2854
-msgid "one side (side not recorded)"
-msgstr "einseitig (Seite nicht erfasst)"
-
-#: templates/workspaces/map.html:2862
+#: templates/workspaces/map.html:2907
 msgid "Car park — surveyed"
 msgstr "Parkplatz — erfasst"
 
-#: templates/workspaces/map.html:2862
+#: templates/workspaces/map.html:2907
 msgid "Car park — modelled (assumed)"
 msgstr "Parkplatz — modelliert (angenommen)"
 
-#: templates/workspaces/map.html:2863
+#: templates/workspaces/map.html:2908
 msgid "Kerbside parking — surveyed"
 msgstr "Parken am Straßenrand — erfasst"
 
-#: templates/workspaces/map.html:2863
+#: templates/workspaces/map.html:2908
 msgid "Kerbside parking — modelled (assumed)"
 msgstr "Parken am Straßenrand — modelliert (angenommen)"
 
-#: templates/workspaces/map.html:2864
+#: templates/workspaces/map.html:2909
 #, python-format
 msgid "About %%(n)s car spaces"
 msgstr "Etwa %%(n)s Stellplätze"
 
-#: templates/workspaces/map.html:2868
+#: templates/workspaces/map.html:2913
 #, python-format
 msgid "%%(n)s per 1,000 m² of car park"
 msgstr "%%(n)s je 1.000 m² Parkfläche"
 
-#: templates/workspaces/map.html:2874
+#: templates/workspaces/map.html:2919
 #, python-format
 msgid "%%(n)s per 100 m of street"
 msgstr "%%(n)s je 100 m Straße"
 
-#: templates/workspaces/map.html:2885
+#: templates/workspaces/map.html:2930
 msgid "Capacity, not occupancy."
 msgstr "Kapazität, nicht Belegung."
 
-#: templates/workspaces/map.html:3049
+#: templates/workspaces/map.html:3096
 msgid "Accidents shown"
 msgstr "Gezeigte Unfälle"
 
-#: templates/workspaces/map.html:3405
+#: templates/workspaces/map.html:3454
 msgid ""
 "The heatmap shows where cyclist crashes cluster over the last three years "
 "(yellow → red = denser). Teal = protected bike lanes, amber = painted lanes; "
 "a white dashed overlay marks lanes built after the latest accident year. "
 "Dense red areas with no teal or amber lane underneath are priority "
 "intervention zones."
-msgstr "Die Heatmap zeigt, wo sich Radunfälle der letzten drei Jahre häufen (gelb → rot = dichter). Türkis = geschützte Radwege, Bernstein = markierte Streifen; eine weiße Strichlinie kennzeichnet Wege, die nach dem letzten Unfalljahr gebaut wurden. Dichte rote Bereiche ohne Radweg darunter haben Vorrang."
+msgstr ""
+"Die Heatmap zeigt, wo sich Radunfälle der letzten drei Jahre häufen (gelb → "
+"rot = dichter). Türkis = geschützte Radwege, Bernstein = markierte Streifen; "
+"eine weiße Strichlinie kennzeichnet Wege, die nach dem letzten Unfalljahr "
+"gebaut wurden. Dichte rote Bereiche ohne Radweg darunter haben Vorrang."
 
-#: templates/workspaces/map.html:3412
+#: templates/workspaces/map.html:3461
 msgid ""
 "School markers show where children arrive. The heatmap shows where crashes "
 "cluster (yellow → red = denser), and street colours show posted speed limits "
 "— a school ringed by fast streets and a dense crash area is a priority for "
 "safe crossings and traffic calming."
-msgstr "Die Schulsymbole zeigen, wo Kinder ankommen. Die Heatmap zeigt, wo sich Unfälle häufen (gelb → rot = dichter), die Straßenfarben zeigen das Tempolimit. Eine Schule zwischen schnellen Straßen und vielen Unfällen hat Vorrang bei sicheren Querungen und Verkehrsberuhigung."
+msgstr ""
+"Die Schulsymbole zeigen, wo Kinder ankommen. Die Heatmap zeigt, wo sich "
+"Unfälle häufen (gelb → rot = dichter), die Straßenfarben zeigen das "
+"Tempolimit. Eine Schule zwischen schnellen Straßen und vielen Unfällen hat "
+"Vorrang bei sicheren Querungen und Verkehrsberuhigung."
 
-#: templates/workspaces/map.html:3419
+#: templates/workspaces/map.html:3468
 msgid ""
 "The heatmap shows where crashes cluster across the city (yellow → red = "
 "denser), with posted speed limits underneath and traffic-count points where "
 "available. The densest red areas carry the worst safety record and are the "
 "strongest candidates for intervention."
-msgstr "Die Heatmap zeigt, wo sich Unfälle in der Stadt häufen (gelb → rot = dichter), darunter liegen Tempolimits und, soweit vorhanden, Zählstellen. In den dichtesten roten Bereichen ist die Lage am schlechtesten; dort lohnt ein Eingriff am ehesten."
+msgstr ""
+"Die Heatmap zeigt, wo sich Unfälle in der Stadt häufen (gelb → rot = "
+"dichter), darunter liegen Tempolimits und, soweit vorhanden, Zählstellen. In "
+"den dichtesten roten Bereichen ist die Lage am schlechtesten; dort lohnt ein "
+"Eingriff am ehesten."
 
-#: templates/workspaces/map.html:3425
+#: templates/workspaces/map.html:3474
 msgid ""
 "Grey areas are sealed, heat-trapping surfaces; green areas and tree dots are "
 "the cooling cover that offsets them, and the rose corridors are fresh-air "
@@ -3377,7 +4098,7 @@ msgstr ""
 "einen Korridor durchschneidet — ist vorrangig für Entsiegelung, Beschattung "
 "und Begrünung."
 
-#: templates/workspaces/map.html:3431
+#: templates/workspaces/map.html:3480
 msgid ""
 "Blue is open water and retention; the lighter blue zones are mapped flood "
 "hazard; grey areas are sealed surfaces where rain cannot soak away. Sealed "
@@ -3392,7 +4113,7 @@ msgstr ""
 "konzentriert — die besten Kandidaten für Entsiegelung, Rückhaltebecken und "
 "Schwammstadt-Maßnahmen."
 
-#: templates/workspaces/map.html:3437
+#: templates/workspaces/map.html:3486
 msgid ""
 "Green areas, tree dots and rose fresh-air corridors are the city's network "
 "of cool refuges; the population grid underneath shows where people actually "
@@ -3406,7 +4127,7 @@ msgstr ""
 "erreichbarer Nähe sind die Lücken, die mit neuen Parks, Straßenbäumen und "
 "geschützten Belüftungsbahnen zu schließen sind."
 
-#: templates/workspaces/map.html:3446
+#: templates/workspaces/map.html:3495
 msgid ""
 "Purple cars are the space the city gives to cars at rest — solid where "
 "OpenStreetMap records parking, dashed outline where we assumed it. "
@@ -3415,90 +4136,119 @@ msgid ""
 "surveyed enough of it to say. A street thick with cars and drawn orange or "
 "brown is one where the kerb is winning; a grey street is a survey gap to "
 "close before the argument can be made at all."
-msgstr "Violette Autos zeigen den Platz, den die Stadt stehenden Autos gibt — ausgefüllt, wo OpenStreetMap Parken erfasst, mit gestricheltem Umriss, wo wir es annehmen. Darunter ist jede Straße danach gefärbt, wie es sich dort zu Fuß geht: Blau ist angenehm, Orange eng, Braun abweisend, und Grau heißt, dass zu wenig erfasst ist. In einer Straße voller Autos, die orange oder braun ist, geht das Parken auf Kosten der Menschen zu Fuß; eine graue Straße ist eine Datenlücke, die zuerst geschlossen werden muss."
+msgstr ""
+"Violette Autos zeigen den Platz, den die Stadt stehenden Autos gibt — "
+"ausgefüllt, wo OpenStreetMap Parken erfasst, mit gestricheltem Umriss, wo "
+"wir es annehmen. Darunter ist jede Straße danach gefärbt, wie es sich dort "
+"zu Fuß geht: Blau ist angenehm, Orange eng, Braun abweisend, und Grau heißt, "
+"dass zu wenig erfasst ist. In einer Straße voller Autos, die orange oder "
+"braun ist, geht das Parken auf Kosten der Menschen zu Fuß; eine graue Straße "
+"ist eine Datenlücke, die zuerst geschlossen werden muss."
 
-#: templates/workspaces/map.html:3511
+#: templates/workspaces/map.html:3560
 msgid ""
 "Part of this view uses example data, so do not draw conclusions from it."
-msgstr "Ein Teil dieser Ansicht verwendet Beispieldaten. Ziehen Sie daraus keine Schlüsse."
+msgstr ""
+"Ein Teil dieser Ansicht verwendet Beispieldaten. Ziehen Sie daraus keine "
+"Schlüsse."
 
-#: templates/workspaces/map.html:3837
+#: templates/workspaces/map.html:3886
 #, python-format
 msgid ""
 "About %%(total)s car spaces — %%(surveyed)s surveyed, %%(modelled)s modelled."
-msgstr "Etwa %%(total)s Stellplätze — %%(surveyed)s erfasst, %%(modelled)s modelliert."
+msgstr ""
+"Etwa %%(total)s Stellplätze — %%(surveyed)s erfasst, %%(modelled)s "
+"modelliert."
 
-#: templates/workspaces/map.html:3972
+#: templates/workspaces/map.html:4021
 #, python-format
 msgid "%%(classed)s of %%(total)s streets have enough data for a class."
-msgstr "Für %%(classed)s von %%(total)s Straßen reichen die Daten für eine Einstufung."
+msgstr ""
+"Für %%(classed)s von %%(total)s Straßen reichen die Daten für eine "
+"Einstufung."
 
-#: templates/workspaces/map.html:3979
+#: templates/workspaces/map.html:4028
 #, python-format
 msgid "Both widths are tagged on %%(pct)s%% of streets — the rest stay grey."
-msgstr "Bei %%(pct)s%% der Straßen sind beide Breiten erfasst — der Rest bleibt grau."
+msgstr ""
+"Bei %%(pct)s%% der Straßen sind beide Breiten erfasst — der Rest bleibt grau."
 
-#: templates/workspaces/map.html:4281
+#: templates/workspaces/map.html:4317
+msgid "Loading street card…"
+msgstr "Straßenprofil wird geladen …"
+
+#: templates/workspaces/map.html:4320
+msgid "There is no card for this street in the stored data."
+msgstr ""
+"Zu dieser Straße gibt es in den gespeicherten Daten kein Straßenprofil."
+
+#: templates/workspaces/map.html:4348
+msgid "The street card could not be loaded. Tap the street again to retry."
+msgstr ""
+"Das Straßenprofil konnte nicht geladen werden. Zum Wiederholen die Straße "
+"erneut antippen."
+
+#: templates/workspaces/map.html:4445
 msgid "Parked cars (surveyed)"
 msgstr "Geparkte Autos (erfasst)"
 
-#: templates/workspaces/map.html:4282
+#: templates/workspaces/map.html:4446
 msgid "Parked cars (modelled)"
 msgstr "Geparkte Autos (modelliert)"
 
-#: templates/workspaces/map.html:4283
+#: templates/workspaces/map.html:4447
 msgid "Protected (separated path / track)"
 msgstr "Geschützt (eigener Radweg)"
 
-#: templates/workspaces/map.html:4284
+#: templates/workspaces/map.html:4448
 msgid "Painted lane (on-street)"
 msgstr "Markierter Streifen (auf der Fahrbahn)"
 
-#: templates/workspaces/map.html:4285
+#: templates/workspaces/map.html:4449
 msgid "Bike lane added after"
 msgstr "Radweg gebaut nach"
 
-#: templates/workspaces/map.html:4286
+#: templates/workspaces/map.html:4450
 msgid "Heat island"
 msgstr "Wärmeinsel"
 
-#: templates/workspaces/map.html:4287
+#: templates/workspaces/map.html:4451
 msgid "Fresh-air corridor"
 msgstr "Frischluftschneise"
 
-#: templates/workspaces/map.html:4288
+#: templates/workspaces/map.html:4452
 msgid "Accident density (by street)"
 msgstr "Unfalldichte (je Straße)"
 
-#: templates/workspaces/map.html:4289
+#: templates/workspaces/map.html:4453
 msgid "Accident heatmap"
 msgstr "Unfall-Heatmap"
 
-#: templates/workspaces/map.html:4304
+#: templates/workspaces/map.html:4468
 msgid "example data"
 msgstr "Beispieldaten"
 
-#: templates/workspaces/map.html:4306
+#: templates/workspaces/map.html:4470
 msgid "30 km/h or less"
 msgstr "30 km/h oder weniger"
 
-#: templates/workspaces/map.html:4307
+#: templates/workspaces/map.html:4471
 msgid "50 km/h"
 msgstr "50 km/h"
 
-#: templates/workspaces/map.html:4308
+#: templates/workspaces/map.html:4472
 msgid "70 km/h"
 msgstr "70 km/h"
 
-#: templates/workspaces/map.html:4309
+#: templates/workspaces/map.html:4473
 msgid "100 km/h or more"
 msgstr "100 km/h oder mehr"
 
-#: templates/workspaces/map.html:4310
+#: templates/workspaces/map.html:4474
 msgid "Speed limit not recorded"
 msgstr "Tempolimit nicht erfasst"
 
-#: templates/workspaces/map.html:4533
+#: templates/workspaces/map.html:4697
 msgid "Contains example data. Not real measurements."
 msgstr "Enthält Beispieldaten. Keine echten Messwerte."
 
@@ -3510,13 +4260,18 @@ msgstr "✨ Vorschlag von OMOS"
 msgid ""
 "This measure is an automated suggestion generated by OpenMobility OS from "
 "your synced data. Review the transparent scoring below before acting on it."
-msgstr "Diese Maßnahme ist ein automatischer Vorschlag, den OpenMobility OS aus Ihren synchronisierten Daten erzeugt hat. Prüfen Sie die offengelegte Bewertung unten, bevor Sie danach handeln."
+msgstr ""
+"Diese Maßnahme ist ein automatischer Vorschlag, den OpenMobility OS aus "
+"Ihren synchronisierten Daten erzeugt hat. Prüfen Sie die offengelegte "
+"Bewertung unten, bevor Sie danach handeln."
 
 #: templates/workspaces/measure_detail.html:47
 msgid ""
 "This suggestion is partly based on illustrative example data, not on real "
 "records. Do not quote its figures."
-msgstr "Dieser Vorschlag beruht teilweise auf Beispieldaten, nicht auf echten Erfassungen. Zitieren Sie seine Zahlen nicht."
+msgstr ""
+"Dieser Vorschlag beruht teilweise auf Beispieldaten, nicht auf echten "
+"Erfassungen. Zitieren Sie seine Zahlen nicht."
 
 #: templates/workspaces/measure_detail.html:53
 msgid "Shareable URL:"
@@ -3534,7 +4289,7 @@ msgstr "Gewichtet über 9 Dimensionen."
 msgid "Explain formula"
 msgstr "Formel erklären"
 
-#: templates/workspaces/measure_detail.html:68
+#: templates/workspaces/measure_detail.html:69
 #, python-format
 msgid ""
 "%(n)s of the %(total)s values below is a fixed assumption, not a result "
@@ -3544,73 +4299,64 @@ msgid_plural ""
 "%(n)s of the %(total)s values below are fixed assumptions, not results "
 "calculated for this place. Use the score to order a discussion, not to "
 "settle it."
-msgstr[0] "%(n)s der %(total)s Werte unten ist eine feste Annahme, kein für diesen Ort berechnetes Ergebnis. Die Bewertung soll eine Diskussion ordnen, nicht entscheiden."
-msgstr[1] "%(n)s der %(total)s Werte unten sind feste Annahmen, keine für diesen Ort berechneten Ergebnisse. Die Bewertung soll eine Diskussion ordnen, nicht entscheiden."
+msgstr[0] ""
+"%(n)s der %(total)s Werte unten ist eine feste Annahme, kein für diesen Ort "
+"berechnetes Ergebnis. Die Bewertung soll eine Diskussion ordnen, nicht "
+"entscheiden."
+msgstr[1] ""
+"%(n)s der %(total)s Werte unten sind feste Annahmen, keine für diesen Ort "
+"berechneten Ergebnisse. Die Bewertung soll eine Diskussion ordnen, nicht "
+"entscheiden."
 
-#: templates/workspaces/measure_detail.html:79
+#: templates/workspaces/measure_detail.html:80
 msgid "Scoring breakdown"
 msgstr "Bewertungsaufschlüsselung"
 
-#: templates/workspaces/measure_detail.html:95
-msgid ""
-"A fixed value set by the rule for every city. It is not calculated from the "
-"data of this workspace."
-msgstr "Ein fester Wert, den die Regel für jede Stadt gleich setzt. Er wird nicht aus den Daten dieses Arbeitsbereichs berechnet."
-
-#: templates/workspaces/measure_detail.html:97
-msgid "Assumption"
-msgstr "Annahme"
-
-#: templates/workspaces/measure_detail.html:99
-msgid "How confident this score is, given the underlying data."
-msgstr "Wie sicher diese Bewertung angesichts der zugrunde liegenden Daten ist."
-
-#: templates/workspaces/measure_detail.html:104
-msgid "Confidence:"
-msgstr "Sicherheit der Bewertung:"
-
-#: templates/workspaces/measure_detail.html:125
+#: templates/workspaces/measure_detail.html:115
 msgid "No scores yet."
 msgstr "Noch keine Bewertungen."
 
-#: templates/workspaces/measure_detail.html:133
+#: templates/workspaces/measure_detail.html:123
 msgid "Details"
 msgstr "Details"
 
-#: templates/workspaces/measure_detail.html:143
+#: templates/workspaces/measure_detail.html:133
 msgid "Data used"
 msgstr "Verwendete Daten"
 
-#: templates/workspaces/measure_detail.html:157
+#: templates/workspaces/measure_detail.html:147
 msgid "as of"
 msgstr "Stand"
 
-#: templates/workspaces/measure_detail.html:161
-#: templates/workspaces/methodology.html:65
+#: templates/workspaces/measure_detail.html:151
+#: templates/workspaces/methodology.html:79
 msgid "Download:"
 msgstr "Herunterladen:"
 
-#: templates/workspaces/measure_detail.html:171
+#: templates/workspaces/measure_detail.html:162
+#: templates/workspaces/street.html:11
 msgid "Cite this page"
 msgstr "Diese Seite zitieren"
 
-#: templates/workspaces/measure_detail.html:173
+#: templates/workspaces/measure_detail.html:164
 msgid "calculated on"
 msgstr "berechnet am"
 
-#: templates/workspaces/measure_detail.html:173
+#: templates/workspaces/measure_detail.html:164
+#: templates/workspaces/street.html:18
 msgid "accessed on"
 msgstr "abgerufen am"
 
-#: templates/workspaces/measure_detail.html:176
+#: templates/workspaces/measure_detail.html:167
+#: templates/workspaces/street.html:21
 msgid "Copied"
 msgstr "Kopiert"
 
-#: templates/workspaces/measure_detail.html:185
+#: templates/workspaces/measure_detail.html:177
 msgid "Raw evidence"
 msgstr "Rohdaten / Belege"
 
-#: templates/workspaces/measure_detail.html:199
+#: templates/workspaces/measure_detail.html:191
 msgid "All measures"
 msgstr "Alle Maßnahmen"
 
@@ -3624,14 +4370,23 @@ msgid ""
 "strong> from synced data — not finished decisions. Each one is derived by "
 "transparent, rule-based scoring you can inspect. Measures entered by the "
 "city are marked as such."
-msgstr "Die meisten Maßnahmen hier sind <strong>Vorschläge, die OpenMobility OS</strong> aus synchronisierten Daten erzeugt hat — keine fertigen Entscheidungen. Jeder Vorschlag beruht auf offengelegten Regeln, die Sie einsehen können. Von der Stadt eingetragene Maßnahmen sind entsprechend gekennzeichnet."
+msgstr ""
+"Die meisten Maßnahmen hier sind <strong>Vorschläge, die OpenMobility OS</"
+"strong> aus synchronisierten Daten erzeugt hat — keine fertigen "
+"Entscheidungen. Jeder Vorschlag beruht auf offengelegten Regeln, die Sie "
+"einsehen können. Von der Stadt eingetragene Maßnahmen sind entsprechend "
+"gekennzeichnet."
 
 #: templates/workspaces/measures.html:26
 msgid ""
 "Use <strong>↻ Generate</strong> to re-run the rules engine over the latest "
 "data; it never fetches anything itself. To get suggestions from real data, "
 "add and sync a data source first."
-msgstr "Mit <strong>↻ Generieren</strong> werden die Regeln erneut auf die aktuellen Daten angewendet; dabei werden keine Daten abgerufen. Für Vorschläge aus echten Daten müssen Sie zuerst eine Datenquelle hinzufügen und synchronisieren."
+msgstr ""
+"Mit <strong>↻ Generieren</strong> werden die Regeln erneut auf die aktuellen "
+"Daten angewendet; dabei werden keine Daten abgerufen. Für Vorschläge aus "
+"echten Daten müssen Sie zuerst eine Datenquelle hinzufügen und "
+"synchronisieren."
 
 #: templates/workspaces/measures.html:39
 msgid "Strategy"
@@ -3647,32 +4402,48 @@ msgstr ""
 "Jede Dimensionsbewertung liegt zwischen 0–100. Gewichte für diesen "
 "Arbeitsbereich:"
 
-#: templates/workspaces/methodology.html:42
+#: templates/workspaces/methodology.html:37
+msgid "How well is a figure supported?"
+msgstr "Wie gut ist eine Zahl belegt?"
+
+#: templates/workspaces/methodology.html:38
+msgid ""
+"Every figure carries one of four words. A result is only as good as its "
+"weakest input: one made-up input makes it an example, one assumption makes "
+"it modelled."
+msgstr ""
+"Neben den Zahlen steht eines von vier Wörtern. Ein Ergebnis ist nur so gut "
+"wie seine schwächste Grundlage: Eine erfundene Angabe macht es zum Beispiel, "
+"eine Annahme macht es modelliert."
+
+#: templates/workspaces/methodology.html:56
 #, python-format
 msgid ""
 "This workspace draws on %(live)s live source(s), %(snapshot)s official "
 "snapshot(s), and %(demo)s illustrative demo source(s)."
-msgstr "Dieser Arbeitsbereich nutzt %(live)s Live-Quelle(n), %(snapshot)s amtliche(n) Datenstand/-stände und %(demo)s Quelle(n) mit Beispieldaten."
+msgstr ""
+"Dieser Arbeitsbereich nutzt %(live)s Live-Quelle(n), %(snapshot)s "
+"amtliche(n) Datenstand/-stände und %(demo)s Quelle(n) mit Beispieldaten."
 
-#: templates/workspaces/methodology.html:44
+#: templates/workspaces/methodology.html:58
 msgid ""
 "Layers marked “Illustrative demo” use placeholder data and are not real "
 "measurements."
 msgstr "Ebenen mit dem Hinweis „Beispieldaten“ sind keine echten Messungen."
 
-#: templates/workspaces/methodology.html:60
+#: templates/workspaces/methodology.html:74
 msgid "not synced"
 msgstr "nicht synchronisiert"
 
-#: templates/workspaces/methodology.html:75
+#: templates/workspaces/methodology.html:89
 msgid "No data sources configured."
 msgstr "Keine Datenquellen konfiguriert."
 
-#: templates/workspaces/methodology.html:85
+#: templates/workspaces/methodology.html:99
 msgid "Area targets and impact projection"
 msgstr "Gebietsziele und Wirkungsprognose"
 
-#: templates/workspaces/methodology.html:88
+#: templates/workspaces/methodology.html:102
 msgid ""
 "A target area combines a polygon with a goal. The baseline is counted from "
 "this workspace's own accident records inside that polygon; the projection "
@@ -3687,11 +4458,11 @@ msgstr ""
 "ausgewiesener Spanne, keine Vorhersage einzelner Ereignisse, und Regression "
 "zur Mitte wird nicht herausgerechnet."
 
-#: templates/workspaces/methodology.html:98
+#: templates/workspaces/methodology.html:112
 msgid "Targets for people killed or seriously injured are always zero."
 msgstr "Ziele für Getötete und Schwerverletzte sind immer null."
 
-#: templates/workspaces/methodology.html:99
+#: templates/workspaces/methodology.html:113
 #, python-format
 msgid ""
 "A target such as “90 %% fewer road deaths” declares the remaining deaths "
@@ -3699,37 +4470,42 @@ msgid ""
 "indicators and cannot store one — and where a plan does not reach zero, it "
 "reports the number of people still expected to be harmed rather than a "
 "percentage that hides them."
-msgstr "Ein Ziel wie „90 %% weniger Verkehrstote“ erklärt die verbleibenden Toten für hinnehmbar. OpenMobility OS bietet für diese Indikatoren keine Prozentziele an und kann auch keine speichern — und wo ein Plan nicht bei null ankommt, nennt es die Zahl der Menschen, die voraussichtlich weiterhin zu Schaden kommen, statt eines Prozentwerts, der sie verbirgt."
+msgstr ""
+"Ein Ziel wie „90 %% weniger Verkehrstote“ erklärt die verbleibenden Toten "
+"für hinnehmbar. OpenMobility OS bietet für diese Indikatoren keine "
+"Prozentziele an und kann auch keine speichern — und wo ein Plan nicht bei "
+"null ankommt, nennt es die Zahl der Menschen, die voraussichtlich weiterhin "
+"zu Schaden kommen, statt eines Prozentwerts, der sie verbirgt."
 
-#: templates/workspaces/methodology.html:109
+#: templates/workspaces/methodology.html:123
 msgid "Effect factors in use"
 msgstr "Verwendete Wirkungsfaktoren"
 
-#: templates/workspaces/methodology.html:113
+#: templates/workspaces/methodology.html:127
 msgid "Intervention"
 msgstr "Intervention"
 
-#: templates/workspaces/methodology.html:114
+#: templates/workspaces/methodology.html:128
 msgid "Range"
 msgstr "Spanne"
 
-#: templates/workspaces/methodology.html:115
+#: templates/workspaces/methodology.html:129
 msgid "Confidence"
 msgstr "Konfidenz"
 
-#: templates/workspaces/methodology.html:130
+#: templates/workspaces/methodology.html:144
 msgid "placeholder, unchecked"
 msgstr "Platzhalter, ungeprüft"
 
-#: templates/workspaces/methodology.html:133
+#: templates/workspaces/methodology.html:147
 msgid "overridden locally"
 msgstr "lokal überschrieben"
 
-#: templates/workspaces/methodology.html:149
+#: templates/workspaces/methodology.html:163
 msgid "Street-space assumptions"
 msgstr "Annahmen zum Straßenraum"
 
-#: templates/workspaces/methodology.html:151
+#: templates/workspaces/methodology.html:165
 #, python-format
 msgid ""
 "One motor-traffic lane is assumed to be %(lane)s m wide, and at least "
@@ -3745,15 +4521,15 @@ msgstr ""
 "Entwurfsnormen unterscheiden sich je Land — diese Werte sind pro Workspace "
 "überschreibbar."
 
-#: templates/workspaces/methodology.html:170
+#: templates/workspaces/methodology.html:184
 msgid "Parked cars and walkability"
 msgstr "Geparkte Autos und Qualität zu Fuß"
 
-#: templates/workspaces/methodology.html:174
+#: templates/workspaces/methodology.html:188
 msgid "Parked-car estimates"
 msgstr "Schätzung geparkter Autos"
 
-#: templates/workspaces/methodology.html:176
+#: templates/workspaces/methodology.html:190
 #, python-format
 msgid ""
 "An off-street car park is assumed to use %(per_space)s m² per space, "
@@ -3763,27 +4539,39 @@ msgid ""
 "modelled at all. Where OpenStreetMap records parking the cars are marked "
 "surveyed; on an untagged residential street they are marked modelled and "
 "counted separately."
-msgstr "Für einen Parkplatz abseits der Straße werden %(per_space)s m² je Stellplatz angenommen, einschließlich des Anteils an Fahrgassen und Rampen. Am Straßenrand nehmen Einfahrten und Kreuzungen einen Teil der Länge ein; nutzbar bleiben %(coverage)s, und unter %(minimum)s m wird nichts modelliert. Wo OpenStreetMap Parken erfasst, gelten die Autos als erfasst; in einer Wohnstraße ohne Angaben gelten sie als modelliert und werden getrennt gezählt."
+msgstr ""
+"Für einen Parkplatz abseits der Straße werden %(per_space)s m² je Stellplatz "
+"angenommen, einschließlich des Anteils an Fahrgassen und Rampen. Am "
+"Straßenrand nehmen Einfahrten und Kreuzungen einen Teil der Länge ein; "
+"nutzbar bleiben %(coverage)s, und unter %(minimum)s m wird nichts "
+"modelliert. Wo OpenStreetMap Parken erfasst, gelten die Autos als erfasst; "
+"in einer Wohnstraße ohne Angaben gelten sie als modelliert und werden "
+"getrennt gezählt."
 
-#: templates/workspaces/methodology.html:186
+#: templates/workspaces/methodology.html:200
 #, python-format
 msgid ""
 "The layer reports capacity, not occupancy: the assumed occupancy rate is "
 "%(rate)s. “How many cars fit here” is a countable claim about geometry; “how "
 "many are here right now” would be a second layer of fiction."
-msgstr "Die Ebene zeigt Kapazität, nicht Belegung: Die angenommene Belegung beträgt %(rate)s. „Wie viele Autos passen hierher“ lässt sich aus der Geometrie abzählen; „wie viele stehen gerade hier“ wäre eine weitere Schicht Fiktion."
+msgstr ""
+"Die Ebene zeigt Kapazität, nicht Belegung: Die angenommene Belegung beträgt "
+"%(rate)s. „Wie viele Autos passen hierher“ lässt sich aus der Geometrie "
+"abzählen; „wie viele stehen gerade hier“ wäre eine weitere Schicht Fiktion."
 
-#: templates/workspaces/methodology.html:193
+#: templates/workspaces/methodology.html:207
 msgid ""
 "These figures are plausible planning defaults that no maintainer has checked "
 "against a named standard."
-msgstr "Diese Zahlen sind plausible Planungswerte, die noch niemand aus dem Projekt mit einer benannten Norm abgeglichen hat."
+msgstr ""
+"Diese Zahlen sind plausible Planungswerte, die noch niemand aus dem Projekt "
+"mit einer benannten Norm abgeglichen hat."
 
-#: templates/workspaces/methodology.html:198
+#: templates/workspaces/methodology.html:212
 msgid "Walking score — how a street gets its class"
 msgstr "Bewertung zu Fuß — wie eine Straße eingestuft wird"
 
-#: templates/workspaces/methodology.html:200
+#: templates/workspaces/methodology.html:214
 #, python-format
 msgid ""
 "Each street is scored on two components, safety and comfort, from the "
@@ -3791,57 +4579,139 @@ msgid ""
 "and named on the street — it is never scored as a middling value. Where less "
 "than %(coverage)s of the weight is known, no class is given at all and the "
 "street reads “not enough data”."
-msgstr "Jede Straße wird nach zwei Teilen bewertet, Sicherheit und Komfort, aus den Faktoren unten. Ein Faktor, zu dem es keine Daten gibt, fällt aus dem Mittel heraus und wird an der Straße genannt — er zählt nie als mittlerer Wert. Ist weniger als %(coverage)s des Gewichts bekannt, gibt es keine Einstufung und die Straße zeigt „nicht genug Daten“."
+msgstr ""
+"Jede Straße wird nach zwei Teilen bewertet, Sicherheit und Komfort, aus den "
+"Faktoren unten. Ein Faktor, zu dem es keine Daten gibt, fällt aus dem Mittel "
+"heraus und wird an der Straße genannt — er zählt nie als mittlerer Wert. Ist "
+"weniger als %(coverage)s des Gewichts bekannt, gibt es keine Einstufung und "
+"die Straße zeigt „nicht genug Daten“."
 
-#: templates/workspaces/methodology.html:211
+#: templates/workspaces/methodology.html:225
 msgid "Factor"
 msgstr "Faktor"
 
-#: templates/workspaces/methodology.html:212
+#: templates/workspaces/methodology.html:226
 msgid "Component"
 msgstr "Teilbewertung"
 
-#: templates/workspaces/methodology.html:220
+#: templates/workspaces/methodology.html:234
 msgid "Safety"
 msgstr "Sicherheit"
 
-#: templates/workspaces/methodology.html:227
+#: templates/workspaces/methodology.html:241
 msgid "Comfort"
 msgstr "Komfort"
 
-#: templates/workspaces/methodology.html:234
+#: templates/workspaces/methodology.html:248
 #, python-format
 msgid ""
 "The two components are combined %(safety)s safety to %(comfort)s comfort. A "
 "street scoring %(comfortable)s or more is comfortable, %(usable)s or more "
 "usable, %(tight)s or more tight, and anything below that hostile."
-msgstr "Die beiden Teile gehen mit %(safety)s Sicherheit und %(comfort)s Komfort ein. Ab %(comfortable)s gilt eine Straße als angenehm, ab %(usable)s als brauchbar, ab %(tight)s als eng, alles darunter als abweisend."
+msgstr ""
+"Die beiden Teile gehen mit %(safety)s Sicherheit und %(comfort)s Komfort "
+"ein. Ab %(comfortable)s gilt eine Straße als angenehm, ab %(usable)s als "
+"brauchbar, ab %(tight)s als eng, alles darunter als abweisend."
 
-#: templates/workspaces/methodology.html:241
+#: templates/workspaces/methodology.html:255
 #, python-format
 msgid ""
 "A pavement of %(comfortable)s m or wider counts as comfortable and one of "
 "%(minimum)s m or narrower as nominal — but only where the width is actually "
 "tagged, because there is no way to infer one. Traffic at %(calm)s km/h or "
 "less scores full marks and %(fast)s km/h or more scores none."
-msgstr "Ein Gehweg ab %(comfortable)s m Breite gilt als angenehm, bis %(minimum)s m als nur dem Namen nach vorhanden — aber nur, wo die Breite tatsächlich erfasst ist, denn sie lässt sich nicht ableiten. Verkehr mit %(calm)s km/h oder weniger erhält die volle Punktzahl, ab %(fast)s km/h gibt es keine."
+msgstr ""
+"Ein Gehweg ab %(comfortable)s m Breite gilt als angenehm, bis %(minimum)s m "
+"als nur dem Namen nach vorhanden — aber nur, wo die Breite tatsächlich "
+"erfasst ist, denn sie lässt sich nicht ableiten. Verkehr mit %(calm)s km/h "
+"oder weniger erhält die volle Punktzahl, ab %(fast)s km/h gibt es keine."
 
-#: templates/workspaces/methodology.html:250
+#: templates/workspaces/methodology.html:264
 msgid ""
 "Speed limits recorded as a national zone rather than a number are left "
 "unresolved: what a zone means is a question of local law, so this workspace "
 "reports those streets as unknown until it supplies its own values."
-msgstr "Tempolimits, die als nationale Zone statt als Zahl erfasst sind, bleiben offen: Was eine Zone bedeutet, regelt das Recht vor Ort. Dieser Arbeitsbereich führt solche Straßen daher als unbekannt, bis eigene Werte hinterlegt sind."
+msgstr ""
+"Tempolimits, die als nationale Zone statt als Zahl erfasst sind, bleiben "
+"offen: Was eine Zone bedeutet, regelt das Recht vor Ort. Dieser "
+"Arbeitsbereich führt solche Straßen daher als unbekannt, bis eigene Werte "
+"hinterlegt sind."
 
-#: templates/workspaces/methodology.html:258
+#: templates/workspaces/methodology.html:272
 msgid ""
 "These weights are plausible planning defaults that no maintainer has checked "
 "against a named standard."
-msgstr "Diese Gewichte sind plausible Planungswerte, die noch niemand aus dem Projekt mit einer benannten Norm abgeglichen hat."
+msgstr ""
+"Diese Gewichte sind plausible Planungswerte, die noch niemand aus dem "
+"Projekt mit einer benannten Norm abgeglichen hat."
 
-#: templates/workspaces/methodology.html:264
+#: templates/workspaces/methodology.html:278
 msgid "→ Global methodology"
 msgstr "→ Globale Methodik"
+
+#: templates/workspaces/street.html:14
+#, python-format
+msgid "Do not quote these lines, they rest on example data: %(rows)s."
+msgstr "Diese Zeilen nicht zitieren, sie beruhen auf Beispieldaten: %(rows)s."
+
+#: templates/workspaces/street_contacts.html:9
+msgid ""
+"The street card shows which office is usually responsible. The first entry "
+"that fits the road type or road number is shown. An entry without either is "
+"the default for all other streets."
+msgstr ""
+"Das Straßenprofil zeigt, welche Stelle meist zuständig ist. Angezeigt wird "
+"der erste Eintrag, der zur Straßenart oder Straßennummer passt. Ein Eintrag "
+"ohne beides gilt für alle übrigen Straßen."
+
+#: templates/workspaces/street_contacts.html:11
+msgid ""
+"Enter offices only, no names of people. This page is only for "
+"administrators, but the entries are public."
+msgstr ""
+"Bitte nur Stellen eintragen, keine Namen von Personen. Diese Seite ist nur "
+"für die Verwaltung, die Einträge sind aber öffentlich."
+
+#: templates/workspaces/street_contacts.html:20
+msgid "New entry"
+msgstr "Neuer Eintrag"
+
+#: templates/workspaces/street_contacts.html:21
+msgid "Office"
+msgstr "Stelle"
+
+#: templates/workspaces/street_contacts.html:24
+msgid "Web page of the office"
+msgstr "Webseite der Stelle"
+
+#: templates/workspaces/street_contacts.html:27
+msgid "Page to report a problem"
+msgstr "Seite zum Melden eines Problems"
+
+#: templates/workspaces/street_contacts.html:30
+#: templates/workspaces/street_contacts.html:31
+msgid "Road types"
+msgstr "Straßenarten"
+
+#: templates/workspaces/street_contacts.html:38
+msgid "Road numbers starting with"
+msgstr "Straßennummern beginnen mit"
+
+#: templates/workspaces/street_contacts.html:39
+msgid "e.g. A, B"
+msgstr "z. B. A, B"
+
+#: templates/workspaces/street_contacts.html:44
+msgid "Note in German"
+msgstr "Hinweis auf Deutsch"
+
+#: templates/workspaces/street_contacts.html:47
+msgid "Note in English"
+msgstr "Hinweis auf Englisch"
+
+#: templates/workspaces/street_contacts.html:51
+msgid "Remove this entry when saving"
+msgstr "Diesen Eintrag beim Speichern entfernen"
 
 #: templates/workspaces/wizard.html:7 workspaces/views_wizard.py:60
 msgid "Add a new workspace"
@@ -3852,7 +4722,10 @@ msgid ""
 "Any city, town, municipality, or region worldwide can become a workspace. "
 "Search for it below and we fill in the coordinates for you — you can refine "
 "everything later."
-msgstr "Jede Stadt, Gemeinde oder Region der Welt kann ein Arbeitsbereich werden. Suchen Sie sie unten, wir tragen die Koordinaten ein — alles lässt sich später anpassen."
+msgstr ""
+"Jede Stadt, Gemeinde oder Region der Welt kann ein Arbeitsbereich werden. "
+"Suchen Sie sie unten, wir tragen die Koordinaten ein — alles lässt sich "
+"später anpassen."
 
 #: templates/workspaces/wizard.html:17
 msgid "Find your place"
@@ -3862,7 +4735,9 @@ msgstr "Ort finden"
 msgid ""
 "Type a city, town, municipality, or region. We look it up on OpenStreetMap "
 "and fill in the bounding box and country automatically."
-msgstr "Geben Sie eine Stadt, Gemeinde oder Region ein. Wir suchen sie in OpenStreetMap und tragen Ausdehnung und Land automatisch ein."
+msgstr ""
+"Geben Sie eine Stadt, Gemeinde oder Region ein. Wir suchen sie in "
+"OpenStreetMap und tragen Ausdehnung und Land automatisch ein."
 
 #: templates/workspaces/wizard.html:21
 msgid "e.g. Lyon, France"
@@ -3935,7 +4810,9 @@ msgstr "Begrenzungsrahmen (für Karte + Overpass-Abfragen)"
 #: templates/workspaces/wizard.html:93
 msgid ""
 "Filled automatically when you search above. Adjust by hand only if needed."
-msgstr "Wird bei der Suche oben automatisch ausgefüllt. Nur bei Bedarf von Hand anpassen."
+msgstr ""
+"Wird bei der Suche oben automatisch ausgefüllt. Nur bei Bedarf von Hand "
+"anpassen."
 
 #: templates/workspaces/wizard.html:96
 msgid "West (lon min)"
@@ -3984,13 +4861,17 @@ msgstr "Arbeitsbereich erstellen"
 #: templates/workspaces/wizard.html:140
 msgid ""
 "Place lookup failed. Please try again, or enter the coordinates by hand."
-msgstr "Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut oder geben Sie die Koordinaten von Hand ein."
+msgstr ""
+"Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut oder geben Sie die "
+"Koordinaten von Hand ein."
 
 #: templates/workspaces/wizard.html:141
 msgid ""
 "No matching place found. Check the spelling, or enter the coordinates by "
 "hand."
-msgstr "Kein passender Ort gefunden. Prüfen Sie die Schreibweise oder geben Sie die Koordinaten von Hand ein."
+msgstr ""
+"Kein passender Ort gefunden. Prüfen Sie die Schreibweise oder geben Sie die "
+"Koordinaten von Hand ein."
 
 #: templates/workspaces/workspace_comparison.html:9
 msgid "Workspace Comparison"
@@ -4068,7 +4949,8 @@ msgstr ""
 
 #: workspaces/models.py:82
 msgid "Free-form per-workspace UI state (catalog URLs, last filters, …)."
-msgstr "Freier Oberflächenzustand je Arbeitsbereich (Katalog-URLs, letzte Filter, …)."
+msgstr ""
+"Freier Oberflächenzustand je Arbeitsbereich (Katalog-URLs, letzte Filter, …)."
 
 #: workspaces/models.py:135
 msgid "Drawn on the map"
@@ -4098,65 +4980,101 @@ msgstr "Teilweise"
 msgid "Sync duration in milliseconds"
 msgstr "Dauer der Synchronisierung in Millisekunden"
 
-#: workspaces/views.py:178
+#: workspaces/street_contacts.py:87
+msgid "Each entry needs the name of an office."
+msgstr "Jeder Eintrag braucht den Namen einer Stelle."
+
+#: workspaces/street_contacts.py:96
+#, python-format
+msgid "“%(value)s” is not a web address starting with http:// or https://."
+msgstr ""
+"„%(value)s“ ist keine Webadresse, die mit http:// oder https:// beginnt."
+
+#: workspaces/street_contacts.py:114
+#, python-format
+msgid "“%(value)s” is not a valid date."
+msgstr "„%(value)s“ ist kein gültiges Datum."
+
+#: workspaces/views.py:205
 #, python-format
 msgid "Map — %(name)s"
 msgstr "Karte — %(name)s"
 
-#: workspaces/views.py:223
+#: workspaces/views.py:249
 msgid "Default weighting"
 msgstr "Standardgewichtung"
 
-#: workspaces/views.py:224
+#: workspaces/views.py:250
 msgid "Quick Wins"
 msgstr "Schnelle Erfolge"
 
-#: workspaces/views.py:226
+#: workspaces/views.py:252
 msgid "Maximum climate impact"
 msgstr "Maximale Klimawirkung"
 
-#: workspaces/views.py:227
+#: workspaces/views.py:253
 msgid "Fair citywide distribution"
 msgstr "Faire stadtweite Verteilung"
 
-#: workspaces/views.py:229
+#: workspaces/views.py:255
 #, python-format
 msgid "Measures — %(name)s"
 msgstr "Maßnahmen — %(name)s"
 
-#: workspaces/views.py:290
+#: workspaces/views.py:322
 #, python-format
 msgid "Methodology — %(name)s"
 msgstr "Methodik — %(name)s"
 
-#: workspaces/views_areas.py:156
+#: workspaces/views_areas.py:58
+msgid ""
+"Recorded crashes in the area, reduced by published effect sizes for each "
+"measure."
+msgstr ""
+"Erfasste Unfälle im Gebiet, verringert um veröffentlichte Wirkungswerte je "
+"Maßnahme."
+
+#: workspaces/views_areas.py:118
+msgid "little evidence"
+msgstr "dünn belegt"
+
+#: workspaces/views_areas.py:194
 msgid "Name, area geometry, and indicator are required."
 msgstr "Name, Gebietsgeometrie und Indikator sind erforderlich."
 
-#: workspaces/views_areas.py:162
+#: workspaces/views_areas.py:200
 msgid "The area geometry could not be read."
 msgstr "Die Gebietsgeometrie konnte nicht gelesen werden."
 
-#: workspaces/views_areas.py:168
+#: workspaces/views_areas.py:206
 msgid "A focus area must be a polygon."
 msgstr "Ein Zielgebiet muss ein Polygon sein."
 
-#: workspaces/views_areas.py:208
+#: workspaces/views_areas.py:246
 msgid "Focus area created and plan generated."
 msgstr "Zielgebiet angelegt und Plan erzeugt."
 
-#: workspaces/views_areas.py:221
+#: workspaces/views_areas.py:259
 msgid "This area has no target to plan against."
 msgstr "Für dieses Gebiet ist kein Ziel hinterlegt."
 
-#: workspaces/views_areas.py:226
+#: workspaces/views_areas.py:264
 #, python-format
 msgid "Plan rebuilt: %(n)d segments."
 msgstr "Plan neu berechnet: %(n)d Abschnitte."
 
-#: workspaces/views_areas.py:239
+#: workspaces/views_areas.py:277
 msgid "Focus area deleted."
 msgstr "Zielgebiet gelöscht."
+
+#: workspaces/views_streets.py:55
+msgid "Offices saved."
+msgstr "Zuständige Stellen gespeichert."
+
+#: workspaces/views_streets.py:68
+#, python-format
+msgid "Responsible offices — %(name)s"
+msgstr "Zuständige Stellen — %(name)s"
 
 #: workspaces/views_wizard.py:35
 msgid "Signed in as administrator."

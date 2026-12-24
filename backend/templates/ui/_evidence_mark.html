@@ -1,0 +1,4 @@
+{% load omos_extras %}{% comment %}
+  Symbol and word, for places that are already inside a link or a table.
+  Expects `ev` (datasets.evidence.Evidence) or `level`.
+{% endcomment %}{% firstof level ev.level "unknown" as mark %}<span class="ev ev-{{ mark }}" title="{{ mark|evidence_hint }}">{% include "ui/_evidence_icon.html" with level=mark %}{{ mark|evidence_label }}{% if ev.note %}<span class="ev-note"> · {{ ev.note }}</span>{% endif %}</span>
