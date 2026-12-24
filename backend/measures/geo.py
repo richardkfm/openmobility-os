@@ -198,6 +198,25 @@ def seg_dist2(px, py, x1, y1, x2, y2):
     return (px - cx) ** 2 + (py - cy) ** 2
 
 
+def share_within(lines_xy, grid, radius_m, step_m=10.0) -> float:
+    """Share (0-1) of projected lines that runs within ``radius_m`` of the index.
+
+    Sampled every ``step_m`` metres rather than at the vertices: a straight
+    street has only two, and one of them is the junction where a cycleway may
+    merely cross.
+    """
+    near = total = 0
+    for pts in lines_xy:
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            steps = max(1, round(hypot(x2 - x1, y2 - y1) / step_m))
+            for i in range(steps):
+                t = (i + 0.5) / steps
+                _ref, dist = grid.nearest(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)
+                total += 1
+                near += dist <= radius_m
+    return near / total if total else 0.0
+
+
 class SegmentGrid:
     """Uniform grid index over projected line segments for nearest-segment search.
 

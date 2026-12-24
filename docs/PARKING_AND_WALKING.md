@@ -163,6 +163,10 @@ Thresholds on the 0–100 headline, all overridable:
 | Hostile | < 30 | red | Exposed to fast traffic with little or no pedestrian space |
 | Not enough data | — | pale grey | Too few of the ten factors are known to say anything |
 
+*Comfortable* needs evidence that people on foot are separated from traffic.
+Where the map does not say whether there is a pavement, a street is called
+*usable* at best, however quiet it is.
+
 *Not enough data* is a class, not an absence. Those streets are **drawn**, in
 their own colour, with their own legend row. A map that quietly omitted them
 would let a city nobody has surveyed pass for a city with nothing wrong, and the

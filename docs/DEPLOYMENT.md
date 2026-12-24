@@ -109,6 +109,12 @@ MAP_TILE_ATTRIBUTION_SATELLITE=Imagery © Esri, Maxar, Earthstar Geographics
 For offline or high-volume use, set `OSM_OVERPASS_API` to your own
 [Overpass instance](https://overpass-api.de/no_frills.html).
 
+## 6. Cache directory
+
+Expensive map calculations are kept in a file cache shared by all web workers,
+by default `.cache/omos` next to the code. Set `CACHE_DIR` to move it. It holds
+nothing you need to back up and can be deleted at any time.
+
 ## Environment variables reference
 
 See [`.env.example`](../.env.example) for the complete list with descriptions.

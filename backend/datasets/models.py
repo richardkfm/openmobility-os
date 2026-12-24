@@ -26,6 +26,7 @@ class DataSource(models.Model):
         BNETZA_CHARGING = "bnetza_charging", _("BNetzA EV charging register")
         UBA_AIR = "uba_air", _("UBA air quality stations")
         DWD_CLIMATE = "dwd_climate", _("DWD climate stations")
+        BRON_NL = "bron_nl", _("BRON road accidents (Netherlands)")
         BAST_COUNTS = "bast_counts", _("BASt traffic count stations")
         ZENSUS_GRID = "zensus_grid", _("Zensus 2022 population grid")
 

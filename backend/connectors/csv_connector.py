@@ -30,11 +30,19 @@ class CSVConnector(BaseConnector):
     config_schema = {
         "url": {"type": "string", "required": True, "label": "CSV URL"},
         "delimiter": {"type": "string", "default": ",", "label": "Delimiter"},
-        "encoding": {"type": "string", "default": "utf-8", "label": "Encoding"},
+        "encoding": {
+            "type": "string",
+            "default": "utf-8",
+            "label": "Encoding ('auto' tries UTF-8, then Windows-1252)",
+        },
         "lat_col": {"type": "string", "label": "Latitude column (optional)"},
         "lon_col": {"type": "string", "label": "Longitude column (optional)"},
         "wkt_col": {"type": "string", "label": "WKT geometry column (optional)"},
         "skip_rows": {"type": "integer", "default": 0, "label": "Header skip rows"},
+        "header_marker": {
+            "type": "string",
+            "label": "Text that identifies the header line; anything above it is skipped",
+        },
     }
 
     def validate_config(self, config):
@@ -51,11 +59,17 @@ class CSVConnector(BaseConnector):
 
         content = fetch_bytes(url, config, timeout=60)
         content = extract_member_if_zip(content, extensions=(".csv", ".txt"))
-        text = content.decode(encoding, errors="replace")
+        text = _decode(content, encoding)
 
         lines = text.splitlines()
         if skip:
             lines = lines[skip:]
+        marker = config.get("header_marker")
+        if marker:
+            header = next((i for i, line in enumerate(lines) if marker in line), None)
+            if header is None:
+                raise ValueError(f"No header line containing '{marker}' found.")
+            lines = lines[header:]
         reader = csv.DictReader(io.StringIO("\n".join(lines)), delimiter=delimiter)
         return list(reader), reader.fieldnames or []
 
@@ -87,6 +101,12 @@ class CSVConnector(BaseConnector):
             return ConnectorTestResult(
                 False,
                 f"No coordinate columns detected. Available columns: {fieldnames}",
+            )
+        missing = [c for c in (lat_col, lon_col, wkt_col) if c and c not in fieldnames]
+        if missing:
+            return ConnectorTestResult(
+                False,
+                f"Configured columns not found: {missing}. Available columns: {fieldnames}",
             )
         preview = [self._row_to_feature(r, lat_col, lon_col, wkt_col) for r in rows[:3]]
         return ConnectorTestResult(
@@ -127,6 +147,15 @@ class CSVConnector(BaseConnector):
 
         properties = {k: v for k, v in row.items() if k not in {lat_col, lon_col, wkt_col}}
         return {"type": "Feature", "geometry": geometry, "properties": properties}
+
+
+def _decode(content: bytes, encoding: str) -> str:
+    if encoding != "auto":
+        return content.decode(encoding, errors="replace")
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return content.decode("cp1252", errors="replace")
 
 
 def _safe_float(value):

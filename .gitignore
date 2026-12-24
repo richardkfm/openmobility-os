@@ -48,3 +48,6 @@ package-lock.json
 
 # OS
 Thumbs.db
+
+# Response cache (map layers)
+.cache/

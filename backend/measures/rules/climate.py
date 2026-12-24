@@ -106,15 +106,15 @@ def rule_heat_vulnerability(workspace, feature_sets):
     ratio_pct = round(green_to_sealed * 100, 1)
 
     summary_de = (
-        f"{sealed_count} versiegelte Flächen erfasst; Grünflächen erreichen nur "
-        f"{ratio_pct} % der versiegelten Fläche"
+        f"{sealed_count} versiegelte Flächen erfasst; Grünflächen erreichen "
+        f"{ratio_pct:g} % der versiegelten Fläche"
         + (f", {tree_count:,} Bäume im Baumkataster" if tree_count else "")
         + (f", {heat_corridor_count} Hitze-/Frischluftkorridore markiert" if heat_corridor_count else "")
         + "."
     )
     summary_en = (
-        f"{sealed_count} sealed surfaces mapped; green areas cover only "
-        f"{ratio_pct} % of the sealed footprint"
+        f"{sealed_count} sealed surfaces mapped; green areas cover "
+        f"{ratio_pct:g} % of the sealed footprint"
         + (f", {tree_count:,} trees in the cadastre" if tree_count else "")
         + (f", {heat_corridor_count} heat / fresh-air corridors flagged" if heat_corridor_count else "")
         + "."
@@ -131,7 +131,7 @@ def rule_heat_vulnerability(workspace, feature_sets):
             description_de_md=(
                 "## Befund\n"
                 f"Im Workspace **{workspace.name}** sind **{sealed_count} versiegelte "
-                f"Flächen** erfasst. Die kartierten Grünflächen erreichen nur "
+                f"Flächen** erfasst. Die kartierten Grünflächen erreichen "
                 f"**{ratio_pct} %** der versiegelten Fläche"
                 + (f", ergänzt um **{tree_count:,} Bäume**" if tree_count else "")
                 + (
@@ -159,7 +159,7 @@ def rule_heat_vulnerability(workspace, feature_sets):
             description_en_md=(
                 "## Finding\n"
                 f"Workspace **{workspace.name}** has **{sealed_count} sealed surfaces** "
-                f"mapped. Mapped green areas cover only **{ratio_pct} %** of that sealed "
+                f"mapped. Mapped green areas cover **{ratio_pct:g} %** of that sealed "
                 f"footprint"
                 + (f", alongside **{tree_count:,} trees**" if tree_count else "")
                 + (
@@ -200,7 +200,7 @@ def rule_heat_vulnerability(workspace, feature_sets):
                     climate_val,
                     confidence,
                     (
-                        f"Grünanteil von nur {ratio_pct} % der versiegelten Fläche — "
+                        f"Grünanteil von {ratio_pct:g} % der versiegelten Fläche — "
                         "hohes Hitzeinsel-Risiko, klarer Handlungsbedarf bei Entsiegelung "
                         "und Begrünung."
                     ),

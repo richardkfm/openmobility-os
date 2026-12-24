@@ -1,5 +1,5 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n %}
+{% load i18n omos_extras %}
 
 {% block content %}
 <div class="max-w-3xl flex flex-col gap-8">
@@ -8,7 +8,7 @@
   <nav class="text-sm text-slate-500">
     <a href="{% url 'measures_list' workspace.slug %}" class="hover:underline">{% trans "Measures" %}</a>
     <span class="mx-2">›</span>
-    <span>{{ measure.title_de|truncatewords:8 }}</span>
+    <span>{{ measure|localized:"title"|truncatewords:8 }}</span>
   </nav>
 
   {# Title block #}
@@ -28,9 +28,9 @@
       </span>
       {% endif %}
     </div>
-    <h1 class="text-2xl font-bold">{{ measure.title_de }}</h1>
-    {% if measure.summary_de %}
-    <p class="mt-2 text-slate-600 text-base">{{ measure.summary_de }}</p>
+    <h1 class="text-2xl font-bold">{{ measure|localized:"title" }}</h1>
+    {% if measure|localized:"summary" %}
+    <p class="mt-2 text-slate-600 text-base">{{ measure|localized:"summary" }}</p>
     {% endif %}
 
     {% if measure.is_auto_generated %}
@@ -42,9 +42,15 @@
     </p>
     {% endif %}
 
+    {% if uses_demo_data %}
+    <p class="mt-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
+      ⚠ {% trans "This suggestion is partly based on illustrative example data, not on real records. Do not quote its figures." %}
+    </p>
+    {% endif %}
+
     {# Shareable link hint #}
     <div class="mt-3 flex items-center gap-2">
-      <span class="text-xs text-slate-400">{% trans "Shareable URL:" %}</span>
+      <span class="text-xs text-slate-500">{% trans "Shareable URL:" %}</span>
       <code class="text-xs bg-slate-100 rounded px-2 py-0.5 select-all">{{ request.build_absolute_uri }}</code>
     </div>
   </div>
@@ -53,10 +59,19 @@
   <div class="rounded-lg border bg-white p-5">
     <div class="text-xs text-slate-500 uppercase tracking-widest mb-1">{% trans "Priority score" %}</div>
     <div class="text-4xl font-bold text-slate-900">{{ priority_score }}</div>
-    <div class="text-xs text-slate-400 mt-1">
+    <div class="text-xs text-slate-500 mt-1">
       {% trans "Weighted across 9 dimensions." %}
       <a href="{% url 'workspace_methodology' workspace.slug %}" class="underline">{% trans "Explain formula" %}</a>
     </div>
+    {% if assumption_count %}
+    <p class="text-sm text-slate-600 mt-2">
+      {% blocktrans trimmed count n=assumption_count with total=scores|length %}
+        {{ n }} of the {{ total }} values below is a fixed assumption, not a result calculated for this place. Use the score to order a discussion, not to settle it.
+      {% plural %}
+        {{ n }} of the {{ total }} values below are fixed assumptions, not results calculated for this place. Use the score to order a discussion, not to settle it.
+      {% endblocktrans %}
+    </p>
+    {% endif %}
   </div>
 
   {# Dimension scores #}
@@ -65,27 +80,33 @@
     <div class="rounded-lg border bg-white divide-y">
       {% for score in scores %}
       <div class="px-4 py-3">
-        <div class="flex items-center justify-between gap-3">
+        <div class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
           <span class="text-sm font-medium">{{ score.get_dimension_display }}</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <div class="w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div class="grid grid-cols-[4rem_2rem] sm:grid-cols-[6rem_2rem_10rem] items-center gap-2 justify-items-start">
+            <div class="w-16 sm:w-24 h-2 bg-slate-100 rounded-full overflow-hidden">
               <div class="h-full rounded-full
                 {% if score.display_value >= 70 %}bg-emerald-500
                 {% elif score.display_value >= 40 %}bg-amber-400
                 {% else %}bg-slate-300{% endif %}"
-                style="width: {{ score.display_value }}%"></div>
+                style="width: {{ score.display_value|stringformat:'.1f' }}%"></div>
             </div>
             <span class="text-sm font-semibold w-8 text-right">{{ score.display_value|floatformat:0 }}</span>
+            {% if score.is_assumption %}
+            <span title="{% trans 'A fixed value set by the rule for every city. It is not calculated from the data of this workspace.' %}"
+              class="col-span-2 sm:col-span-1 justify-self-end sm:justify-self-start text-xs rounded-full px-2 py-0.5 whitespace-nowrap border border-dashed border-slate-400 text-slate-600">
+              {% trans "Assumption" %}</span>
+            {% else %}
             <span title="{% trans 'How confident this score is, given the underlying data.' %}"
-              class="text-xs rounded-full px-2 py-0.5 whitespace-nowrap
+              class="col-span-2 sm:col-span-1 justify-self-end sm:justify-self-start text-xs rounded-full px-2 py-0.5 whitespace-nowrap
               {% if score.confidence == 'high' %}bg-emerald-100 text-emerald-800
               {% elif score.confidence == 'low' %}bg-amber-100 text-amber-900
               {% else %}bg-slate-100 text-slate-600{% endif %}">
               {% trans "Confidence:" %} {{ score.get_confidence_display }}</span>
+            {% endif %}
           </div>
         </div>
-        {% if score.rationale_de %}
-        <p class="mt-1 text-xs text-slate-500">{{ score.rationale_de }}</p>
+        {% if score|localized:"rationale" %}
+        <p class="mt-1 text-xs text-slate-500">{{ score|localized:"rationale" }}</p>
         {% endif %}
         {% if score.sources %}
         <div class="mt-1 flex flex-wrap gap-2">
@@ -94,35 +115,77 @@
           <a href="{{ source.url }}" target="_blank" rel="noopener"
              class="text-xs text-blue-600 hover:underline">↗ {{ source.name }}</a>
           {% else %}
-          <span class="text-xs text-slate-400">{{ source.name }}</span>
+          <span class="text-xs text-slate-500">{{ source.name }}</span>
           {% endif %}
           {% endfor %}
         </div>
         {% endif %}
       </div>
       {% empty %}
-      <div class="px-4 py-6 text-center text-sm text-slate-400">{% trans "No scores yet." %}</div>
+      <div class="px-4 py-6 text-center text-sm text-slate-500">{% trans "No scores yet." %}</div>
       {% endfor %}
     </div>
   </section>
 
   {# Description #}
-  {% if measure.description_de_md %}
+  {% if measure.description_de_md or measure.description_en_md %}
   <section>
     <h2 class="text-lg font-semibold mb-3">{% trans "Details" %}</h2>
-    <div class="rounded-lg border bg-white p-5 prose prose-sm max-w-none">
-      {{ measure.description_de_md|linebreaksbr }}
+    <div class="rounded-lg border bg-white p-5 omos-prose text-sm">
+      {{ measure_description|simple_markdown }}
+    </div>
+  </section>
+  {% endif %}
+
+  {# Which stored data the rule read — the first thing anyone checking it needs #}
+  {% if data_inputs %}
+  <section>
+    <h2 class="text-lg font-semibold mb-3">{% trans "Data used" %}</h2>
+    <ul class="rounded-lg border bg-white divide-y text-sm">
+      {% for item in data_inputs %}
+      <li class="px-4 py-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span class="font-medium">{{ item.label }}</span>
+          <span class="text-xs text-slate-500">
+            {{ item.record_count }} {% trans "records" %}{% if item.is_demo %} · ⚠ {% trans "illustrative demo" %}{% endif %}
+          </span>
+        </div>
+        {% for source in item.sources %}
+        <div class="text-xs text-slate-600 mt-1">
+          {% if source.source_url %}<a class="underline" href="{{ source.source_url }}" target="_blank" rel="noopener">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}
+          {% if source.license %} · {{ source.license }}{% endif %}
+          {% if source.last_synced_at %} · {% trans "as of" %} {{ source.last_synced_at|slice:":10" }}{% endif %}
+        </div>
+        {% endfor %}
+        <div class="text-xs mt-1">
+          {% trans "Download:" %}
+          <a class="underline" href="{% url 'api_workspace_layer' workspace.slug item.layer_kind %}?download=csv">CSV</a>
+          <a class="underline ml-1" href="{% url 'api_workspace_layer' workspace.slug item.layer_kind %}?download=geojson">GeoJSON</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section x-data="{ copied: false }">
+    <h2 class="text-lg font-semibold mb-3">{% trans "Cite this page" %}</h2>
+    <div class="rounded-lg border bg-white p-4 text-sm flex flex-col sm:flex-row gap-3 sm:items-start">
+      <p class="flex-1 select-all" x-ref="citation">{{ workspace.name }}: “{{ measure|localized:"title" }}”. OpenMobility OS {{ platform_version }}, {% trans "calculated on" %} {{ measure.updated_at|date:"Y-m-d" }}, {% trans "accessed on" %} {% now "Y-m-d" %}. {{ request.build_absolute_uri }}</p>
+      <button type="button" class="shrink-0 rounded border px-3 py-1.5 text-sm hover:bg-slate-100"
+              @click="navigator.clipboard?.writeText($refs.citation.textContent.trim()).then(() => copied = true)">
+        <span x-text="copied ? '{% trans "Copied" %}' : '{% trans "Copy" %}'" aria-live="polite">{% trans "Copy" %}</span>
+      </button>
     </div>
   </section>
   {% endif %}
 
   {# Evidence (raw) #}
-  {% if measure.evidence %}
+  {% if evidence %}
   <section>
     <h2 class="text-lg font-semibold mb-3">{% trans "Raw evidence" %}</h2>
     <div class="rounded-lg border bg-white p-4">
       <dl class="grid grid-cols-2 gap-2 text-sm">
-        {% for k, v in measure.evidence.items %}
+        {% for k, v in evidence.items %}
         <dt class="text-slate-500">{{ k }}</dt>
         <dd class="font-medium">{{ v }}</dd>
         {% endfor %}

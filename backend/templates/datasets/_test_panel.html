@@ -63,7 +63,7 @@
     <dt class="text-slate-500">{% trans "Inside workspace bounds" %}</dt>
     <dd>
       {{ diagnostics.inside_bounds_count|stringformat:"d" }}
-      <span class="text-slate-400">/ {{ diagnostics.valid_geometry_count|stringformat:"d" }}</span>
+      <span class="text-slate-500">/ {{ diagnostics.valid_geometry_count|stringformat:"d" }}</span>
       <span class="ml-1
         {% if diagnostics.inside_bounds_count == 0 %}text-red-700 font-medium
         {% elif diagnostics.inside_bounds_pct < 1 %}text-amber-700 font-medium

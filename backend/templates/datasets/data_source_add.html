@@ -1,5 +1,5 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n %}
+{% load i18n omos_extras %}
 
 {% block content %}
 {% comment %}
@@ -30,15 +30,15 @@ parser and cause Alpine.js to silently fail to initialise).
       <h2 class="font-semibold text-sm text-slate-700 uppercase tracking-wide">{% trans "Basics" %}</h2>
 
       <div>
-        <label class="block text-sm font-medium mb-1">{% trans "Name" %}</label>
-        <input name="name" type="text" required class="w-full rounded border px-3 py-2 text-sm"
+        <label for="source-name" class="block text-sm font-medium mb-1">{% trans "Name" %}</label>
+        <input id="source-name" name="name" type="text" required class="w-full rounded border px-3 py-2 text-sm"
           value="{{ form_values.name }}"
           placeholder="{% trans 'e.g. OSM bike network' %}">
       </div>
 
       <div>
-        <label class="block text-sm font-medium mb-1">{% trans "Layer kind" %}</label>
-        <select name="layer_kind" class="w-full rounded border px-3 py-2 text-sm bg-white">
+        <label for="source-layer_kind" class="block text-sm font-medium mb-1">{% trans "Layer kind" %}</label>
+        <select id="source-layer_kind" name="layer_kind" class="w-full rounded border px-3 py-2 text-sm bg-white">
           {% for val, label in layer_choices %}
           <option value="{{ val }}" {% if form_values.layer_kind == val %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
@@ -51,12 +51,12 @@ parser and cause Alpine.js to silently fail to initialise).
       <h2 class="font-semibold text-sm text-slate-700 uppercase tracking-wide">{% trans "Connector" %}</h2>
 
       <div>
-        <label class="block text-sm font-medium mb-1">{% trans "Connector type" %}</label>
-        <select name="source_type" required x-model="selectedId"
+        <label for="source-source_type" class="block text-sm font-medium mb-1">{% trans "Connector type" %}</label>
+        <select id="source-source_type" name="source_type" required x-model="selectedId"
                 class="w-full rounded border px-3 py-2 text-sm bg-white">
           <option value="">{% trans "— select connector —" %}</option>
           {% for c in connectors %}
-          <option value="{{ c.id }}" {% if form_values.source_type == c.id %}selected{% endif %}>{{ c.display_name_de }}</option>
+          <option value="{{ c.id }}" {% if form_values.source_type == c.id %}selected{% endif %}>{{ c|localized:"display_name" }}</option>
           {% endfor %}
         </select>
       </div>
@@ -97,13 +97,13 @@ parser and cause Alpine.js to silently fail to initialise).
       </template>
 
       <div>
-        <label class="block text-sm font-medium mb-1">
+        <label for="source-config" class="block text-sm font-medium mb-1">
           {% trans "Configuration (JSON)" %}
-          <span class="font-normal text-slate-400 text-xs ml-1">{% trans "— fill in the fields listed above" %}</span>
+          <span class="font-normal text-slate-500 text-xs ml-1">{% trans "— fill in the fields listed above" %}</span>
         </label>
-        <textarea name="config" rows="6" class="w-full rounded border px-3 py-2 text-sm font-mono"
+        <textarea id="source-config" name="config" rows="6" class="w-full rounded border px-3 py-2 text-sm font-mono"
           :placeholder="configPlaceholder">{{ form_values.config }}</textarea>
-        <p class="text-xs text-slate-400 mt-1">
+        <p class="text-xs text-slate-500 mt-1">
           {% trans "See the" %} <a href="{% url 'workspace_methodology' workspace.slug %}" class="underline">{% trans "methodology page" %}</a> {% trans "for examples." %}
         </p>
       </div>
@@ -111,9 +111,9 @@ parser and cause Alpine.js to silently fail to initialise).
       {# File upload — only shown for connectors that support local files #}
       <template x-if="selectedId && info && info.supports_file">
         <div class="rounded bg-slate-50 border border-slate-200 p-4 flex flex-col gap-2">
-          <p class="text-sm font-medium">{% trans "Upload local file" %} <span class="font-normal text-slate-400">({% trans "optional — instead of a URL" %})</span></p>
+          <p class="text-sm font-medium">{% trans "Upload local file" %} <span class="font-normal text-slate-500">({% trans "optional — instead of a URL" %})</span></p>
           <p class="text-xs text-slate-500">{% trans "Upload a CSV, GeoJSON, or ZIP file from your computer. ZIP archives are auto-extracted (first matching CSV is used). The path will be auto-filled into the config." %}</p>
-          <input type="file" name="source_file" accept=".csv,.geojson,.json,.txt,.zip"
+          <input type="file" name="source_file" aria-label="{% trans 'Upload local file' %}" accept=".csv,.geojson,.json,.txt,.zip"
             class="text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:text-xs file:bg-white file:text-slate-700 hover:file:bg-slate-50">
         </div>
       </template>
@@ -124,21 +124,21 @@ parser and cause Alpine.js to silently fail to initialise).
       <h2 class="font-semibold text-sm text-slate-700 uppercase tracking-wide">{% trans "Attribution" %}</h2>
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium mb-1">{% trans "License" %}</label>
-          <input name="license" type="text" class="w-full rounded border px-3 py-2 text-sm"
+          <label for="source-license" class="block text-sm font-medium mb-1">{% trans "License" %}</label>
+          <input id="source-license" name="license" type="text" class="w-full rounded border px-3 py-2 text-sm"
             value="{{ form_values.license }}"
             placeholder="ODbL, CC0, dl-de/by-2-0 …">
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">{% trans "Attribution" %}</label>
-          <input name="attribution" type="text" class="w-full rounded border px-3 py-2 text-sm"
+          <label for="source-attribution" class="block text-sm font-medium mb-1">{% trans "Attribution" %}</label>
+          <input id="source-attribution" name="attribution" type="text" class="w-full rounded border px-3 py-2 text-sm"
             value="{{ form_values.attribution }}"
             placeholder="© OpenStreetMap contributors">
         </div>
       </div>
       <div>
-        <label class="block text-sm font-medium mb-1">{% trans "Source URL (optional)" %}</label>
-        <input name="source_url" type="url" class="w-full rounded border px-3 py-2 text-sm"
+        <label for="source-source_url" class="block text-sm font-medium mb-1">{% trans "Source URL (optional)" %}</label>
+        <input id="source-source_url" name="source_url" type="url" class="w-full rounded border px-3 py-2 text-sm"
           value="{{ form_values.source_url }}"
           placeholder="https://…">
       </div>

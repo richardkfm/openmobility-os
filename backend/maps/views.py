@@ -17,15 +17,18 @@ from measures.accident_density import compute_density_lines
 from measures import parking_estimate
 from measures import street_space
 from measures import walkability
+from measures.inputs import analysis_features, displaced_demo_sources
 from measures.models import MeasureScore
 from measures.scoring import compute_priority_score
+
+from .exports import layer_download
 
 
 def _features_for_kind(ws, layer_kind):
     """Aggregate features across all enabled sources of a layer kind."""
     feature_sets = NormalizedFeatureSet.objects.filter(
         workspace=ws, layer_kind=layer_kind, source__is_enabled=True
-    )
+    ).exclude(source_id__in=displaced_demo_sources(ws, layer_kind))
     features: list = []
     for fs in feature_sets:
         fc = fs.feature_collection or {}
@@ -61,6 +64,20 @@ def _csv_param(request, name):
 @cache_page(30)
 def workspace_layer(request, workspace_slug: str, layer_kind: str):
     ws = get_active_workspace(workspace_slug)
+    download = request.GET.get("download")
+    if download in ("csv", "geojson"):
+        # Downloadable files carry source and licence; ``source`` narrows the
+        # file to one data source of the layer.
+        sets = NormalizedFeatureSet.objects.filter(
+            workspace=ws, layer_kind=layer_kind, source__is_enabled=True
+        ).select_related("source")
+        source_id = request.GET.get("source", "")
+        if source_id:
+            sets = sets.filter(source_id=source_id) if source_id.isdigit() else sets.none()
+        sets = list(sets)
+        if not sets:
+            raise Http404
+        return layer_download(ws, layer_kind, sets, download)
     # Multiple data sources can publish into the same layer kind (e.g. one
     # Unfallatlas datasource per year). Aggregate across all feature sets so
     # the map sees a single FeatureCollection per layer.
@@ -84,7 +101,7 @@ def accident_density_view(request, workspace_slug: str):
     cycling-infrastructure-gap workflow.
     """
     ws = get_active_workspace(workspace_slug)
-    accidents = _features_for_kind(ws, "accidents")
+    accidents = analysis_features(ws, "accidents")
     streets = _features_for_kind(ws, "streets_with_speed") or _features_for_kind(
         ws, "streets"
     )
@@ -96,7 +113,7 @@ def accident_density_view(request, workspace_slug: str):
         accidents,
         streets,
         center_lonlat=center_lonlat,
-        years=_csv_param(request, "years"),
+        years=[y for y in _csv_param(request, "years") or [] if y.isdecimal()] or None,
         severities=_csv_param(request, "severity"),
         modes=_csv_param(request, "modes"),
     )
@@ -289,9 +306,7 @@ def _parse_int_range(raw: str | None, lo: int, hi: int) -> set[int] | None:
                 start, end = int(a), int(b)
             except ValueError:
                 continue
-            for v in range(min(start, end), max(start, end) + 1):
-                if lo <= v <= hi:
-                    out.add(v)
+            out.update(range(max(min(start, end), lo), min(max(start, end), hi) + 1))
         else:
             try:
                 v = int(part)
@@ -424,8 +439,9 @@ def district_scores_view(request, workspace_slug: str):
 
         measures = list(district.measures.prefetch_related("scores").all())
 
+        # ``None`` means "nothing known here", which is not the same as a low score.
         if not measures:
-            score = 0.0
+            score = None
             measure_count = 0
         elif dimension:
             vals = []
@@ -434,11 +450,11 @@ def district_scores_view(request, workspace_slug: str):
                     if s.dimension == dimension:
                         vals.append(s.display_value)
                         break
-            score = round(sum(vals) / len(vals), 1) if vals else 0.0
+            score = round(sum(vals) / len(vals), 1) if vals else None
             measure_count = len(measures)
         else:
             scores_list = [compute_priority_score(m, weights) for m in measures]
-            score = round(sum(scores_list) / len(scores_list), 1) if scores_list else 0.0
+            score = round(sum(scores_list) / len(scores_list), 1) if scores_list else None
             measure_count = len(measures)
 
         features.append(

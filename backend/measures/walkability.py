@@ -916,6 +916,12 @@ def build_walkability(
             )
 
         walk_class = classify(score, thresholds)
+        # "Comfortable" is a claim about walking there. Without knowing whether
+        # the street has a pavement at all, a quiet street earns "usable" at most.
+        if walk_class == "comfortable" and "footway_separation" in (
+            safety_unknown + comfort_unknown
+        ):
+            walk_class = "usable"
         confidence = _confidence_for(coverage, footway_match, walk_class)
         unknowns = safety_unknown + comfort_unknown
 

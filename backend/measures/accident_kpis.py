@@ -13,8 +13,13 @@ Returned keys (all optional — missing when no accident data exists):
 ``record_count``
     Total accident features on record.
 
-``fatal_count`` / ``serious_count`` / ``minor_count``
-    Breakdown by severity.
+``fatal_count`` / ``serious_count`` / ``minor_count`` / ``injury_count``
+    Breakdown by severity. ``injury_count`` holds injuries whose seriousness the
+    register does not publish; they are never folded into "minor".
+
+``is_demo``
+    True when the records are illustrative placeholders. Pages must say so
+    next to the figures: an invented death toll is not a harmless example.
 
 ``year_range``
     ``[min_year, max_year]`` extracted from feature properties, or None.
@@ -51,6 +56,7 @@ def compute_accident_kpis(workspace, feature_sets) -> dict[str, Any]:
     fatal = 0
     serious = 0
     minor = 0
+    injury = 0
     years_seen: set[int] = set()
 
     for f in features:
@@ -60,6 +66,8 @@ def compute_accident_kpis(workspace, feature_sets) -> dict[str, Any]:
             fatal += 1
         elif sev == "serious":
             serious += 1
+        elif sev == "injury":
+            injury += 1
         else:
             minor += 1
 
@@ -76,13 +84,17 @@ def compute_accident_kpis(workspace, feature_sets) -> dict[str, Any]:
         "fatal_count": fatal,
         "serious_count": serious,
         "minor_count": minor,
+        "injury_count": injury,
+        "is_demo": bool(getattr(accidents_fs, "is_demo", False)),
     }
 
     if years_seen:
         kpis["year_range"] = [min(years_seen), max(years_seen)]
 
     population = workspace.population or 0
-    if population:
+    # Coverage is a per-year comparison, so without a single dated record there is
+    # nothing to compare — only the record count is known.
+    if population and years_seen:
         expected_per_year = population * ACCIDENTS_PER_1000_RESIDENTS / 1000
         kpis["expected_per_year"] = round(expected_per_year)
 

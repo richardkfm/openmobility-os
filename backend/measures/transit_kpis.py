@@ -54,12 +54,15 @@ def compute_transit_kpis(workspace, feature_sets) -> dict[str, Any]:
         if headways:
             kpis["avg_headway_min"] = round(sum(headways) / len(headways), 1)
 
-        if stops:
-            night_count = sum(
-                1 for f in stops
-                if (f.get("properties") or {}).get("night_service") is True
-            )
-            kpis["night_service_pct"] = round(100 * night_count / len(stops), 1)
+        # Only a timetable feed knows about night service. Stops from a map carry
+        # no such field, and "not recorded" must not be reported as 0 %.
+        known = [
+            f for f in stops
+            if (f.get("properties") or {}).get("night_service") in (True, False)
+        ]
+        if known:
+            night_count = sum(1 for f in known if f["properties"]["night_service"])
+            kpis["night_service_pct"] = round(100 * night_count / len(known), 1)
 
         rated = [
             f for f in stops

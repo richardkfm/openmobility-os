@@ -25,6 +25,7 @@ import math
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import requests
@@ -35,6 +36,8 @@ from .base import BaseConnector, ConnectorTestResult, FetchResult
 GTFS_LAYERS = ("transit_stops", "transit_routes", "transit_coverage")
 
 DEFAULT_COVERAGE_BUFFER_M = 400
+# How far a weekly pattern is unrolled when looking for the busiest weekday.
+MAX_CALENDAR_DAYS = 400
 DEFAULT_SERVICE_WINDOW_MIN = 16 * 60  # 06:00–22:00
 
 # GTFS route_type integer → OMOS mode string
@@ -169,7 +172,7 @@ class GTFSConnector(BaseConnector):
     def fetch(self, config: dict, workspace: Any = None) -> FetchResult:
         archive = self._fetch_archive(config)
         tables = _read_tables(archive)
-        features = self._build(tables, config)
+        features = _clip_to_workspace(self._build(tables, config), workspace)
         return FetchResult(
             feature_collection={"type": "FeatureCollection", "features": features},
             record_count=len(features),
@@ -208,7 +211,10 @@ class GTFSConnector(BaseConnector):
         stop_times = [st for st in stop_times if st.get("trip_id") in trip_ids]
 
         if layer == "transit_stops":
-            return _build_stops_features(stops, routes, trips, stop_times, config)
+            day = _busiest_weekday_services(
+                trips, tables.get("calendar.txt", []), tables.get("calendar_dates.txt", [])
+            )
+            return _build_stops_features(stops, routes, trips, stop_times, config, day)
         if layer == "transit_routes":
             return _build_routes_features(stops, routes, trips, stop_times, shapes)
         if layer == "transit_coverage":
@@ -254,6 +260,83 @@ def _read_tables(archive: zipfile.ZipFile) -> dict[str, list[dict]]:
     return tables
 
 
+def _parse_date(value: str | None) -> date | None:
+    try:
+        return datetime.strptime((value or "").strip(), "%Y%m%d").date()
+    except ValueError:
+        return None
+
+
+_WEEKDAYS = (
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
+)
+
+
+def _busiest_weekday_services(
+    trips: list[dict], calendar: list[dict], calendar_dates: list[dict]
+) -> set[str] | None:
+    """Services running on the Monday-to-Friday date with the most trips.
+
+    Reads both ways GTFS states validity: weekly patterns (``calendar.txt``) and
+    single dates (``calendar_dates.txt``). ``None`` when the feed states neither.
+    """
+    services_on: dict[date, set[str]] = defaultdict(set)
+    for row in calendar:
+        start, end = _parse_date(row.get("start_date")), _parse_date(row.get("end_date"))
+        if start is None or end is None:
+            continue
+        for offset in range(min((end - start).days, MAX_CALENDAR_DAYS) + 1):
+            day = start + timedelta(days=offset)
+            if row.get(_WEEKDAYS[day.weekday()]) == "1":
+                services_on[day].add(row.get("service_id"))
+    for row in calendar_dates:
+        day = _parse_date(row.get("date"))
+        if day is None:
+            continue
+        if row.get("exception_type") == "1":
+            services_on[day].add(row.get("service_id"))
+        elif row.get("exception_type") == "2":
+            services_on[day].discard(row.get("service_id"))
+    weekdays = {day: s for day, s in services_on.items() if day.weekday() < 5 and s}
+    if not weekdays:
+        return None
+    per_service: dict[str, int] = defaultdict(int)
+    for trip in trips:
+        per_service[trip.get("service_id")] += 1
+    busiest = max(
+        sorted(weekdays), key=lambda day: sum(per_service.get(s, 0) for s in weekdays[day])
+    )
+    return weekdays[busiest]
+
+
+def _clip_to_workspace(features: list[dict], workspace: Any) -> list[dict]:
+    """Drop features outside the workspace bounds; feeds are often nationwide."""
+    bounds = getattr(workspace, "bounds", None)
+    if bounds is None:
+        return features
+    west, south, east, north = bounds.extent
+    kept = []
+    for feature in features:
+        points = list(_walk_points((feature.get("geometry") or {}).get("coordinates")))
+        if not points:
+            continue
+        lons = [p[0] for p in points]
+        lats = [p[1] for p in points]
+        if min(lons) <= east and max(lons) >= west and min(lats) <= north and max(lats) >= south:
+            kept.append(feature)
+    return kept
+
+
+def _walk_points(coordinates):
+    if not coordinates:
+        return
+    if isinstance(coordinates[0], (int, float)):
+        yield coordinates
+        return
+    for part in coordinates:
+        yield from _walk_points(part)
+
+
 # ---------------------------------------------------------------- stops
 
 
@@ -263,9 +346,18 @@ def _build_stops_features(
     trips: list[dict],
     stop_times: list[dict],
     config: dict,
+    day_services: set[str] | None = None,
 ) -> list[dict]:
     route_by_id = {r["route_id"]: r for r in routes}
     trip_route = {t["trip_id"]: t.get("route_id") for t in trips}
+    # Only trips that run on one and the same weekday count towards the headway.
+    # A feed lists weekday, Saturday, Sunday and holiday trips side by side;
+    # adding them all up would make every stop look several times better served.
+    day_trips = {
+        t["trip_id"]
+        for t in trips
+        if day_services is None or t.get("service_id") in day_services
+    }
 
     service_hours = float(config.get("service_window_hours") or 16)
     service_window_min = max(service_hours, 0.1) * 60
@@ -278,9 +370,9 @@ def _build_stops_features(
         stop_id = st.get("stop_id")
         if not stop_id:
             continue
-        stop_trip_count[stop_id] += 1
-
         trip_id = st.get("trip_id")
+        if trip_id in day_trips:
+            stop_trip_count[stop_id] += 1
         route_id = trip_route.get(trip_id)
         route = route_by_id.get(route_id) if route_id else None
         if route is not None:

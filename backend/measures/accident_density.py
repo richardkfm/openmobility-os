@@ -24,7 +24,9 @@ from measures.geo import SegmentGrid, iter_linestrings, make_projector, seg_dist
 # Same weights the rest of the codebase uses (measures.rules.safety,
 # the map heatmap). Kept local to avoid a hard cross-module import, but
 # intentionally identical so the score is comparable across features.
-SEVERITY_WEIGHT = {"fatal": 3, "serious": 2, "minor": 1}
+# "injury" is what registers report that do not grade injuries (e.g. the Dutch one).
+# It weighs like a minor injury, the lowest it can be, so it never overstates.
+SEVERITY_WEIGHT = {"fatal": 3, "serious": 2, "minor": 1, "injury": 1}
 
 DEFAULT_SNAP_M = 25.0
 DEFAULT_GAP_M = 20.0
@@ -170,12 +172,13 @@ def aggregate_by_street(accidents, streets, *, center_lonlat, snap_m=DEFAULT_SNA
                 "fatal": 0,
                 "serious": 0,
                 "minor": 0,
+                "injury": 0,
                 "by_mode": {},
             }
             per_street[idx] = agg
         agg["accident_count"] += 1
         agg["severity_score"] += weight
-        if sev in ("fatal", "serious", "minor"):
+        if sev in ("fatal", "serious", "minor", "injury"):
             agg[sev] += 1
         for mode in _accident_modes(props):
             agg["by_mode"][mode] = agg["by_mode"].get(mode, 0) + 1
@@ -242,6 +245,7 @@ def compute_density_lines(
                     "fatal": agg["fatal"],
                     "serious": agg["serious"],
                     "minor": agg["minor"],
+                    "injury": agg["injury"],
                     "by_mode": agg["by_mode"],
                     "snap_radius_m": snap_m,
                 },

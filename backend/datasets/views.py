@@ -5,6 +5,7 @@ import logging
 import time
 
 from django.contrib import messages
+from django.db import DatabaseError, transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -14,8 +15,9 @@ from django.views.decorators.http import require_POST
 
 from connectors.registry import get_connector, list_connectors
 from core.decorators import admin_required
-from core.utils import get_active_workspace
+from core.utils import get_active_workspace, safe_next_url
 from measures.accident_kpis import compute_accident_kpis
+from measures.inputs import analysis_inputs
 from measures.transit_kpis import compute_transit_kpis
 from workspaces.models import ConnectorAuditLog
 
@@ -32,7 +34,7 @@ def data_hub(request, workspace_slug):
     sources_with_readiness = [
         (s, source_readiness(s), source_provenance(s)) for s in sources
     ]
-    feature_sets = NormalizedFeatureSet.objects.filter(workspace=ws)
+    feature_sets = analysis_inputs(ws, ["accidents", "transit_stops", "transit_coverage"])
     return render(
         request,
         "datasets/data_hub.html",
@@ -96,7 +98,13 @@ def catalog_browse(request, workspace_slug, connector_id):
             ws.save(update_fields=["settings"])
 
     query = request.GET.get("q", "").strip() or None
-    facets = {k: v for k, v in request.GET.items() if k != "q"}
+    # The server fetches catalog_url itself, so only an administrator may set it:
+    # anyone else could point it at hosts only this server can reach.
+    facets = {
+        k: v
+        for k, v in request.GET.items()
+        if k != "q" and (k != "catalog_url" or request.is_admin)
+    }
     page = connector.discover(query=query, facets=facets, workspace=ws)
 
     template = (
@@ -299,6 +307,16 @@ def add_data_source(request, workspace_slug):
                 return _render_add_form(request, ws, connectors, form_values)
         if config is None:
             config = {}
+        if (
+            not isinstance(config, dict)
+            or form_values["source_type"] not in {c.id for c in connectors}
+            or form_values["layer_kind"] not in DataSource.LayerKind.values
+        ):
+            messages.error(
+                request,
+                _("Choose a connector and a layer kind, and enter the config as a JSON object."),
+            )
+            return _render_add_form(request, ws, connectors, form_values)
 
         source = DataSource.objects.create(
             workspace=ws,
@@ -463,7 +481,11 @@ def toggle_data_source(request, workspace_slug, pk):
     else:
         messages.success(request, _("Data source disabled: %(n)s") % {"n": source.name})
     # Support HTMX: return to data hub list, or honour ?next= redirect
-    next_url = request.POST.get("next") or reverse("data_hub", kwargs={"workspace_slug": ws.slug})
+    next_url = safe_next_url(
+        request,
+        request.POST.get("next"),
+        reverse("data_hub", kwargs={"workspace_slug": ws.slug}),
+    )
     return redirect(next_url)
 
 
@@ -598,20 +620,42 @@ def _run_sync(source: DataSource):
         _log_sync(source, ConnectorAuditLog.Status.ERROR, source.error_message, start_time)
         return False, source.error_message
 
-    NormalizedFeatureSet.objects.update_or_create(
-        source=source,
-        defaults={
-            "workspace": source.workspace,
-            "layer_kind": source.layer_kind,
-            "feature_collection": result.feature_collection,
-            "record_count": result.record_count,
-        },
-    )
+    try:
+        # Inside a savepoint, so a payload the database refuses (a NUL byte in a
+        # name, NaN as a number) leaves the previous data and a readable error
+        # instead of a 500 and a source stuck on "pending".
+        with transaction.atomic():
+            NormalizedFeatureSet.objects.update_or_create(
+                source=source,
+                defaults={
+                    "workspace": source.workspace,
+                    "layer_kind": source.layer_kind,
+                    "feature_collection": result.feature_collection,
+                    "record_count": result.record_count,
+                },
+            )
+    except (DatabaseError, TypeError, ValueError) as exc:
+        logger.exception("Storing the sync result failed for source %s", source.pk)
+        source.status = DataSource.Status.ERROR
+        source.error_message = f"{type(exc).__name__}: {exc}"
+        source.save(update_fields=["status", "error_message"])
+        _log_sync(source, ConnectorAuditLog.Status.ERROR, source.error_message, start_time)
+        return False, source.error_message
     source.status = DataSource.Status.ACTIVE
     source.error_message = ""
     source.last_synced_at = timezone.now()
     source.record_count = result.record_count
     source.last_sync_warnings = list(getattr(result, "warnings", []) or [])
+    if result.record_count == 0 and not source.last_sync_warnings:
+        # A reachable source that yields nothing is as likely a changed response
+        # format as a truly empty area, and a plain green "synced 0" hides both.
+        source.last_sync_warnings = [
+            _(
+                "The source answered but returned nothing usable for this area. "
+                "Either there is no data here, or its format has changed — run "
+                "“Test connection” to check."
+            )
+        ]
     source.save(
         update_fields=[
             "status",

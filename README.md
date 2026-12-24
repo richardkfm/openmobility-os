@@ -3,7 +3,7 @@
 
 # OpenMobility OS
 
-**Version:** 0.57.0 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
+**Version:** 0.58.0 (pre-release) — see [CHANGELOG.md](CHANGELOG.md)
 **License:** See [LICENSE](LICENSE)
 
 > The open, free, self-hostable operating system between open mobility data
@@ -30,8 +30,8 @@ It answers questions like:
 Leipzig (Germany) and Utrecht (Netherlands) are the two real-city demo
 workspaces — one developing its cycling infrastructure, the other a
 world-leading cycling city. Both ship real data connectors out of the box
-(Leipzig adds a live UBA air-quality feed; Utrecht adds the OVapi
-Netherlands transit GTFS), and any remaining placeholder layer is clearly
+(Leipzig adds the city's bicycle counters and the UBA air-quality stations;
+Utrecht adds the national accident register and the OVapi transit GTFS), and any remaining placeholder layer is clearly
 labelled *illustrative demo* so it is never mistaken for real data. The
 platform is **city-agnostic** from day one.
 Any city, small town, municipality, or region worldwide can be added
@@ -162,6 +162,11 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
   seriously injured are always zero — no percentage target is offered, and the
   plan reports how many people are still expected to be harmed rather than hiding
   it behind a percentage. See [docs/AREA_TARGETS.md](docs/AREA_TARGETS.md)
+- **Numbers you can trace and quote** — every measure lists the datasets it was
+  calculated from, with licence, date and download, marks fixed assumptions as
+  such, and offers a ready-made citation. Real and invented data are never mixed
+  in one figure, and anything resting on example data says so next to the number
+- **Download any map layer** as GeoJSON or CSV, with source and licence inside
 - **Interactive maps** — MapLibre GL JS with configurable tile sources
 - **Parked cars, made visible** — a map layer that lines every kerb with
   parking with cars at true scale, bumper to bumper, and fills every off-street
@@ -190,7 +195,7 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
   overridden by a line that happens to run nearby. Every weight and threshold is
   a parameter a workspace can override, and all of them are printed on the
   workspace's Methodology page. On the map it is a coloured line in five named
-  bands, faint where the rating rests on thin data and pale grey where there is
+  bands, faint where the rating rests on thin data and grey where there is
   not enough of it — **no number is ever drawn over a street**, and the 0–100
   values appear only in a popup, only if you ask for them. A second mode colours
   the same streets by how their width splits between parked cars and people on
@@ -262,6 +267,7 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
     run out on weekday mornings (see [docs/SHARED_MOBILITY.md](docs/SHARED_MOBILITY.md))
   - Accident CSV — Destatis Unfallatlas (Germany) and generic international,
     both with optional bounding-box clipping to the workspace
+  - **BRON** — the Dutch national accident register, no configuration needed
   - **BikeMaps.org** — global crowdsourced cycling collisions, near-misses,
     and hazards. Closes the well-documented under-reporting of vulnerable
     road users in police accident records (CC BY 4.0)
@@ -271,7 +277,8 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
     preference
   - **OGC WFS service** — fetches a layer from any WFS endpoint (federal
     BKG WFS, state geoportals such as Geoportal Sachsen / NRW / Bayern,
-    Umgebungslärm noise maps, …); auto-applies the workspace bbox
+    Umgebungslärm noise maps, …); auto-applies the workspace bbox and reads
+    layers of any length page by page
   - **Generic REST/JSON** — pulls a feature list out of any JSON endpoint
     (UBA Luftqualität, Sensor.Community, OpenChargeMap, BNetzA
     Ladesäulenregister, ADAC, municipal APIs) with configurable list path
@@ -290,7 +297,7 @@ four demo workspaces: **Leipzig**, **Utrecht**, **Musterstadt**, and **Muster-La
     Each preset encodes the source's column names, encoding, and
     geometry mapping so operators don't need to configure them manually
   - **Zensus 2022 population grid** — reads the Destatis 100 m grid-cell
-    CSV (INSPIRE grid IDs in EPSG:3035), converts to WGS84 polygons, and
+    CSV or ZIP (INSPIRE grid IDs in EPSG:3035), converts to WGS84 polygons, and
     emits demographic indicators per cell (population, under 18, 65+).
     Workspace-bbox-aware. Powers the equity-overlay rule that turns
     mobility measures into political arguments ("this serves 18 000

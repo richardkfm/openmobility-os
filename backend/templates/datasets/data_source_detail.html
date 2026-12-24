@@ -76,10 +76,11 @@
       {% endif %}
     </div>
 
-    <div id="test-spinner" role="status" aria-live="polite" class="htmx-indicator text-xs text-slate-400 mt-2">{% trans "Testing…" %}</div>
+    <div id="test-spinner" role="status" aria-live="polite" class="htmx-indicator text-xs text-slate-500 mt-2">{% trans "Testing…" %}</div>
     <div id="test-result" role="status" aria-live="polite" class="mt-2 text-sm"></div>
 
-    {% if source.error_message %}
+    {# Error text can quote the request URL, API key included. #}
+    {% if source.error_message and is_admin %}
     <div class="mt-3 rounded bg-red-50 border border-red-200 p-3 text-sm text-red-800">
       {{ source.error_message }}
     </div>
@@ -137,7 +138,7 @@
         {% trans "Collect snapshot now" %}</button>
     </form>
     {% endif %}
-    <p class="text-xs text-slate-400 mt-3">
+    <p class="text-xs text-slate-500 mt-3">
       {% blocktrans %}Tip: for meaningful gaps, collect on a schedule with
       <code>python manage.py collect_mobility_snapshots</code> (e.g. every 15 min via cron).
       The map's “Availability gaps” overlay appears once snapshots exist.{% endblocktrans %}
@@ -169,11 +170,11 @@
   {# ── Connector description ── #}
   {% if connector %}
   <div class="rounded-lg border bg-white p-5">
-    <h2 class="font-semibold mb-2">{% trans "Connector" %}: {{ connector.display_name_de }}</h2>
-    <p class="text-sm text-slate-600 mb-3">{{ connector.description_de }}</p>
+    <h2 class="font-semibold mb-2">{% trans "Connector" %}: {{ connector|localized:"display_name" }}</h2>
+    <p class="text-sm text-slate-600 mb-3">{{ connector|localized:"description" }}</p>
     {% if connector.config_schema %}
     <p class="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">{% trans "Configuration fields" %}</p>
-    <table class="w-full text-xs border rounded overflow-hidden">
+    <div class="overflow-x-auto"><table class="w-full text-xs border rounded overflow-hidden">
       <thead class="bg-slate-50 text-left text-slate-600">
         <tr>
           <th class="px-3 py-2">{% trans "Key" %}</th>
@@ -192,23 +193,26 @@
         </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
     {% endif %}
   </div>
   {% endif %}
 
   {# ── Configuration (read-only) ── #}
+  {# Admins only: a config may carry API keys, auth headers and server paths. #}
+  {% if is_admin %}
   <div class="rounded-lg border bg-white p-5">
     <h2 class="font-semibold mb-2">{% trans "Configuration" %}</h2>
-    <pre class="text-xs bg-slate-50 rounded p-3 overflow-x-auto">{{ source.config|pprint }}</pre>
+    <pre tabindex="0" class="text-xs bg-slate-50 rounded p-3 overflow-x-auto">{{ source.config|pprint }}</pre>
   </div>
+  {% endif %}
 
   {# ── Normalized feature preview ── #}
   {% if normalized %}
   <div class="rounded-lg border bg-white p-5">
     <h2 class="font-semibold mb-1">{% trans "Normalized feature set" %}</h2>
     <p class="text-xs text-slate-500 mb-2">{{ normalized.record_count }} {% trans "features" %} · {% trans "synced" %} {{ normalized.synced_at|date:"Y-m-d H:i" }}</p>
-    <pre class="text-xs bg-slate-50 rounded p-3 overflow-x-auto max-h-48">{{ normalized.feature_collection|pprint|truncatechars:2000 }}</pre>
+    <pre tabindex="0" class="text-xs bg-slate-50 rounded p-3 overflow-x-auto max-h-48">{{ normalized.feature_collection|pprint|truncatechars:2000 }}</pre>
   </div>
   {% endif %}
 

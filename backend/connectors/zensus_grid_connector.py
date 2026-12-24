@@ -7,13 +7,14 @@ indicator values as properties.
 
 The connector is workspace-bbox-aware: when a workspace with bounds is
 supplied, only cells overlapping the workspace's bounding box are emitted.
-For Leipzig (~300 km²) this typically yields ~30 000 cells — manageable
-for PostGIS storage and MapLibre rendering at medium zoom levels.
+For Leipzig that is roughly 9 500 populated cells — manageable for PostGIS
+storage and MapLibre rendering at medium zoom levels.
 
 Config fields:
-- ``url`` — URL to the Zensus 2022 CSV (semicolon-delimited by default)
+- ``url`` — URL to the Zensus 2022 CSV or the ZIP it is published in
+  (semicolon-delimited by default)
 - ``grid_id_column`` — column containing the INSPIRE grid cell ID
-  (default ``Gitter_ID_100m``)
+  (default ``Gitter_ID_100m``; upper/lower case is ignored)
 - ``indicator_columns`` — list of column names to include as feature
   properties (e.g. ``["Einwohner", "Alter_unter_18", "Alter_65_und_aelter"]``)
 - ``min_population`` — only emit cells where the primary population column
@@ -34,7 +35,7 @@ import re
 import pyproj
 import requests
 
-from ._http import request_kwargs
+from ._http import extract_member_if_zip, request_kwargs
 from .base import BaseConnector, ConnectorTestResult, FetchResult
 
 _GRID_PATTERN = re.compile(
@@ -56,14 +57,17 @@ def _get_transformer():
 def _parse_grid_id(grid_id: str):
     """Parse an INSPIRE grid cell ID into (resolution_m, easting_m, northing_m).
 
-    Example: '100mN26850E43350' → (100, 4335000, 2685000)
+    Two spellings are in circulation. The short one counts cells
+    ('100mN26850E43350' → (100, 4335000, 2685000)); the one in the Zensus 2022
+    files gives metres ('CRS3035RES100mN2685000E4335000' → same cell).
     """
     m = _GRID_PATTERN.search(grid_id)
     if not m:
         return None
     res = int(m.group(1))
-    northing = int(m.group(2)) * res
-    easting = int(m.group(3)) * res
+    northing, easting = int(m.group(2)), int(m.group(3))
+    if "RES" not in grid_id.upper():
+        northing, easting = northing * res, easting * res
     return res, easting, northing
 
 
@@ -146,16 +150,29 @@ class ZensusGridConnector(BaseConnector):
         return errors
 
     def _read_csv(self, config):
+        """Return a row iterator and the column names.
+
+        Rows are streamed: the national file has about three million of them,
+        and holding each as a dict would need gigabytes.
+        """
         url = config["url"]
-        encoding = config.get("encoding") or "utf-8"
+        # utf-8-sig also reads plain UTF-8, and drops the BOM Destatis adds.
+        encoding = config.get("encoding") or "utf-8-sig"
+        if encoding.lower().replace("_", "-") in ("utf-8", "utf8"):
+            encoding = "utf-8-sig"
         delimiter = config.get("delimiter") or ";"
         response = requests.get(url, timeout=180, **request_kwargs(config))
         response.raise_for_status()
-        text = response.content.decode(encoding, errors="replace")
-        reader = csv.DictReader(
-            io.StringIO(text), delimiter=delimiter
-        )
-        return list(reader), reader.fieldnames or []
+        content = extract_member_if_zip(response.content, extensions=(".csv",))
+        stream = io.TextIOWrapper(io.BytesIO(content), encoding=encoding, errors="replace")
+        reader = csv.DictReader(stream, delimiter=delimiter)
+        return reader, reader.fieldnames or []
+
+    @staticmethod
+    def _grid_column(config, fieldnames):
+        """The configured ID column as spelled in the file, or ``None``."""
+        wanted = (config.get("grid_id_column") or "Gitter_ID_100m").lower()
+        return next((f for f in fieldnames if f.lower() == wanted), None)
 
     def test_connection(self, config, workspace=None):
         errors = self.validate_config(config)
@@ -165,11 +182,11 @@ class ZensusGridConnector(BaseConnector):
             rows, fieldnames = self._read_csv(config)
         except Exception as exc:  # noqa: BLE001
             return ConnectorTestResult(False, f"Fetch failed: {exc}")
-        grid_col = config.get("grid_id_column") or "Gitter_ID_100m"
-        if grid_col not in fieldnames:
+        grid_col = self._grid_column(config, fieldnames)
+        if grid_col is None:
             return ConnectorTestResult(
                 False,
-                f"Grid ID column '{grid_col}' not found. "
+                f"Grid ID column '{config.get('grid_id_column') or 'Gitter_ID_100m'}' not found. "
                 f"Available: {fieldnames[:20]}",
             )
         indicators = config.get("indicator_columns") or []
@@ -182,13 +199,15 @@ class ZensusGridConnector(BaseConnector):
             )
         return ConnectorTestResult(
             True,
-            f"Zensus CSV OK. {len(rows)} rows, columns include {grid_col}.",
+            f"Zensus CSV OK. {sum(1 for _ in rows)} rows, columns include {grid_col}.",
             [],
         )
 
     def fetch(self, config, workspace=None):
-        rows, _ = self._read_csv(config)
-        grid_col = config.get("grid_id_column") or "Gitter_ID_100m"
+        rows, fieldnames = self._read_csv(config)
+        grid_col = self._grid_column(config, fieldnames)
+        if grid_col is None:
+            raise ValueError(f"No grid ID column found. Available: {fieldnames[:20]}")
         indicators = config.get("indicator_columns") or []
         pop_col = config.get("population_column") or (indicators[0] if indicators else None)
         min_pop = int(config.get("min_population") or 1)
@@ -199,7 +218,7 @@ class ZensusGridConnector(BaseConnector):
 
         features = []
         for row in rows:
-            parsed = _parse_grid_id(row.get(grid_col, ""))
+            parsed = _parse_grid_id(row.get(grid_col) or "")
             if not parsed:
                 continue
             resolution, easting, northing = parsed
@@ -219,8 +238,12 @@ class ZensusGridConnector(BaseConnector):
 
             props = {}
             for col in indicators:
-                val = _safe_int(row.get(col))
-                props[col] = val if val is not None else row.get(col)
+                raw = row.get(col)
+                val = _safe_int(raw)
+                # Small counts are withheld and published as a dash. That is
+                # "unknown", so it must not reach the scoring as text or zero.
+                suppressed = (raw or "").strip() in _SUPPRESSED
+                props[col] = val if val is not None or suppressed else raw
 
             features.append({
                 "type": "Feature",
@@ -234,8 +257,11 @@ class ZensusGridConnector(BaseConnector):
         )
 
 
+_SUPPRESSED = ("", "-", "–", "—")
+
+
 def _safe_int(value):
-    if value is None or value == "" or value == "-":
+    if value is None or str(value).strip() in _SUPPRESSED:
         return None
     try:
         return int(str(value).replace(".", "").replace(",", "").strip())

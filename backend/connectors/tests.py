@@ -318,6 +318,41 @@ class _MockJSONResponse:
         return self._payload
 
 
+class BikeMapsLiveShapeTests(TestCase):
+    """The live endpoint returns a bare list of ``{"incident": Feature}``."""
+
+    def test_wrapped_incidents_are_imported(self):
+        def incident(p_type, i_type, injury):
+            return {
+                "incident": {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [4.3066, 52.0768]},
+                    "properties": {
+                        "p_type": p_type,
+                        "i_type": i_type,
+                        "incident_with": "Vehicle, side",
+                        "date": "2015-04-06T08:10:00",
+                        "injury": injury,
+                    },
+                }
+            }
+
+        payload = [
+            incident("collision", "Fall", "Injury, hospitalized"),
+            incident("nearmiss", "Near collision with moving object or vehicle", "No injury"),
+            incident("hazard", "Pothole", None),
+        ]
+        with mock.patch(
+            "connectors.bikemaps_connector.requests.get",
+            return_value=_MockJSONResponse(payload),
+        ):
+            result = BikeMapsConnector().fetch({"bbox": "4,52,5,53"})
+        props = [f["properties"] for f in result.feature_collection["features"]]
+        self.assertEqual([p["incident_type"] for p in props], ["collision", "near_miss"])
+        self.assertEqual([p["severity"] for p in props], ["serious", "minor"])
+        self.assertEqual(props[0]["year"], 2015)
+
+
 class BikeMapsTests(TestCase):
     def setUp(self):
         self.workspace = _Workspace(bounds=_Bounds(extent=(12.30, 51.24, 12.55, 51.45)))
@@ -1027,42 +1062,44 @@ class GermanPresetsTests(TestCase):
         errors = BNetzAChargingConnector().validate_config({})
         self.assertTrue(any("url" in e for e in errors))
 
-    def test_uba_air_fetch_delegates_to_rest(self):
+    # Shape of the live v3 station list: column names once, rows as arrays.
+    UBA_V3 = {
+        "indices": [
+            "station id", "station code", "station name", "station city",
+            "station active from", "station active to",
+            "station longitude", "station latitude",
+        ],
+        "data": {
+            "1": ["1", "DESN025", "Leipzig-Mitte", "Leipzig", "1993-01-01", None,
+                  "12.3773", "51.3441"],
+            "2": ["2", "DESN001", "Closed", "Leipzig", "1980-01-01", "1999-01-01",
+                  "12.38", "51.34"],
+            "3": ["3", "DEBE010", "Elsewhere", "Berlin", "1990-01-01", None,
+                  "13.35", "52.54"],
+        },
+    }
+
+    def _uba_fetch(self, workspace=None):
         from connectors.german_presets import UBAAirQualityConnector
 
-        sample = {
-            "data": [
-                {
-                    "station_name": "Leipzig-Mitte",
-                    "station_code": "DESN049",
-                    "station_city": "Leipzig",
-                    "station_latitude": 51.34,
-                    "station_longitude": 12.37,
-                    "station_type": "background",
-                    "station_setting": "urban",
-                    "network_name": "Sachsen",
-                },
-            ]
-        }
-
-        class _Resp:
-            status_code = 200
-            headers = {"Content-Type": "application/json"}
-
-            def raise_for_status(self):
-                return None
-
-            def json(self):
-                return sample
-
         with mock.patch(
-            "connectors.rest_connector.requests.get", return_value=_Resp()
+            "connectors.rest_connector.requests.get",
+            return_value=_MockJSONResponse(self.UBA_V3),
         ):
-            result = UBAAirQualityConnector().fetch({})
+            return UBAAirQualityConnector().fetch({}, workspace)
+
+    def test_uba_air_reads_the_column_oriented_response(self):
+        result = self._uba_fetch()
+        names = [f["properties"]["name"] for f in result.feature_collection["features"]]
+        self.assertEqual(names, ["Leipzig-Mitte", "Elsewhere"])
+
+    def test_uba_air_keeps_only_stations_inside_the_workspace(self):
+        ws = _Workspace(bounds=_Bounds(extent=(12.2, 51.2, 12.6, 51.5)))
+        result = self._uba_fetch(ws)
         self.assertEqual(result.record_count, 1)
         feat = result.feature_collection["features"][0]
-        self.assertEqual(feat["properties"]["station_name"], "Leipzig-Mitte")
-        self.assertEqual(feat["geometry"]["coordinates"], [12.37, 51.34])
+        self.assertEqual(feat["properties"]["station_code"], "DESN025")
+        self.assertEqual(feat["geometry"]["coordinates"], [12.3773, 51.3441])
 
     def test_dwd_validate_requires_url(self):
         from connectors.german_presets import DWDClimateConnector
@@ -1227,6 +1264,27 @@ class OSMTemplateExtensionsTests(TestCase):
             q = conn._build_query({"template": tpl}, ws)
             self.assertIn("51.236,12.295,51.443,12.549", q)
             self.assertNotIn("{bbox}", q)
+
+    def test_node_templates_ask_for_coordinates(self):
+        """`out tags` prints no lat/lon, so a node layer silently stays empty."""
+        from connectors.osm_connector import OVERPASS_TEMPLATES
+
+        for name, query in OVERPASS_TEMPLATES.items():
+            self.assertNotIn("out tags;", query, name)
+
+    def test_aborted_query_is_an_error_not_an_empty_layer(self):
+        """Overpass answers 200 with a `remark` when a query times out."""
+        from connectors.osm_connector import OSMOverpassConnector, OverpassIncompleteError
+
+        payload = {
+            "elements": [],
+            "remark": 'runtime error: Query timed out in "query" at line 3 after 91 seconds.',
+        }
+        with mock.patch(
+            "connectors.osm_connector.requests.post",
+            return_value=_OSMFakeResponse(json_data=payload),
+        ), self.assertRaises(OverpassIncompleteError):
+            OSMOverpassConnector().fetch({"template": "trees", "bbox": "51,12,52,13"})
 
     def test_overpass_call_routed_through_request_mock(self):
         """Sanity-check that fetch() round-trips the response through the

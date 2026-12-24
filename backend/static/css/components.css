@@ -85,6 +85,12 @@ body {
   overflow-x: auto;
 }
 
+/* Measure descriptions rendered from Markdown by the simple_markdown filter. */
+.omos-prose > * + * { margin-top: 0.6rem; }
+.omos-prose h3 { font-weight: 600; font-size: 1rem; margin-top: 1.1rem; }
+.omos-prose h3:first-child { margin-top: 0; }
+.omos-prose ul { list-style: disc; padding-left: 1.25rem; }
+
 /* Map fullscreen — "map-is-fullscreen" is set by the map page in both the
    native Fullscreen API path and the fixed-position fallback; the fallback
    additionally gets "map-fullscreen-fallback" to fill the viewport itself.
@@ -108,6 +114,16 @@ body {
 }
 html.dark #map-shell.map-is-fullscreen {
   background: #0f172a;
+}
+
+/* Visitors who asked their system for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* HTMX loading indicator */
@@ -154,6 +170,7 @@ html.dark footer { background-color: #0f172a !important; border-color: #1e293b !
 
 /* Surfaces */
 html.dark .bg-white { background-color: #1e293b !important; }
+html.dark .bg-white\/95 { background-color: rgba(30, 41, 59, 0.95) !important; }
 html.dark .bg-slate-50 { background-color: #0f172a !important; }
 html.dark .bg-slate-100 { background-color: #334155 !important; }
 html.dark .bg-slate-200 { background-color: #475569 !important; }
@@ -169,7 +186,7 @@ html.dark .text-slate-800 { color: #f1f5f9 !important; }
 html.dark .text-slate-700 { color: #e2e8f0 !important; }
 html.dark .text-slate-600 { color: #cbd5e1 !important; }
 html.dark .text-slate-500 { color: #94a3b8 !important; }
-html.dark .text-slate-400 { color: #64748b !important; }
+html.dark .text-slate-400 { color: #8291a8 !important; }
 html.dark .hover\:text-slate-950:hover,
 html.dark .hover\:text-slate-900:hover,
 html.dark .hover\:text-slate-800:hover,

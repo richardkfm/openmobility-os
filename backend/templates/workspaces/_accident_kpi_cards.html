@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n humanize %}
 {# Accident data sufficiency — only shown when an accidents layer is synced #}
 {% if accident_kpis %}
 <section>
@@ -8,30 +8,37 @@
       {% trans "Show on map" %} →
     </a>
   </div>
+  {% if accident_kpis.is_demo %}
+  <p class="mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-4 py-2 text-sm">
+    ⚠ {% trans "Example data. These accidents are invented to show how the page works; nobody was hurt in them. Connect an official accident source to see real figures." %}
+  </p>
+  {% endif %}
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Accident records" %}</div>
-      <div class="text-2xl font-bold mt-1">{{ accident_kpis.record_count }}</div>
+      <div class="text-2xl font-bold mt-1">{{ accident_kpis.record_count|intcomma }}</div>
       {% if accident_kpis.year_range %}
-      <div class="text-xs text-slate-400">{{ accident_kpis.year_range.0 }}–{{ accident_kpis.year_range.1 }}</div>
+      <div class="text-xs text-slate-500">{{ accident_kpis.year_range.0 }}–{{ accident_kpis.year_range.1 }}</div>
       {% endif %}
     </div>
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Severity breakdown" %}</div>
-      <div class="flex items-baseline gap-2 mt-1">
-        <span class="text-sm font-bold text-red-700">{{ accident_kpis.fatal_count }}</span>
-        <span class="text-xs text-slate-400">{% trans "fatal" %}</span>
-        <span class="text-sm font-bold text-orange-500">{{ accident_kpis.serious_count }}</span>
-        <span class="text-xs text-slate-400">{% trans "serious" %}</span>
-        <span class="text-sm font-bold text-yellow-500">{{ accident_kpis.minor_count }}</span>
-        <span class="text-xs text-slate-400">{% trans "minor" %}</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-600">
+        <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-red-800" aria-hidden="true"></span><b class="text-sm text-slate-900">{{ accident_kpis.fatal_count|intcomma }}</b> {% trans "fatal" %}</span>
+        {% if accident_kpis.injury_count %}
+        <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-orange-500" aria-hidden="true"></span><b class="text-sm text-slate-900">{{ accident_kpis.injury_count|intcomma }}</b> {% trans "with injuries, seriousness not published" %}</span>
+        {% endif %}
+        {% if accident_kpis.serious_count or not accident_kpis.injury_count %}
+        <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-orange-500" aria-hidden="true"></span><b class="text-sm text-slate-900">{{ accident_kpis.serious_count|intcomma }}</b> {% trans "serious" %}</span>
+        <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-yellow-400" aria-hidden="true"></span><b class="text-sm text-slate-900">{{ accident_kpis.minor_count|intcomma }}</b> {% trans "minor" %}</span>
+        {% endif %}
       </div>
     </div>
     {% if accident_kpis.expected_per_year %}
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Expected per year" %}</div>
-      <div class="text-2xl font-bold mt-1">~{{ accident_kpis.expected_per_year }}</div>
-      <div class="text-xs text-slate-400">{% trans "based on population" %}</div>
+      <div class="text-2xl font-bold mt-1">~{{ accident_kpis.expected_per_year|intcomma }}</div>
+      <div class="text-xs text-slate-500">{% trans "based on population" %}</div>
     </div>
     {% endif %}
     <div class="rounded-lg border p-4
@@ -54,7 +61,11 @@
       <div class="text-xs mt-1
         {% if accident_kpis.sufficiency == 'thin' %}text-amber-700
         {% else %}text-red-700{% endif %}">
-        {% trans "Consider syncing Unfallatlas or additional sources." %}
+        {% if accident_kpis.sufficiency == "thin" and not accident_kpis.is_demo %}
+        {% trans "Fewer records than a typical injury rate would suggest. Registers differ in what they record, so compare cities with care." %}
+        {% else %}
+        {% trans "Consider syncing an official accident register." %}
+        {% endif %}
       </div>
       {% endif %}
     </div>

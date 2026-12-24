@@ -8,9 +8,15 @@ WFS layers, and any other WFS 1.1+ server that supports
 
 When a workspace with bounds is supplied, the workspace bbox is sent as
 a BBOX filter so the request stays small.
+
+Many servers cap a response (PDOK at 1,000 features) without saying so. The
+connector pages until nothing new arrives, and warns when it still ends up with
+fewer features than the server announced.
 """
 
 from __future__ import annotations
+
+import json
 
 import requests
 from django.conf import settings
@@ -20,6 +26,7 @@ from .base import BaseConnector, ConnectorTestResult, FetchResult
 DEFAULT_VERSION = "2.0.0"
 DEFAULT_SRS = "EPSG:4326"
 DEFAULT_OUTPUT = "application/json"
+MAX_PAGES = 200
 
 
 class WFSConnector(BaseConnector):
@@ -81,6 +88,18 @@ class WFSConnector(BaseConnector):
                 "'yx' (lat/lon, many EPSG:4326 / ArcGIS servers)"
             ),
         },
+        "keep_properties": {
+            "type": "array",
+            "label": (
+                "Keep only these properties (original names). Use this when a layer "
+                "carries contact details or other personal data"
+            ),
+        },
+        "property_rename": {"type": "object", "label": "Rename properties (old → new)"},
+        "null_values": {
+            "type": "array",
+            "label": "Values that mean 'missing' (e.g. -99997) and become empty",
+        },
     }
 
     def validate_config(self, config):
@@ -139,10 +158,10 @@ class WFSConnector(BaseConnector):
             "Accept": "application/json",
         }
 
-    def _call(self, config, workspace) -> dict:
+    def _call(self, config, workspace, extra=None) -> dict:
         response = requests.get(
             config["url"],
-            params=self._build_params(config, workspace),
+            params={**self._build_params(config, workspace), **(extra or {})},
             headers=self._headers(),
             timeout=120,
         )
@@ -155,6 +174,55 @@ class WFSConnector(BaseConnector):
             )
         return response.json()
 
+    def _fetch_all(self, config, workspace) -> tuple[list, int | None]:
+        """All features, following pages, plus the count the server announced."""
+        data = self._call(config, workspace)
+        features = list(data.get("features") or [])
+        matched = _matched(data)
+        limit = int(config.get("max_features") or 0)
+        target = min(matched, limit) if matched and limit else matched
+        paged = str(config.get("version") or DEFAULT_VERSION).startswith("2")
+        if not paged or not features or (limit and len(features) >= limit):
+            return features, target
+
+        # The announced total only ever triggers the warning. Whether there is
+        # more is found out by asking: PDOK reports the size of the page it cut
+        # off as the total, so trusting it would lose three quarters of a layer.
+        page_size = len(features)
+        seen = {_identity(f) for f in features}
+        start = page_size
+        for _page in range(MAX_PAGES):
+            if limit and start >= limit:
+                break
+            count = min(page_size, limit - start) if limit else page_size
+            page = self._call(
+                config, workspace, {"startIndex": start, "count": count}
+            ).get("features") or []
+            # Pages may overlap, and a server that ignores startIndex sends the
+            # first one again; both are handled by identity.
+            fresh = [f for f in page if _identity(f) not in seen]
+            if not fresh:
+                break
+            seen.update(_identity(f) for f in fresh)
+            features.extend(fresh)
+            start += len(page)
+        return features, target
+
+    @staticmethod
+    def _clean(feature: dict, config: dict) -> dict:
+        props = feature.get("properties") or {}
+        keep = set(config.get("keep_properties") or [])
+        rename = config.get("property_rename") or {}
+        nulls = {str(v) for v in config.get("null_values") or []}
+        return {
+            **feature,
+            "properties": {
+                rename.get(k, k): None if str(v) in nulls else v
+                for k, v in props.items()
+                if not keep or k in keep
+            },
+        }
+
     def test_connection(self, config, workspace=None):
         errors = self.validate_config(config)
         if errors:
@@ -164,16 +232,43 @@ class WFSConnector(BaseConnector):
         except Exception as exc:  # noqa: BLE001
             return ConnectorTestResult(False, f"WFS call failed: {exc}")
         features = data.get("features") or []
+        matched = _matched(data)
+        found = max(matched or 0, len(features))
         return ConnectorTestResult(
             True,
-            f"WFS OK. Found {len(features)} features.",
-            features[:3],
+            f"WFS OK. Found {found} features.",
+            [self._clean(f, config) for f in features[:3]],
         )
 
     def fetch(self, config, workspace=None):
-        data = self._call(config, workspace)
-        features = data.get("features") or []
+        features, announced = self._fetch_all(config, workspace)
+        warnings = []
+        if announced and len(features) < announced:
+            warnings.append(
+                f"The server announced {announced} features but delivered "
+                f"{len(features)}. The layer is incomplete."
+            )
         return FetchResult(
-            feature_collection={"type": "FeatureCollection", "features": features},
+            feature_collection={
+                "type": "FeatureCollection",
+                "features": [self._clean(f, config) for f in features],
+            },
             record_count=len(features),
+            warnings=warnings,
         )
+
+
+def _identity(feature: dict) -> str:
+    return feature.get("id") or json.dumps(
+        [feature.get("geometry"), feature.get("properties")], sort_keys=True
+    )
+
+
+def _matched(data: dict) -> int | None:
+    """Total hits as announced by the server; ``None`` when it does not say."""
+    for key in ("numberMatched", "totalFeatures"):
+        try:
+            return int(data[key])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return None

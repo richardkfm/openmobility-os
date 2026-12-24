@@ -149,6 +149,16 @@ class MeasureScore(models.Model):
     def __str__(self):
         return f"{self.measure.slug}/{self.dimension}"
 
+    @property
+    def is_assumption(self) -> bool:
+        """True when nothing backs this value: no rationale and no source.
+
+        Most rules set some dimensions to a constant that is the same for every
+        municipality. That is a legitimate planning assumption, but showing it
+        with a confidence level would pass it off as a finding about this city.
+        """
+        return not (self.rationale_de or self.rationale_en or self.sources)
+
     def rationale_for(self, language_code: str) -> str:
         if language_code.startswith("en") and self.rationale_en:
             return self.rationale_en

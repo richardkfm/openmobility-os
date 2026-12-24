@@ -54,7 +54,13 @@ class BackendDiscoverRunner(DiscoverRunner):
     def setup_test_environment(self, **kwargs):
         super().setup_test_environment(**kwargs)
         self._staticfiles_override = override_settings(
-            STATICFILES_STORAGE=TEST_STATICFILES_STORAGE
+            STORAGES={
+                **settings.STORAGES,
+                "staticfiles": {"BACKEND": TEST_STATICFILES_STORAGE},
+            },
+            CACHES={
+                "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+            },
         )
         self._staticfiles_override.enable()
 

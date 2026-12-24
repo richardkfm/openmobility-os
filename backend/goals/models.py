@@ -8,6 +8,10 @@ from .indicators import get_indicator, is_vision_zero
 
 
 class WorkspaceGoal(models.Model):
+    class Direction(models.TextChoices):
+        INCREASE = "increase", _("Higher is better")
+        DECREASE = "decrease", _("Lower is better")
+
     workspace = models.ForeignKey(
         "workspaces.Workspace", on_delete=models.CASCADE, related_name="goals"
     )
@@ -20,6 +24,12 @@ class WorkspaceGoal(models.Model):
     target_value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     current_value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     unit = models.CharField(max_length=50, blank=True, help_text=_("e.g. %, km, t CO2"))
+    direction = models.CharField(
+        max_length=20,
+        choices=Direction.choices,
+        default=Direction.INCREASE,
+        help_text=_("Whether the value has to rise or fall to reach the target."),
+    )
     deadline_year = models.PositiveSmallIntegerField(null=True, blank=True)
 
     rationale_de = models.TextField(blank=True)
@@ -42,10 +52,39 @@ class WorkspaceGoal(models.Model):
         return self.title_de
 
     @property
-    def progress_pct(self):
-        if not self.target_value or not self.current_value or self.target_value == 0:
+    def is_met(self):
+        """Whether the target is reached, or ``None`` when a value is missing."""
+        if self.current_value is None or self.target_value is None:
             return None
-        return round(float(self.current_value) / float(self.target_value) * 100, 1)
+        if self.direction == self.Direction.DECREASE:
+            return self.current_value <= self.target_value
+        return self.current_value >= self.target_value
+
+    @property
+    def gap(self):
+        """Distance still to go, in the unit of the goal; ``None`` if met or unknown."""
+        if self.is_met is not False:
+            return None
+        return abs(self.target_value - self.current_value).normalize()
+
+    @property
+    def gauge(self):
+        """Positions (0-100) of today's value and the target on one shared scale.
+
+        Deliberately not a progress bar: no starting value is recorded, so how
+        much of the way has been covered is unknown. Dividing today's value by
+        the target would show a missed "stay below" goal as more than complete.
+        """
+        if self.current_value is None or self.target_value is None:
+            return None
+        current, target = float(self.current_value), float(self.target_value)
+        if current < 0 or target < 0:
+            return None
+        is_share = self.unit.strip().startswith("%") and max(current, target) <= 100
+        top = 100.0 if is_share else max(current, target) * 1.15
+        if not top:
+            return None
+        return {"current": round(current / top * 100, 1), "target": round(target / top * 100, 1)}
 
 
 class AreaTarget(models.Model):

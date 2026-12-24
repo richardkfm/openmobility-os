@@ -1,5 +1,5 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n %}
+{% load i18n omos_extras humanize %}
 
 {% block content %}
 <div class="flex flex-col gap-8">
@@ -10,9 +10,9 @@
       <h1 class="text-2xl font-bold">{{ workspace.name }}</h1>
       <p class="text-slate-600 mt-1 text-sm">
         {{ workspace.get_kind_display }} · {{ workspace.country_code }}{% if workspace.region %} · {{ workspace.region }}{% endif %}
-        {% if workspace.population %} · {{ workspace.population|stringformat:"d" }} {% trans "residents" %}{% endif %}
+        {% if workspace.population %} · {{ workspace.population|intcomma }} {% trans "residents" %}{% endif %}
       </p>
-      {% with workspace.description_de as desc %}
+      {% with workspace|localized:"description" as desc %}
         {% if desc %}<p class="mt-2 text-slate-700 max-w-2xl">{{ desc }}</p>{% endif %}
       {% endwith %}
     </div>
@@ -40,12 +40,12 @@
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Data sources" %}</div>
       <div class="text-2xl font-bold mt-1">{{ data_source_count }}</div>
-      <div class="text-xs text-slate-400">{{ data_sources_active }} {% trans "active" %}</div>
+      <div class="text-xs text-slate-500">{{ data_sources_active }} {% trans "active" %}</div>
     </div>
     {% if workspace.population %}
     <div class="rounded-lg border bg-white p-4">
       <div class="text-xs text-slate-500">{% trans "Residents" %}</div>
-      <div class="text-2xl font-bold mt-1">{{ workspace.population|stringformat:"d" }}</div>
+      <div class="text-2xl font-bold mt-1">{{ workspace.population|intcomma }}</div>
     </div>
     {% endif %}
   </div>
@@ -58,6 +58,7 @@
     {% if data_basis.live %}<span class="text-xs rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-800">{{ data_basis.live }} {% trans "live" %}</span>{% endif %}
     {% if data_basis.snapshot %}<span class="text-xs rounded-full px-2 py-0.5 bg-sky-100 text-sky-800">{{ data_basis.snapshot }} {% trans "official snapshot" %}</span>{% endif %}
     {% if data_basis.demo %}<span class="text-xs rounded-full px-2 py-0.5 bg-amber-100 text-amber-900">⚠ {{ data_basis.demo }} {% trans "illustrative demo" %}</span>{% endif %}
+    {% if data_basis.no_data %}<span class="text-xs rounded-full px-2 py-0.5 bg-slate-100 text-slate-700">{{ data_basis.no_data }} {% trans "without data" %}</span>{% endif %}
     {% if data_basis.has_demo %}
     <span class="text-xs text-amber-800 basis-full sm:basis-auto">{% trans "Some layers use placeholder data — see methodology." %}</span>
     {% endif %}
@@ -78,25 +79,39 @@
           {% for goal in goals %}
           <div class="rounded-lg border bg-white p-4">
             <div class="flex items-start justify-between gap-2">
-              <div class="font-medium text-sm">{{ goal.title_de }}</div>
-              {% if goal.deadline_year %}<span class="text-xs text-slate-400 shrink-0">{{ goal.deadline_year }}</span>{% endif %}
+              <div class="font-medium text-sm">{{ goal|localized:"title" }}</div>
+              {% if goal.deadline_year %}<span class="text-xs text-slate-500 shrink-0">{{ goal.deadline_year }}</span>{% endif %}
             </div>
-            {% if goal.progress_pct is not None %}
+            {% if goal.current_value is not None and goal.target_value is not None %}
             <div class="mt-2">
               <div class="flex justify-between text-xs text-slate-500 mb-1">
-                <span>{{ goal.current_value }} {{ goal.unit }}</span>
-                <span>{% trans "Target:" %} {{ goal.target_value }} {{ goal.unit }}</span>
+                <span>{% trans "Today:" %} {{ goal.current_value|floatformat:"-2" }} {{ goal.unit }}</span>
+                <span>{% trans "Target:" %} {{ goal.target_value|floatformat:"-2" }} {{ goal.unit }}</span>
               </div>
-              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full" style="width: {{ goal.progress_pct }}%"></div>
+              {% if goal.gauge %}
+              <div class="relative h-2 mx-1.5 my-2.5 bg-slate-200 rounded-full" aria-hidden="true">
+                <span class="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded bg-slate-900" style="left: {{ goal.gauge.target|stringformat:'.1f' }}%"></span>
+                <span class="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white {% if goal.is_met %}bg-brand-700{% else %}bg-amber-600{% endif %}" style="left: {{ goal.gauge.current|stringformat:'.1f' }}%"></span>
               </div>
+              {% endif %}
+              {% if goal.is_met %}
+              <p class="text-xs font-medium text-brand-700">{% trans "Target met" %}</p>
+              {% elif goal.gap is not None %}
+              <p class="text-xs text-amber-800">
+                {% if goal.direction == "decrease" %}
+                {% blocktrans trimmed with gap=goal.gap %}{{ gap }} above the target{% endblocktrans %}
+                {% else %}
+                {% blocktrans trimmed with gap=goal.gap %}{{ gap }} below the target{% endblocktrans %}
+                {% endif %}
+              </p>
+              {% endif %}
             </div>
             {% endif %}
           </div>
           {% endfor %}
         </div>
       {% else %}
-        <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-400">{% trans "No goals configured for this workspace." %}</div>
+        <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-500">{% trans "No goals configured for this workspace." %}</div>
       {% endif %}
     </section>
 
@@ -118,15 +133,15 @@
                 {{ m.get_effort_level_display }}
               </span>
               <div>
-                <div class="font-medium text-sm">{{ m.title_de }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">{{ m.summary_de|truncatewords:18 }}</div>
+                <div class="font-medium text-sm">{{ m|localized:"title" }}</div>
+                <div class="text-xs text-slate-500 mt-0.5">{{ m|localized:"summary"|truncatewords:18 }}</div>
               </div>
             </div>
           </a>
           {% endfor %}
         </div>
       {% else %}
-        <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-400">
+        <div class="rounded-lg border-2 border-dashed bg-white p-6 text-center text-sm text-slate-500">
           {% trans "No measures yet. Sync data sources, then generate measures from the button above." %}
         </div>
       {% endif %}

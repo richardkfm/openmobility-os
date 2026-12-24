@@ -19,12 +19,12 @@ def rule_unsafe_school_route(workspace, feature_sets):
             title_de="Pilotprojekt Schulstraßen",
             title_en="School streets pilot",
             summary_de=(
-                f"{len(schools)} Schulen im Workspace. Schulstraßen an den 3 "
-                "am stärksten frequentierten Standorten empfohlen."
+                f"{len(schools)} Schulen im Workspace. Pilot an wenigen Standorten empfohlen; "
+                "welche das sein sollten, geht aus den Daten nicht hervor."
             ),
             summary_en=(
-                f"{len(schools)} schools in this workspace. School-streets pilot "
-                "recommended at the 3 busiest locations."
+                f"{len(schools)} schools in this workspace. Pilot recommended at a few "
+                "locations; the data does not say which ones."
             ),
             description_de_md=(
                 "## Befund\n"
@@ -56,11 +56,11 @@ def rule_unsafe_school_route(workspace, feature_sets):
             evidence={"school_count": len(schools)},
             scores={
                 "climate": score(0.4, "medium"),
-                "safety": score(0.85, "high"),
+                "safety": score(0.85, "medium"),
                 "quality_of_life": score(0.75, "medium"),
-                "social": score(0.8, "high"),
+                "social": score(0.8, "medium"),
                 "feasibility": score(0.75, "medium"),
-                "cost": score(0.85, "high"),
+                "cost": score(0.85, "medium"),
                 "visibility": score(0.8, "medium"),
                 "political": score(0.55, "low"),
                 "goal_alignment": score(0.6, "medium"),

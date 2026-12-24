@@ -20,7 +20,7 @@
         <input id="ws-search" type="text" x-model="query" @keydown.enter.prevent="search()"
           class="flex-1 rounded border px-3 py-2 text-sm" placeholder="{% trans 'e.g. Lyon, France' %}" autocomplete="off">
         <button type="button" @click="search()" :disabled="searching"
-          class="rounded bg-brand-600 text-white px-4 py-2 text-sm font-medium hover:bg-brand-700 disabled:opacity-60 whitespace-nowrap">
+          class="rounded bg-brand-700 text-white px-4 py-2 text-sm font-medium hover:bg-brand-800 disabled:opacity-60 whitespace-nowrap">
           <span x-show="!searching">{% trans "Search" %}</span>
           <span x-show="searching" x-cloak>{% trans "Searching…" %}</span>
         </button>
@@ -51,7 +51,7 @@
         <label for="ws-slug" class="block text-sm font-medium mb-1">{% trans "Slug" %} *</label>
         <input id="ws-slug" name="slug" required type="text" class="w-full rounded border px-3 py-2 text-sm font-mono"
           x-model="slug" placeholder="city-name">
-        <p class="text-xs text-slate-400 mt-0.5">{% trans "URL-safe identifier" %}</p>
+        <p class="text-xs text-slate-500 mt-0.5">{% trans "URL-safe identifier" %}</p>
       </div>
     </div>
 

@@ -12,7 +12,9 @@ purely to lower the onboarding barrier for German municipalities.
 
 from __future__ import annotations
 
-from .base import BaseConnector, ConnectorTestResult
+import re
+
+from .base import BaseConnector, ConnectorTestResult, FetchResult
 from .csv_connector import CSVConnector
 from .rest_connector import RESTConnector
 
@@ -25,8 +27,10 @@ from .rest_connector import RESTConnector
 class BNetzAChargingConnector(BaseConnector):
     """Bundesnetzagentur Ladesäulenregister — every public EV charger in Germany.
 
-    Published as a semicolon-delimited CSV (cp1252) with columns
-    ``Breitengrad`` / ``Längengrad``. Updated weekly.
+    Published as a semicolon-delimited CSV with columns ``Breitengrad`` /
+    ``Längengrad``. Encoding and the number of explanatory lines above the
+    header have both changed between releases, so neither is assumed. The file
+    is nationwide; only chargers inside the workspace are kept.
     License: DL-DE BY 2.0.
     """
 
@@ -61,7 +65,8 @@ class BNetzAChargingConnector(BaseConnector):
         return {
             "url": config["url"],
             "delimiter": ";",
-            "encoding": "cp1252",
+            "encoding": "auto",
+            "header_marker": "Breitengrad",
             "lat_col": "Breitengrad",
             "lon_col": "Längengrad",
         }
@@ -73,7 +78,26 @@ class BNetzAChargingConnector(BaseConnector):
         return CSVConnector().test_connection(self._inner_config(config), workspace)
 
     def fetch(self, config, workspace=None):
-        return CSVConnector().fetch(self._inner_config(config), workspace)
+        result = CSVConnector().fetch(self._inner_config(config), workspace)
+        features = _inside_workspace(result.feature_collection["features"], workspace)
+        return FetchResult(
+            feature_collection={"type": "FeatureCollection", "features": features},
+            record_count=len(features),
+        )
+
+
+def _inside_workspace(point_features, workspace):
+    """Drop points outside the workspace bounds; keep all if it has none."""
+    bounds = getattr(workspace, "bounds", None)
+    if not bounds:
+        return point_features
+    west, south, east, north = bounds.extent
+    return [
+        f
+        for f in point_features
+        if west <= f["geometry"]["coordinates"][0] <= east
+        and south <= f["geometry"]["coordinates"][1] <= north
+    ]
 
 
 # ============================================================================
@@ -81,6 +105,18 @@ class BNetzAChargingConnector(BaseConnector):
 # ============================================================================
 
 UBA_STATIONS_URL = "https://www.umweltbundesamt.de/api/air_data/v3/stations/json"
+
+
+# Output property → column name in the UBA v3 station list.
+_UBA_PROPERTIES = {
+    "name": "station name",
+    "station_code": "station code",
+    "station_city": "station city",
+    "station_type": "station type name",
+    "station_setting": "station setting name",
+    "network_name": "network name",
+    "active_since": "station active from",
+}
 
 
 class UBAAirQualityConnector(BaseConnector):
@@ -118,19 +154,47 @@ class UBAAirQualityConnector(BaseConnector):
     def _inner_config(self, config):
         return {
             "url": config.get("url") or UBA_STATIONS_URL,
+            # v3 sends column names once ("indices") and stations as bare rows.
+            "columns_path": "indices",
             "json_path": "data",
-            "geometry_mapping": {"lat": "station_latitude", "lon": "station_longitude"},
-            "keep_properties": [
-                "station_name", "station_code", "station_city",
-                "station_type", "station_setting", "network_name",
-            ],
+            "geometry_mapping": {"lat": "station latitude", "lon": "station longitude"},
         }
 
     def test_connection(self, config, workspace=None):
-        return RESTConnector().test_connection(self._inner_config(config), workspace)
+        try:
+            result = self.fetch(config, workspace)
+        except Exception as exc:  # noqa: BLE001
+            return ConnectorTestResult(False, f"UBA call failed: {exc}")
+        return ConnectorTestResult(
+            True,
+            f"UBA OK. {result.record_count} active stations in the workspace area.",
+            result.feature_collection["features"][:3],
+        )
 
     def fetch(self, config, workspace=None):
-        return RESTConnector().fetch(self._inner_config(config), workspace)
+        """Stations still measuring, inside the workspace when it has bounds.
+
+        The list is nationwide and historical: most entries are stations closed
+        decades ago. Drawing those would show a city with far better monitoring
+        than it has.
+        """
+        result = RESTConnector().fetch(self._inner_config(config), workspace)
+        features = []
+        for feature in _inside_workspace(result.feature_collection["features"], workspace):
+            raw = feature["properties"]
+            # UBA parks discontinued series under names such as "zDDR_…" or
+            # "z_GUAN…" without giving them an end date.
+            name = str(raw.get("station name") or "")
+            if raw.get("station active to") or re.match(r"z[A-Z_]", name):
+                continue
+            feature["properties"] = {
+                key: raw.get(source) for key, source in _UBA_PROPERTIES.items()
+            }
+            features.append(feature)
+        return FetchResult(
+            feature_collection={"type": "FeatureCollection", "features": features},
+            record_count=len(features),
+        )
 
 
 # ============================================================================

@@ -110,7 +110,13 @@ def area_detail(request, workspace_slug, area_slug):
             "indicator_label": label_for(target.indicator, lang) if target else "",
             "unit": unit_for(target.indicator, lang) if target else "",
             "is_vision_zero": target.is_vision_zero if target else False,
-            "effect_factors": factors_for(ws),
+            # Only the factors this plan rests on; the full catalogue is on the
+            # methodology page.
+            "effect_factors": {
+                key: factor
+                for key, factor in factors_for(ws).items()
+                if key in {item.intervention for item in items}
+            },
         },
     )
 

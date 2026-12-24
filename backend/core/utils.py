@@ -4,6 +4,16 @@ Keep this module small — if a helper is only used by one app, it belongs there
 """
 
 from django.shortcuts import get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
+
+
+def safe_next_url(request, candidate, fallback: str) -> str:
+    """``candidate`` when it points back at this site, otherwise ``fallback``."""
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return candidate
+    return fallback
 
 
 def get_active_workspace(slug: str):

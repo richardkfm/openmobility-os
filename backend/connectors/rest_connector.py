@@ -49,6 +49,13 @@ class RESTConnector(BaseConnector):
                 "(default: top-level if list, else 'features')"
             ),
         },
+        "columns_path": {
+            "type": "string",
+            "label": (
+                "Dotted path to a list of column names, for APIs that return "
+                "each item as a bare row of values instead of an object (optional)"
+            ),
+        },
         "geometry_mapping": {
             "type": "object",
             "label": (
@@ -92,6 +99,24 @@ class RESTConnector(BaseConnector):
             return data["features"]
         return []
 
+    def _items(self, data: Any, config: dict) -> list:
+        """The feature list, with column-oriented responses turned into objects.
+
+        Some statistical APIs (UBA's air-data v3 among them) save bandwidth by
+        sending the column names once and every item as a plain array, often
+        keyed by id. ``columns_path`` names where those column names are.
+        """
+        columns_path = config.get("columns_path")
+        if not columns_path:
+            return self._walk(data, config.get("json_path"))
+        columns = _lookup(data, columns_path)
+        rows = _lookup(data, config.get("json_path")) if config.get("json_path") else data
+        if isinstance(rows, dict):
+            rows = list(rows.values())
+        if not isinstance(columns, list) or not isinstance(rows, list):
+            return []
+        return [dict(zip(columns, row)) for row in rows if isinstance(row, list)]
+
     def _call(self, config) -> Any:
         response = requests.get(
             config["url"],
@@ -132,7 +157,7 @@ class RESTConnector(BaseConnector):
             data = self._call(config)
         except Exception as exc:  # noqa: BLE001
             return ConnectorTestResult(False, f"REST call failed: {exc}")
-        items = self._walk(data, config.get("json_path"))
+        items = self._items(data, config)
         mapping = config.get("geometry_mapping") or {}
         keep = set(config.get("keep_properties") or []) or None
         preview = []
@@ -149,7 +174,7 @@ class RESTConnector(BaseConnector):
 
     def fetch(self, config, workspace=None):
         data = self._call(config)
-        items = self._walk(data, config.get("json_path"))
+        items = self._items(data, config)
         mapping = config.get("geometry_mapping") or {}
         keep = set(config.get("keep_properties") or []) or None
 

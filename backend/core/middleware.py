@@ -10,8 +10,22 @@ The token may be supplied via:
 """
 
 from django.conf import settings
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 SESSION_KEY = "omos_admin_authenticated"
+
+
+def token_matches(candidate: str) -> bool:
+    return bool(settings.ADMIN_TOKEN) and constant_time_compare(
+        candidate, settings.ADMIN_TOKEN
+    )
+
+
+def session_fingerprint() -> str:
+    """Value stored in admin sessions; changes when ADMIN_TOKEN is rotated."""
+    return salted_hmac(
+        "omos-admin-session", settings.ADMIN_TOKEN, algorithm="sha256"
+    ).hexdigest()
 
 
 def is_admin_authenticated(request) -> bool:
@@ -20,10 +34,12 @@ def is_admin_authenticated(request) -> bool:
         return False
 
     header = request.META.get("HTTP_AUTHORIZATION", "")
-    if header.startswith("Bearer ") and header[7:] == settings.ADMIN_TOKEN:
+    if header.startswith("Bearer ") and token_matches(header[7:]):
         return True
 
-    return bool(request.session.get(SESSION_KEY))
+    return constant_time_compare(
+        str(request.session.get(SESSION_KEY) or ""), session_fingerprint()
+    )
 
 
 class AdminTokenMiddleware:

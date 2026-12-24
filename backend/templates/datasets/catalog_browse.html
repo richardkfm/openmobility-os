@@ -1,13 +1,13 @@
 {% extends "workspaces/base_workspace.html" %}
-{% load i18n %}
+{% load i18n omos_extras %}
 
 {% block content %}
 <div class="flex flex-col gap-6">
 
   <div class="flex items-center justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold">{{ connector.display_name_de }}</h1>
-      <p class="text-sm text-slate-500 mt-1">{{ connector.description_de|truncatewords:40 }}</p>
+      <h1 class="text-2xl font-bold">{{ connector|localized:"display_name" }}</h1>
+      <p class="text-sm text-slate-500 mt-1">{{ connector|localized:"description"|truncatewords:40 }}</p>
     </div>
     <a href="{% url 'catalog_index' workspace.slug %}" class="rounded border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50 shrink-0">
       {% trans "Other sources" %}
@@ -15,9 +15,9 @@
   </div>
 
   {# Connector-specific intro — explains what this catalog actually is. #}
-  {% if connector.catalog_intro_de %}
+  {% if connector|localized:"catalog_intro" %}
   <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-    {{ connector.catalog_intro_de }}
+    {{ connector|localized:"catalog_intro" }}
   </div>
   {% endif %}
 
@@ -27,7 +27,7 @@
         class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center rounded-lg border bg-slate-50 p-3">
     <label class="text-xs text-slate-500 sm:w-40 shrink-0">
       {% trans "Catalog URL" %}
-      <span class="block text-[10px] text-slate-400">{% trans "Override if BMDV rotated the DCAT-AP feed." %}</span>
+      <span class="block text-[10px] text-slate-500">{% trans "Override if BMDV rotated the DCAT-AP feed." %}</span>
     </label>
     <input type="url" name="catalog_url" value="{{ page.facets.catalog_url }}"
       placeholder="https://mobilithek.info/mdp-api/files/catalogue/DCAT-AP.rdf"
@@ -90,7 +90,7 @@
           {% if field.required %}required{% endif %}
           class="rounded border border-slate-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400">
         {% endif %}
-        {% if field.help %}<span class="text-[11px] text-slate-400">{{ field.help }}</span>{% endif %}
+        {% if field.help %}<span class="text-[11px] text-slate-500">{{ field.help }}</span>{% endif %}
       </label>
       {% endfor %}
       <div class="sm:col-span-2 flex gap-2 items-center mt-1">
