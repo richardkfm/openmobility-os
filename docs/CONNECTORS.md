@@ -75,10 +75,9 @@ Details: [Unfallatlas](USER_GUIDE.md#adding-unfallatlas-accident-data),
 
 - **GTFS (static)** reads a timetable ZIP and produces one of three layers:
   stops with average headway, night service and step-free access; routes; or the
-  area within walking distance of a stop. The whole file is read into memory, so
-  prefer a regional feed. The national Dutch feed (235 MB as a ZIP) that comes
-  with the Utrecht demo needed more than 13 GB of memory in a test and did not
-  finish.
+  area within walking distance of a stop. National feeds work too, but take
+  longer than regional ones: the Dutch feed (235 MB as a ZIP) took under a minute
+  and less than 250 MB of memory for the stops around Utrecht in a test.
 - **GBFS** reads the feed of any bike, scooter, moped or car-sharing operator
   (versions 2 and 3). Record snapshots over time to see where vehicles run out,
   by hour, weekday and vehicle type. See [SHARED_MOBILITY.md](SHARED_MOBILITY.md).

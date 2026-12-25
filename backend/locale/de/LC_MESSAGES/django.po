@@ -5106,3 +5106,47 @@ msgstr "Ein Arbeitsbereich mit diesem Slug existiert bereits."
 msgid "Workspace %(name)s created. Next step: add data sources."
 msgstr ""
 "Arbeitsbereich %(name)s erstellt. Nächster Schritt: Datenquellen hinzufügen."
+
+#: workspaces/views_areas.py
+msgid "tram track"
+msgstr "Straßenbahngleis"
+
+#: workspaces/views_areas.py
+msgid "level crossing"
+msgstr "Bahnübergang"
+
+#: workspaces/views_areas.py
+msgid "bus stop in the lane"
+msgstr "Bushaltestelle auf der Spur"
+
+#: workspaces/views_areas.py
+msgid "construction site"
+msgstr "Baustelle"
+
+#: workspaces/views_areas.py
+msgid "bridge"
+msgstr "Brücke"
+
+#: workspaces/views_areas.py
+msgid "tunnel"
+msgstr "Tunnel"
+
+#: workspaces/views_areas.py
+msgid "barrier"
+msgstr "Sperre"
+
+#: workspaces/views_areas.py
+msgid "narrow section"
+msgstr "Engstelle"
+
+#: templates/workspaces/area_detail.html
+msgid "The number of parking spaces is an estimate from the length of the segment and the length of a parking space set for this workspace. Segments whose width is estimated or unknown need a check on site."
+msgstr "Die Zahl der Stellplätze ist geschätzt, aus der Länge des Abschnitts und der Stellplatzlänge, die für diesen Arbeitsbereich eingestellt ist. Abschnitte mit geschätzter oder unbekannter Breite müssen vor Ort geprüft werden."
+
+#: templates/workspaces/area_detail.html
+msgid "One main measure per segment, so no effect is counted twice."
+msgstr "Eine Hauptmaßnahme je Abschnitt, damit keine Wirkung doppelt gezählt wird."
+
+#: templates/workspaces/area_detail.html
+msgid "Segments with people killed or seriously injured come first. The priority score only orders segments within the same group."
+msgstr "Abschnitte mit Getöteten oder Schwerverletzten stehen zuerst. Der Prioritätswert ordnet nur innerhalb derselben Gruppe."
