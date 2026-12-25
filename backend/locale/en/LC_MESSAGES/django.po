@@ -4085,3 +4085,47 @@ msgstr ""
 #, python-format
 msgid "Workspace %(name)s created. Next step: add data sources."
 msgstr ""
+
+#: workspaces/views_areas.py
+msgid "tram track"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "level crossing"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "bus stop in the lane"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "construction site"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "bridge"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "tunnel"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "barrier"
+msgstr ""
+
+#: workspaces/views_areas.py
+msgid "narrow section"
+msgstr ""
+
+#: templates/workspaces/area_detail.html
+msgid "The number of parking spaces is an estimate from the length of the segment and the length of a parking space set for this workspace. Segments whose width is estimated or unknown need a check on site."
+msgstr ""
+
+#: templates/workspaces/area_detail.html
+msgid "One main measure per segment, so no effect is counted twice."
+msgstr ""
+
+#: templates/workspaces/area_detail.html
+msgid "Segments with people killed or seriously injured come first. The priority score only orders segments within the same group."
+msgstr ""

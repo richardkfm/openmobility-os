@@ -15,6 +15,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from core.decorators import admin_required
@@ -42,6 +43,19 @@ from measures.effects import factors_for
 from measures.models import AreaPlanItem
 
 from .models import FocusArea
+
+
+# Names for the obstacle types the OpenStreetMap connector assigns.
+OBSTACLE_LABELS = {
+    "tram_track": gettext_lazy("tram track"),
+    "level_crossing": gettext_lazy("level crossing"),
+    "bus_stop_in_lane": gettext_lazy("bus stop in the lane"),
+    "construction": gettext_lazy("construction site"),
+    "bridge": gettext_lazy("bridge"),
+    "tunnel": gettext_lazy("tunnel"),
+    "barrier": gettext_lazy("barrier"),
+    "narrow_section": gettext_lazy("narrow section"),
+}
 
 
 def _area_or_404(ws, area_slug):
@@ -117,6 +131,8 @@ def area_detail(request, workspace_slug, area_slug):
         item.effect_basis = Evidence(
             level=MODELLED, note=_("little evidence") if item.confidence == "low" else ""
         )
+        kinds = [o.get("obstacle_type") for o in item.obstacles or []]
+        item.obstacle_labels = [OBSTACLE_LABELS.get(kind, kind or "?") for kind in kinds]
 
     # Cumulative projection, so the page can show how far down the ranked list
     # the target is reached — and, for a Vision Zero target, that it is not.
@@ -134,6 +150,7 @@ def area_detail(request, workspace_slug, area_slug):
                 }
             )
 
+    intervention_labels = dict(AreaPlanItem.Intervention.choices)
     return render(
         request,
         "workspaces/area_detail.html",
@@ -151,7 +168,7 @@ def area_detail(request, workspace_slug, area_slug):
             # Only the factors this plan rests on; the full catalogue is on the
             # methodology page.
             "effect_factors": {
-                key: factor
+                intervention_labels.get(key, key): factor
                 for key, factor in factors_for(ws).items()
                 if key in {item.intervention for item in items}
             },
