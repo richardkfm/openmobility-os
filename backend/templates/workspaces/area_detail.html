@@ -83,7 +83,7 @@
       <strong>{% trans "Still open:" %}</strong>
       {% blocktrans trimmed with n=p.residual_absolute|floatformat:2|unlocalize unit=unit %}
         even with every segment below rebuilt, about {{ n }} {{ unit }} are still expected
-        in this area each year.
+        in this area.
       {% endblocktrans %}
       {% if is_vision_zero %}
       {% blocktrans trimmed %}

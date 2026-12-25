@@ -173,6 +173,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- The target-area page no longer says "per year" twice in the note on how many
+  crashes remain after the plan.
+- The contributor guide now asks for both READMEs, English and German, to be
+  updated together.
 - The documentation no longer says that DATEX II and GTFS-RT feeds from
   Mobilithek can be read, or that the German charging, climate and traffic-count
   presets work without a file address. The quickstart now says that crashes are

@@ -2020,7 +2020,7 @@ msgstr ""
 #, python-format
 msgid ""
 "even with every segment below rebuilt, about %(n)s %(unit)s are still "
-"expected in this area each year."
+"expected in this area."
 msgstr ""
 
 #: templates/workspaces/area_detail.html:83

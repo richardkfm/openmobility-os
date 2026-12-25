@@ -449,6 +449,7 @@ class FocusAreaViewTests(TestCase):
             workspace=self.ws, area_target=target,
             space_budget={"note": "Parking-space counts are estimates"},
             assumptions={"overlap_rule": "one primary intervention per segment"},
+            projection={"residual_absolute": 6.25, "meets_target": False},
         )
         AreaPlanItem.objects.create(
             plan=plan, rank=1, intervention="speed_limit_30",
@@ -462,6 +463,8 @@ class FocusAreaViewTests(TestCase):
         self.assertIn("Straßenbahngleis, Brücke", page)
         self.assertIn("Die Zahl der Stellplätze ist geschätzt", page)
         self.assertIn("Eine Hauptmaßnahme je Abschnitt", page)
+        # The unit already says "per year".
+        self.assertIn("rund 6,25 Unfälle / Jahr zu erwarten", " ".join(page.split()))
         for text in ("Parking-space", "one primary intervention", "speed_limit_30", "tram_track"):
             self.assertNotIn(text, page)
 

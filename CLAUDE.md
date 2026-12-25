@@ -123,6 +123,10 @@ file.
 **Every pull request that adds or removes a user-facing feature must update
 the README in the same commit.**
 
+**`README.md` and `README.de.md` are always updated together.** A commit that
+changes one must make the same change in the other, including the version badge
+and screenshots. Both keep the same sections in the same order.
+
 ## Per-Commit Update Rule (binding)
 
 **Every commit pushed to this repository must include, in the same commit:**
@@ -130,7 +134,7 @@ the README in the same commit.**
 1. A `CHANGELOG.md` entry under the `[Unreleased]` section, written from the
    user's perspective. No commit is too small to skip this — even a typo fix
    gets a one-line `Fixed` entry.
-2. A `README.md` update if the commit changes any user-visible behaviour,
+2. A `README.md` and `README.de.md` update if the commit changes any user-visible behaviour,
    feature list, screenshot, quickstart step, or supported connector. If the
    commit is internal-only (refactor, test, contributor docs), say so in the
    commit body and skip the README touch.
@@ -153,7 +157,7 @@ yet enforce the rule mechanically — reviewers must.
 2. Make changes. Keep commits small, focused, and self-explanatory.
 3. Update `CHANGELOG.md` under the `[Unreleased]` section (see Per-Commit
    Update Rule above).
-4. Update `README.md` if user-facing behavior changed.
+4. Update `README.md` and `README.de.md` if user-facing behavior changed.
 5. Bump `VERSION` per the Per-Commit Update Rule.
 6. Run `docker compose up --build` and manually verify the core flows still work.
 7. Run the test suite (`python manage.py test`).
