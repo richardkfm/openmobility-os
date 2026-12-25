@@ -167,6 +167,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- **National timetables no longer exhaust the server's memory.** Syncing the
+  Dutch GTFS feed for Utrecht used more than 13 GB and was killed; it now takes
+  about 160 MB. The results are unchanged. Testing a GTFS source with "Test
+  connection" now previews stops and routes from your own area.
+- **The German target-area page is fully in German.** The note on parking spaces,
+  the rules applied, the effect factors and the obstacles were still shown in
+  English or as internal names. English pages show readable names too.
+- The roadmap no longer lists finished work as open: climate layers, PDF and CSV
+  export, workspace comparison and the health page.
 - The methodology page no longer lists the CKAN, WFS and REST connectors as
   "planned"; they have been available for a while.
 - **Goals to reduce something were shown the wrong way round.** Traffic deaths

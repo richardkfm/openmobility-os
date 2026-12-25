@@ -13,8 +13,12 @@ and normalizes it to one of three OpenMobility OS layer kinds:
 Standard GTFS reference: https://gtfs.org/schedule/reference/
 
 The connector is workspace-agnostic and has no external runtime dependencies
-beyond ``requests``; the whole archive is parsed in memory using the Python
-standard library.
+beyond ``requests``.
+
+National feeds hold tens of millions of stop times, so nothing here may load a
+whole feed into memory: the archive is kept on disk, stops are cut to the
+workspace first, and the two large tables (``stop_times.txt``, ``shapes.txt``)
+are read row by row, keeping only what the output needs.
 """
 
 from __future__ import annotations
@@ -22,9 +26,11 @@ from __future__ import annotations
 import csv
 import io
 import math
+import tempfile
 import zipfile
+from array import array
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable, Iterator
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -53,6 +59,16 @@ ROUTE_TYPE_TO_MODE = {
     11: "trolleybus",
     12: "monorail",
 }
+
+DOWNLOAD_CHUNK_BYTES = 1024 * 1024
+
+ROUTE_COLUMNS = (
+    "route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color",
+)
+STOP_COLUMNS = (
+    "stop_id", "stop_code", "stop_name", "stop_lat", "stop_lon", "zone_id",
+    "location_type", "wheelchair_boarding",
+)
 
 # wheelchair_boarding integer → normalized accessibility string
 ACCESSIBILITY_MAP = {"1": "yes", "2": "no", "0": "unknown", "": "unknown"}
@@ -148,31 +164,30 @@ class GTFSConnector(BaseConnector):
         except Exception as exc:  # noqa: BLE001
             return ConnectorTestResult(False, f"Fetch failed: {exc}")
         try:
-            tables = _read_tables(archive)
+            missing = [t for t in ("stops.txt", "routes.txt") if not _member(archive, t)]
+            if missing:
+                return ConnectorTestResult(
+                    False, f"GTFS archive is missing required files: {missing}"
+                )
+            counts = {
+                name: sum(1 for _ in _rows(archive, f"{name}.txt", ()))
+                for name in ("stops", "routes", "trips")
+            }
+            preview_features = self._build(archive, config, workspace)[:3]
         except Exception as exc:  # noqa: BLE001
             return ConnectorTestResult(False, f"Archive parse failed: {exc}")
 
-        missing = [t for t in ("stops.txt", "routes.txt") if t not in tables]
-        if missing:
-            return ConnectorTestResult(
-                False, f"GTFS archive is missing required files: {missing}"
-            )
-
-        preview_features = self._build(tables, config)[:3]
         return ConnectorTestResult(
             True,
             (
-                f"GTFS OK. {len(tables.get('stops.txt', []))} stops, "
-                f"{len(tables.get('routes.txt', []))} routes, "
-                f"{len(tables.get('trips.txt', []))} trips."
+                f"GTFS OK. {counts['stops']} stops, {counts['routes']} routes, "
+                f"{counts['trips']} trips."
             ),
             preview_features,
         )
 
     def fetch(self, config: dict, workspace: Any = None) -> FetchResult:
-        archive = self._fetch_archive(config)
-        tables = _read_tables(archive)
-        features = _clip_to_workspace(self._build(tables, config), workspace)
+        features = self._build(self._fetch_archive(config), config, workspace)
         return FetchResult(
             feature_collection={"type": "FeatureCollection", "features": features},
             record_count=len(features),
@@ -181,83 +196,117 @@ class GTFSConnector(BaseConnector):
     # --------------------------------------------------------------- helpers
 
     def _fetch_archive(self, config: dict) -> zipfile.ZipFile:
-        response = requests.get(
-            config["url"], timeout=180, **request_kwargs(config)
-        )
-        response.raise_for_status()
-        return zipfile.ZipFile(io.BytesIO(response.content))
+        # On disk rather than in memory: national feeds are hundreds of megabytes.
+        # The file is anonymous and disappears together with the archive object.
+        target = tempfile.TemporaryFile()  # noqa: SIM115
+        with requests.get(
+            config["url"], timeout=180, stream=True, **request_kwargs(config)
+        ) as response:
+            response.raise_for_status()
+            for chunk in response.iter_content(DOWNLOAD_CHUNK_BYTES):
+                target.write(chunk)
+        return zipfile.ZipFile(target)
 
-    def _build(self, tables: dict[str, list[dict]], config: dict) -> list[dict]:
+    def _build(
+        self, archive: zipfile.ZipFile, config: dict, workspace: Any = None
+    ) -> list[dict]:
         layer = config.get("layer")
         agency = (config.get("agency_filter") or "").strip() or None
         route_types = _coerce_int_list(config.get("route_type_filter"))
 
-        stops = tables.get("stops.txt", [])
-        routes = tables.get("routes.txt", [])
-        trips = tables.get("trips.txt", [])
-        stop_times = tables.get("stop_times.txt", [])
-        shapes = tables.get("shapes.txt", [])
-
-        # Filter routes by agency / route_type before anything else so the
-        # downstream lookups ignore irrelevant data entirely.
         routes = [
-            r for r in routes
-            if (agency is None or r.get("agency_id") == agency)
-            and (not route_types or _as_int(r.get("route_type")) in route_types)
+            r for r in _dict_rows(archive, "routes.txt", ROUTE_COLUMNS)
+            if (agency is None or r["agency_id"] == agency)
+            and (not route_types or _as_int(r["route_type"]) in route_types)
         ]
-        route_ids = {r["route_id"] for r in routes}
-        trips = [t for t in trips if t.get("route_id") in route_ids]
-        trip_ids = {t["trip_id"] for t in trips}
-        stop_times = [st for st in stop_times if st.get("trip_id") in trip_ids]
 
         if layer == "transit_stops":
-            day = _busiest_weekday_services(
-                trips, tables.get("calendar.txt", []), tables.get("calendar_dates.txt", [])
-            )
-            return _build_stops_features(stops, routes, trips, stop_times, config, day)
-        if layer == "transit_routes":
-            return _build_routes_features(stops, routes, trips, stop_times, shapes)
-        if layer == "transit_coverage":
+            stops = _stops_near_workspace(archive, workspace)
+            features = _build_stops_features(archive, stops, routes, config)
+        elif layer == "transit_routes":
+            features = _build_routes_features(archive, routes)
+        elif layer == "transit_coverage":
             buffer_m = int(
                 config.get("coverage_buffer_m") or DEFAULT_COVERAGE_BUFFER_M
             )
-            active_stop_ids = {st["stop_id"] for st in stop_times}
-            return _build_coverage_features(stops, active_stop_ids, buffer_m)
-        raise ValueError(f"Unknown GTFS layer: {layer!r}")
+            stops = _stops_near_workspace(archive, workspace, margin_m=buffer_m)
+            features = _build_coverage_features(
+                stops, _active_stop_ids(archive, stops, routes), buffer_m
+            )
+        else:
+            raise ValueError(f"Unknown GTFS layer: {layer!r}")
+        return _clip_to_workspace(features, workspace)
 
 
 # ---------------------------------------------------------------- parsing
 
 
-def _read_tables(archive: zipfile.ZipFile) -> dict[str, list[dict]]:
-    """Read known GTFS text files into lists of dicts.
+def _member(archive: zipfile.ZipFile, name: str) -> str | None:
+    """The archive's own spelling of a GTFS file name, or ``None`` if absent."""
+    return next((n for n in archive.namelist() if n.lower() == name), None)
 
-    Unknown files are ignored. Missing files simply don't appear in the result.
+
+def _rows(
+    archive: zipfile.ZipFile,
+    name: str,
+    columns: tuple[str, ...],
+    only: tuple[str, Collection[str]] | None = None,
+) -> Iterator[tuple[str, ...]]:
+    """Yield the given columns of one table, row by row.
+
+    ``only=(column, values)`` skips every row whose column is not in ``values``.
+    A missing file yields nothing and a missing column yields empty strings.
     """
-    wanted = {
-        "agency.txt",
-        "stops.txt",
-        "routes.txt",
-        "trips.txt",
-        "stop_times.txt",
-        "calendar.txt",
-        "calendar_dates.txt",
-        "shapes.txt",
-    }
-    tables: dict[str, list[dict]] = {}
-    names = {n.lower(): n for n in archive.namelist()}
-    for name in wanted:
-        real = names.get(name)
-        if not real:
+    member = _member(archive, name)
+    if member is None:
+        return
+    with archive.open(member) as handle:
+        reader = csv.reader(io.TextIOWrapper(handle, encoding="utf-8-sig", newline=""))
+        header = {h.strip(): i for i, h in enumerate(next(reader, []))}
+        # An index past the end of every row stands for "column not there".
+        indexes = [header.get(c, len(header)) for c in columns]
+        filter_index = header.get(only[0], len(header)) if only else None
+        wanted = only[1] if only else ()
+        for row in reader:
+            if not row:
+                continue
+            size = len(row)
+            if filter_index is not None and (
+                filter_index >= size or row[filter_index].strip() not in wanted
+            ):
+                continue
+            yield tuple(
+                row[i].strip() if i < size and i < len(header) else "" for i in indexes
+            )
+
+
+def _dict_rows(
+    archive: zipfile.ZipFile, name: str, columns: tuple[str, ...]
+) -> Iterator[dict[str, str]]:
+    """Like :func:`_rows`, as dicts. For the small tables only."""
+    for values in _rows(archive, name, columns):
+        yield dict(zip(columns, values, strict=True))
+
+
+def _stops_near_workspace(
+    archive: zipfile.ZipFile, workspace: Any, margin_m: float = 0
+) -> list[dict]:
+    """Stops inside the workspace bounds, or within ``margin_m`` of them."""
+    stops = _dict_rows(archive, "stops.txt", STOP_COLUMNS)
+    bounds = getattr(workspace, "bounds", None)
+    if bounds is None:
+        return list(stops)
+    west, south, east, north = bounds.extent
+    kept = []
+    for stop in stops:
+        lon, lat = _safe_float(stop["stop_lon"]), _safe_float(stop["stop_lat"])
+        if lon is None or lat is None:
             continue
-        with archive.open(real) as handle:
-            text = io.TextIOWrapper(handle, encoding="utf-8-sig", newline="")
-            reader = csv.DictReader(text)
-            tables[name] = [
-                {(k or "").strip(): (v or "").strip() for k, v in row.items()}
-                for row in reader
-            ]
-    return tables
+        lon_per_m, lat_per_m = _degrees_per_metre(lat)
+        dx, dy = margin_m * lon_per_m, margin_m * lat_per_m
+        if west - dx <= lon <= east + dx and south - dy <= lat <= north + dy:
+            kept.append(stop)
+    return kept
 
 
 def _parse_date(value: str | None) -> date | None:
@@ -273,7 +322,9 @@ _WEEKDAYS = (
 
 
 def _busiest_weekday_services(
-    trips: list[dict], calendar: list[dict], calendar_dates: list[dict]
+    trips_per_service: dict[str, int],
+    calendar: Iterable[dict],
+    calendar_dates: Iterable[dict],
 ) -> set[str] | None:
     """Services running on the Monday-to-Friday date with the most trips.
 
@@ -300,20 +351,18 @@ def _busiest_weekday_services(
     weekdays = {day: s for day, s in services_on.items() if day.weekday() < 5 and s}
     if not weekdays:
         return None
-    per_service: dict[str, int] = defaultdict(int)
-    for trip in trips:
-        per_service[trip.get("service_id")] += 1
     busiest = max(
-        sorted(weekdays), key=lambda day: sum(per_service.get(s, 0) for s in weekdays[day])
+        sorted(weekdays),
+        key=lambda day: sum(trips_per_service.get(s, 0) for s in weekdays[day]),
     )
     return weekdays[busiest]
 
 
-def _clip_to_workspace(features: list[dict], workspace: Any) -> list[dict]:
+def _clip_to_workspace(features: Iterable[dict], workspace: Any) -> list[dict]:
     """Drop features outside the workspace bounds; feeds are often nationwide."""
     bounds = getattr(workspace, "bounds", None)
     if bounds is None:
-        return features
+        return list(features)
     west, south, east, north = bounds.extent
     kept = []
     for feature in features:
@@ -341,23 +390,37 @@ def _walk_points(coordinates):
 
 
 def _build_stops_features(
-    stops: list[dict],
-    routes: list[dict],
-    trips: list[dict],
-    stop_times: list[dict],
-    config: dict,
-    day_services: set[str] | None = None,
+    archive: zipfile.ZipFile, stops: list[dict], routes: list[dict], config: dict
 ) -> list[dict]:
-    route_by_id = {r["route_id"]: r for r in routes}
-    trip_route = {t["trip_id"]: t.get("route_id") for t in trips}
+    route_mode = {
+        r["route_id"]: ROUTE_TYPE_TO_MODE.get(_as_int(r["route_type"]), "other")
+        for r in routes
+    }
+    # A national feed has over a million trips but only a few thousand
+    # combinations of route and service, so every trip shares one of those tuples.
+    trips: dict[str, tuple[str, str]] = {}
+    combinations: dict[tuple[str, str], tuple[str, str]] = {}
+    trips_per_service: dict[str, int] = defaultdict(int)
+    for trip_id, *rest in _rows(
+        archive, "trips.txt", ("trip_id", "route_id", "service_id"),
+        only=("route_id", route_mode),
+    ):
+        pair = tuple(rest)
+        trips[trip_id] = combinations.setdefault(pair, pair)
+        trips_per_service[pair[1]] += 1
+
     # Only trips that run on one and the same weekday count towards the headway.
     # A feed lists weekday, Saturday, Sunday and holiday trips side by side;
     # adding them all up would make every stop look several times better served.
-    day_trips = {
-        t["trip_id"]
-        for t in trips
-        if day_services is None or t.get("service_id") in day_services
-    }
+    day_services = _busiest_weekday_services(
+        trips_per_service,
+        _dict_rows(
+            archive, "calendar.txt", ("service_id", "start_date", "end_date", *_WEEKDAYS)
+        ),
+        _dict_rows(
+            archive, "calendar_dates.txt", ("service_id", "date", "exception_type")
+        ),
+    )
 
     service_hours = float(config.get("service_window_hours") or 16)
     service_window_min = max(service_hours, 0.1) * 60
@@ -366,20 +429,21 @@ def _build_stops_features(
     stop_modes: dict[str, set[str]] = defaultdict(set)
     stop_night: dict[str, bool] = defaultdict(bool)
 
-    for st in stop_times:
-        stop_id = st.get("stop_id")
-        if not stop_id:
+    stop_ids = {s["stop_id"] for s in stops if s["stop_id"]}
+    for trip_id, stop_id, arrival, departure in _rows(
+        archive,
+        "stop_times.txt",
+        ("trip_id", "stop_id", "arrival_time", "departure_time"),
+        only=("stop_id", stop_ids),
+    ):
+        trip = trips.get(trip_id)
+        if trip is None:
             continue
-        trip_id = st.get("trip_id")
-        if trip_id in day_trips:
+        route_id, service_id = trip
+        if day_services is None or service_id in day_services:
             stop_trip_count[stop_id] += 1
-        route_id = trip_route.get(trip_id)
-        route = route_by_id.get(route_id) if route_id else None
-        if route is not None:
-            mode = ROUTE_TYPE_TO_MODE.get(_as_int(route.get("route_type")), "other")
-            stop_modes[stop_id].add(mode)
-
-        if _is_night_time(st.get("arrival_time") or st.get("departure_time")):
+        stop_modes[stop_id].add(route_mode[route_id])
+        if _is_night_time(arrival or departure):
             stop_night[stop_id] = True
 
     features: list[dict] = []
@@ -443,93 +507,117 @@ def _is_night_time(hhmmss: str | None) -> bool:
 
 
 def _build_routes_features(
-    stops: list[dict],
-    routes: list[dict],
-    trips: list[dict],
-    stop_times: list[dict],
-    shapes: list[dict],
-) -> list[dict]:
-    stop_coords = {
-        s["stop_id"]: (_safe_float(s.get("stop_lon")), _safe_float(s.get("stop_lat")))
-        for s in stops
-        if s.get("stop_id")
-    }
+    archive: zipfile.ZipFile, routes: list[dict]
+) -> Iterator[dict]:
+    # Pick a representative trip per route: the first one, preferring trips that
+    # reference a shape so the geometry is richer.
+    route_ids = {r["route_id"] for r in routes}
+    trip_count: dict[str, int] = defaultdict(int)
+    representative: dict[str, tuple[str, str]] = {}
+    for route_id, trip_id, shape_id in _rows(
+        archive, "trips.txt", ("route_id", "trip_id", "shape_id"), only=("route_id", route_ids)
+    ):
+        trip_count[route_id] += 1
+        current = representative.get(route_id)
+        if current is None or (shape_id and not current[1]):
+            representative[route_id] = (trip_id, shape_id)
 
-    shape_coords: dict[str, list[tuple[float, float]]] = defaultdict(list)
-    for row in shapes:
-        shape_id = row.get("shape_id")
-        lon = _safe_float(row.get("shape_pt_lon"))
-        lat = _safe_float(row.get("shape_pt_lat"))
-        seq = _safe_float(row.get("shape_pt_sequence")) or 0
-        if not shape_id or lat is None or lon is None:
-            continue
-        shape_coords[shape_id].append((seq, lon, lat))
-    shape_lines = {
-        sid: [(lon, lat) for _, lon, lat in sorted(points, key=lambda p: p[0])]
-        for sid, points in shape_coords.items()
-    }
+    shape_lines = _read_shapes(archive, {shape for _, shape in representative.values() if shape})
+    # Trips whose shape is missing are drawn from stop to stop instead.
+    stop_lines = _read_stop_lines(
+        archive, {trip for trip, shape in representative.values() if shape not in shape_lines}
+    )
 
-    # Pick a representative trip per route (the first one we see, preferring
-    # trips that actually reference a shape so the geometry is richer).
-    trips_by_route: dict[str, list[dict]] = defaultdict(list)
-    for t in trips:
-        trips_by_route[t.get("route_id")].append(t)
-
-    trip_stop_sequences: dict[str, list[tuple[int, str]]] = defaultdict(list)
-    for st in stop_times:
-        trip_id = st.get("trip_id")
-        seq = _as_int(st.get("stop_sequence"))
-        stop_id = st.get("stop_id")
-        if not trip_id or stop_id is None or seq is None:
-            continue
-        trip_stop_sequences[trip_id].append((seq, stop_id))
-
-    features: list[dict] = []
     for route in routes:
         route_id = route["route_id"]
-        route_trips = trips_by_route.get(route_id, [])
-        if not route_trips:
+        if route_id not in representative:
             continue
-
-        # Prefer trips with a shape — if none has one, fall back to the first.
-        rep_trip = next(
-            (t for t in route_trips if t.get("shape_id")), route_trips[0]
-        )
-        coords: list[tuple[float, float]] = []
-        shape_id = rep_trip.get("shape_id")
-        if shape_id and shape_id in shape_lines:
-            coords = shape_lines[shape_id]
-        else:
-            seq = sorted(trip_stop_sequences.get(rep_trip["trip_id"], []))
-            for _, stop_id in seq:
-                pt = stop_coords.get(stop_id)
-                if pt and pt[0] is not None and pt[1] is not None:
-                    coords.append((pt[0], pt[1]))
-
+        trip_id, shape_id = representative[route_id]
+        coords = shape_lines.get(shape_id) or stop_lines.get(trip_id, [])
         if len(coords) < 2:
             continue
 
         mode = ROUTE_TYPE_TO_MODE.get(_as_int(route.get("route_type")), "other")
-        features.append(
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "LineString",
-                    "coordinates": [list(c) for c in coords],
-                },
-                "properties": {
-                    "route_id": route_id,
-                    "short_name": route.get("route_short_name") or "",
-                    "long_name": route.get("route_long_name") or "",
-                    "mode": mode,
-                    "route_type": _as_int(route.get("route_type")),
-                    "agency_id": route.get("agency_id") or "",
-                    "color": _hash_color(route.get("route_color") or ""),
-                    "trip_count": len(route_trips),
-                },
-            }
-        )
-    return features
+        yield {
+            "type": "Feature",
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [list(c) for c in coords],
+            },
+            "properties": {
+                "route_id": route_id,
+                "short_name": route.get("route_short_name") or "",
+                "long_name": route.get("route_long_name") or "",
+                "mode": mode,
+                "route_type": _as_int(route.get("route_type")),
+                "agency_id": route.get("agency_id") or "",
+                "color": _hash_color(route.get("route_color") or ""),
+                "trip_count": trip_count[route_id],
+            },
+        }
+
+
+class _ShapeLines:
+    """Shape geometries, stored as packed numbers until one is asked for."""
+
+    def __init__(self):
+        self._points: dict[str, array] = {}
+
+    def add(self, shape_id: str, seq: float, lon: float, lat: float) -> None:
+        self._points.setdefault(shape_id, array("d")).extend((seq, lon, lat))
+
+    def __contains__(self, shape_id: str) -> bool:
+        return shape_id in self._points
+
+    def get(self, shape_id: str) -> list[tuple[float, float]]:
+        values = self._points.get(shape_id, ())
+        points = zip(values[::3], values[1::3], values[2::3], strict=True)
+        return [(lon, lat) for _, lon, lat in sorted(points, key=lambda p: p[0])]
+
+
+def _read_shapes(archive: zipfile.ZipFile, shape_ids: set[str]) -> _ShapeLines:
+    lines = _ShapeLines()
+    if not shape_ids:
+        return lines
+    for shape_id, raw_lon, raw_lat, seq in _rows(
+        archive,
+        "shapes.txt",
+        ("shape_id", "shape_pt_lon", "shape_pt_lat", "shape_pt_sequence"),
+        only=("shape_id", shape_ids),
+    ):
+        lon, lat = _safe_float(raw_lon), _safe_float(raw_lat)
+        if lon is not None and lat is not None:
+            lines.add(shape_id, _safe_float(seq) or 0, lon, lat)
+    return lines
+
+
+def _read_stop_lines(
+    archive: zipfile.ZipFile, trip_ids: set[str]
+) -> dict[str, list[tuple[float, float]]]:
+    """Lines from stop to stop for the given trips."""
+    if not trip_ids:
+        return {}
+    coordinates = {}
+    for stop_id, raw_lon, raw_lat in _rows(
+        archive, "stops.txt", ("stop_id", "stop_lon", "stop_lat")
+    ):
+        lon, lat = _safe_float(raw_lon), _safe_float(raw_lat)
+        if stop_id and lon is not None and lat is not None:
+            coordinates[stop_id] = (lon, lat)
+    sequences: dict[str, list[tuple[int, str]]] = defaultdict(list)
+    for trip_id, raw_seq, stop_id in _rows(
+        archive,
+        "stop_times.txt",
+        ("trip_id", "stop_sequence", "stop_id"),
+        only=("trip_id", trip_ids),
+    ):
+        seq = _as_int(raw_seq)
+        if seq is not None:
+            sequences[trip_id].append((seq, stop_id))
+    return {
+        trip_id: [coordinates[stop] for _, stop in sorted(sequence) if stop in coordinates]
+        for trip_id, sequence in sequences.items()
+    }
 
 
 def _hash_color(hex_code: str) -> str:
@@ -542,15 +630,42 @@ def _hash_color(hex_code: str) -> str:
 # --------------------------------------------------------------- coverage
 
 
+def _active_stop_ids(
+    archive: zipfile.ZipFile, stops: list[dict], routes: list[dict]
+) -> set[str] | None:
+    """Which of ``stops`` are served. ``None`` when the feed has no usable trips."""
+    route_ids = {r["route_id"] for r in routes}
+    trip_ids = {
+        trip_id
+        for (trip_id,) in _rows(
+            archive, "trips.txt", ("trip_id",), only=("route_id", route_ids)
+        )
+    }
+    stop_ids = {s["stop_id"] for s in stops}
+    active = {
+        stop_id
+        for stop_id, trip_id in _rows(
+            archive, "stop_times.txt", ("stop_id", "trip_id"), only=("stop_id", stop_ids)
+        )
+        if trip_id in trip_ids
+    }
+    if active:
+        return active
+    served_elsewhere = any(
+        True for _ in _rows(archive, "stop_times.txt", (), only=("trip_id", trip_ids))
+    )
+    return active if served_elsewhere else None
+
+
 def _build_coverage_features(
     stops: list[dict],
-    active_stop_ids: set[str],
+    active_stop_ids: set[str] | None,
     buffer_m: int,
 ) -> list[dict]:
     features: list[dict] = []
     for row in stops:
         stop_id = row.get("stop_id")
-        if active_stop_ids and stop_id not in active_stop_ids:
+        if active_stop_ids is not None and stop_id not in active_stop_ids:
             continue
         lat = _safe_float(row.get("stop_lat"))
         lon = _safe_float(row.get("stop_lon"))
@@ -571,6 +686,11 @@ def _build_coverage_features(
     return features
 
 
+def _degrees_per_metre(lat: float) -> tuple[float, float]:
+    """Longitude and latitude degrees per metre at the given latitude."""
+    return 1 / max(111_320 * math.cos(math.radians(lat)), 1e-6), 1 / 110_574
+
+
 def _circle_ring(
     lon: float, lat: float, radius_m: float, steps: int = 36
 ) -> list[list[float]]:
@@ -580,9 +700,7 @@ def _circle_ring(
     under a percent for radii up to a few kilometres at typical mid-latitudes,
     which is appropriate for transit stop coverage visualization.
     """
-    lat_rad = math.radians(lat)
-    lat_per_m = 1 / 110_574
-    lon_per_m = 1 / max(111_320 * math.cos(lat_rad), 1e-6)
+    lon_per_m, lat_per_m = _degrees_per_metre(lat)
     ring: list[list[float]] = []
     for i in range(steps):
         angle = (2 * math.pi * i) / steps

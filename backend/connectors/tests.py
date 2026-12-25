@@ -7,6 +7,7 @@ behaviour for the Unfallatlas connector.
 
 import io
 import json
+import tracemalloc
 import zipfile
 from dataclasses import dataclass
 from unittest import TestCase, mock
@@ -76,8 +77,22 @@ def _build_archive(
     return buf.getvalue()
 
 
+class _StreamMixin:
+    """The parts of a streamed ``requests`` response the GTFS connector uses."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return None
+
+    def iter_content(self, chunk_size):
+        for start in range(0, len(self.content), chunk_size):
+            yield self.content[start : start + chunk_size]
+
+
 @dataclass
-class _FakeResponse:
+class _FakeResponse(_StreamMixin):
     content: bytes
 
     def raise_for_status(self):
@@ -178,6 +193,76 @@ class GTFSStopsTests(TestCase):
             {"url": "http://x", "layer": "bogus"}
         )
         self.assertTrue(any("bogus" in e for e in errors))
+
+
+class GTFSWorkspaceTests(TestCase):
+    """National feeds are cut to the workspace while reading, not afterwards."""
+
+    def fetch(self, layer, extent=None, **archive):
+        workspace = _Workspace(_Bounds(extent)) if extent else None
+        with mock.patch(
+            "connectors.gtfs_connector.requests.get",
+            return_value=_FakeResponse(_build_archive(**archive)),
+        ):
+            result = GTFSConnector().fetch(
+                {"url": "http://example/gtfs.zip", "layer": layer, "coverage_buffer_m": 400},
+                workspace=workspace,
+            )
+        return {
+            f["properties"].get("stop_id") or f["properties"]["route_id"]: f
+            for f in result.feature_collection["features"]
+        }
+
+    def test_local_stop_has_the_same_values_as_in_the_whole_feed(self):
+        everywhere = self.fetch("transit_stops")
+        local = self.fetch("transit_stops", (9.999, 49.999, 10.001, 50.001))
+        self.assertEqual(local, {"A": everywhere["A"]})
+
+    def test_coverage_keeps_a_stop_just_outside_the_bounds(self):
+        # B lies about 220 m north of the bounds, so its 400 m circle reaches in.
+        extent = (10.005, 50.004, 10.015, 50.008)
+        self.assertEqual(set(self.fetch("transit_coverage", extent)), {"B"})
+        self.assertEqual(self.fetch("transit_stops", extent), {})
+
+    def test_coverage_shows_unserved_stops_only_if_the_feed_has_no_trips(self):
+        header = STOP_TIMES_TXT.splitlines()[0] + "\n"
+        self.assertEqual(
+            set(self.fetch("transit_coverage", stop_times=header)), {"A", "B", "C", "D"}
+        )
+        only_station = (10.019, 50.019, 10.021, 50.021)
+        self.assertEqual(self.fetch("transit_coverage", only_station), {})
+
+    def test_route_with_a_missing_shape_is_drawn_from_stop_to_stop(self):
+        routes = self.fetch("transit_routes", shapes="")
+        self.assertEqual(
+            routes["R1"]["geometry"]["coordinates"], [[10.0, 50.0], [10.01, 50.01]]
+        )
+
+    def test_connection_test_reports_counts(self):
+        with mock.patch(
+            "connectors.gtfs_connector.requests.get",
+            return_value=_FakeResponse(_build_archive()),
+        ):
+            result = GTFSConnector().test_connection(
+                {"url": "http://example/gtfs.zip", "layer": "transit_stops"}
+            )
+        self.assertTrue(result.success)
+        self.assertIn("4 stops, 2 routes, 3 trips", result.message)
+
+    def test_memory_does_not_grow_with_the_stop_times(self):
+        rows = "".join(f"T1,08:00:00,08:00:00,FAR{i % 50},{i}\n" for i in range(100_000))
+        with zipfile.ZipFile(
+            io.BytesIO(_build_archive(stop_times=STOP_TIMES_TXT + rows))
+        ) as archive:
+            workspace = _Workspace(_Bounds((9.9, 49.9, 10.1, 50.1)))
+            tracemalloc.start()
+            try:
+                GTFSConnector()._build(archive, {"layer": "transit_stops"}, workspace)
+                peak = tracemalloc.get_traced_memory()[1]
+            finally:
+                tracemalloc.stop()
+        # Holding the table as rows takes more than 50 MB.
+        self.assertLess(peak, 2_000_000)
 
 
 class GTFSHelpersTests(TestCase):
@@ -576,7 +661,7 @@ class _JsonResponse:
         return self._payload
 
 
-class _BytesResponse:
+class _BytesResponse(_StreamMixin):
     """Stand-in for a binary response (used by CSV/GTFS connectors under the hood)."""
 
     def __init__(self, content):

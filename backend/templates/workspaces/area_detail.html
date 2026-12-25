@@ -147,7 +147,14 @@
         <dd class="text-xl font-semibold">{{ sb.segments_insufficient_space|unlocalize }}</dd>
       </div>
     </dl>
-    <p class="mt-3 text-xs text-slate-500">{{ sb.note }}</p>
+    {# Written out here, not read from the stored plan: that text is English only. #}
+    <p class="mt-3 text-xs text-slate-500">
+      {% blocktrans trimmed %}
+        The number of parking spaces is an estimate from the length of the segment and
+        the length of a parking space set for this workspace. Segments whose width is
+        estimated or unknown need a check on site.
+      {% endblocktrans %}
+    </p>
     {% endwith %}
   </section>
 
@@ -212,10 +219,10 @@
                 {{ item.car_lanes_reallocated|unlocalize }} {% trans "lane(s)" %}
               </span>
               {% endif %}
-              {% if item.obstacles %}
+              {% if item.obstacle_labels %}
               <span class="block text-xs text-slate-500">
                 {% trans "obstacles:" %}
-                {% for o in item.obstacles %}{{ o.obstacle_type }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                {{ item.obstacle_labels|join:", " }}
               </span>
               {% endif %}
             </td>
@@ -286,8 +293,8 @@
       </div>
       <div>
         <h3 class="text-xs uppercase tracking-wide text-slate-500 mb-1">{% trans "Rules applied" %}</h3>
-        <p class="text-slate-600">{{ plan.assumptions.overlap_rule }}</p>
-        <p class="text-slate-600 mt-1">{{ plan.assumptions.ranking_rule }}</p>
+        <p class="text-slate-600">{% trans "One main measure per segment, so no effect is counted twice." %}</p>
+        <p class="text-slate-600 mt-1">{% trans "Segments with people killed or seriously injured come first. The priority score only orders segments within the same group." %}</p>
       </div>
     </div>
 
@@ -295,9 +302,9 @@
       {% trans "Effect factors used" %}
     </h3>
     <ul class="text-xs text-slate-600 flex flex-col gap-1.5">
-      {% for key, factor in effect_factors.items %}
+      {% for label, factor in effect_factors.items %}
       <li>
-        <span class="font-medium">{{ key }}</span>:
+        <span class="font-medium">{{ label }}</span>:
         {{ factor.low|floatformat:2|unlocalize }}–{{ factor.high|floatformat:2|unlocalize }}
         ({% trans "planning figure" %} {{ factor.central|floatformat:2|unlocalize }})
         {% include "ui/_evidence_mark.html" with level="modelled" ev=None %}

@@ -17,6 +17,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from datasets.models import DataSource, NormalizedFeatureSet
 from workspaces.management.commands.seed_unfallatlas import (
@@ -435,6 +436,34 @@ class FocusAreaViewTests(TestCase):
     def test_area_detail_is_public(self):
         response = self.client.get(f"/{self.ws.slug}/areas/{self.area.slug}/")
         self.assertEqual(response.status_code, 200)
+
+    def test_german_plan_page_shows_no_internal_or_english_text(self):
+        from goals.models import AreaTarget
+        from measures.models import AreaPlan, AreaPlanItem, Measure
+
+        target = AreaTarget.objects.create(
+            workspace=self.ws, focus_area=self.area, code="primary",
+            indicator="cyclist_accidents_all", target_mode="absolute", target_value=1,
+        )
+        plan = AreaPlan.objects.create(
+            workspace=self.ws, area_target=target,
+            space_budget={"note": "Parking-space counts are estimates"},
+            assumptions={"overlap_rule": "one primary intervention per segment"},
+        )
+        AreaPlanItem.objects.create(
+            plan=plan, rank=1, intervention="speed_limit_30",
+            obstacles=[{"obstacle_type": "tram_track"}, {"obstacle_type": "bridge"}],
+            measure=Measure.objects.create(
+                workspace=self.ws, slug="m", title_de="Tempo 30", category="speed"
+            ),
+        )
+        with translation.override("de"):
+            page = self.client.get(f"/{self.ws.slug}/areas/{self.area.slug}/").content.decode()
+        self.assertIn("Straßenbahngleis, Brücke", page)
+        self.assertIn("Die Zahl der Stellplätze ist geschätzt", page)
+        self.assertIn("Eine Hauptmaßnahme je Abschnitt", page)
+        for text in ("Parking-space", "one primary intervention", "speed_limit_30", "tram_track"):
+            self.assertNotIn(text, page)
 
     def test_area_of_another_workspace_is_not_reachable(self):
         """Cross-workspace leakage is a bug, not a convenience."""

@@ -180,29 +180,33 @@ These features are **not in the MVP**, but the architecture is already prepared 
 
 ---
 
-### Phase 10 — Extended Admin Visibility
+### Phase 10 — Extended Admin Visibility *(mostly shipped)*
 > Operators see health and quality across all workspaces.
 
-- [ ] Admin dashboard `/admin/` with:
-  - All workspaces + data quality traffic-light indicator
-  - Connector health (last sync, error rate per source)
-  - Measures generated per workspace
-  - Audit log
-- [ ] Accident filter builder (all properties as combinable filters)
-- [ ] Side-by-side workspace comparison view
-- [ ] Export: measures as PDF report or CSV
+- [x] Health page per workspace (`/<slug>/admin/health/`): sync status, errors,
+      freshness and audit log
+- [x] Accident filters on the map: year, severity and people involved
+- [x] Side-by-side workspace comparison (`/workspaces/admin/compare/`)
+- [x] Export of measures, goals and data sources as PDF, CSV or JSON
+      (`/<slug>/admin/export/`)
+- [ ] One overview of all workspaces with their data quality
+- [ ] Accident filters for the remaining properties (time of day, weather,
+      junction type, ...)
+- [ ] Links to the export and comparison pages in the interface; today they are
+      reached by address only
 
 ---
 
-### Phase 10b — Climate Adaptation: Sponge City & Heat Resilience
+### Phase 10b — Climate Adaptation: Sponge City & Heat Resilience *(mostly shipped)*
 > Make cities more water-absorbent and heat-resistant.
 
-- [ ] New layer kinds:
-  - `trees` — tree cadastre (CSV, GeoJSON, Overpass `natural=tree`)
-  - `green_areas` — parks, meadows, gardens (OSM `landuse=grass/park/meadow`, WFS)
-  - `sealed_surfaces` — sealing data from aerial analysis or open datasets
-  - `heat_corridors` — cold-air / fresh-air corridors (GeoJSON from climate assessments)
-  - `water_bodies` — rivers, retention areas, rainwater management
+- [x] Layer kinds `trees`, `green_areas`, `sealed_surfaces`, `heat_corridors`,
+      `water_bodies`, `flood_risk` and `drought_risk`
+- [x] OSM Overpass templates `trees`, `parks_and_green`, `water_bodies` and
+      `sealed_surfaces`
+- [x] Rule `rule_heat_vulnerability` — proposes depaving and greening where there
+      is much sealed ground and little green
+- [x] Map story views for urban heat, flooding and cool green space
 - [ ] Standardized property schema:
   ```json
   {
@@ -214,16 +218,14 @@ These features are **not in the MVP**, but the architecture is already prepared 
     "last_measured": "2024-06-01"
   }
   ```
-- [ ] New measure categories:
+- [ ] Measure categories of their own:
   - `tree_planting` — new plantings, replacements after tree loss
   - `desealing` — removing asphalt from car parks, schoolyards, brownfields
   - `green_corridor` — protect and create green axes and fresh-air channels
   - `bioswale` — swale-infiltration systems, rainwater management
   - `cool_spot` — shaded seating, drinking fountains, cooled public spaces
 - [ ] New scoring dimension: `heat_resilience`
-- [ ] Rule engine: `rule_heat_island_greening` — finds heavily sealed, tree-less areas
-- [ ] Map layers: heat-risk overlay, tree cadastre, desealing potential map
-- [ ] OSM Overpass templates: `trees`, `parks_and_green` (already in codebase)
+- [ ] Map of where depaving would help most
 
 ---
 
@@ -238,11 +240,11 @@ These features are **not in the MVP**, but the architecture is already prepared 
 - [ ] Federation: instances share measure best-practices across installations
 - [x] Full `CKANConnector`, `WFSConnector`, `RESTConnector` implementations
 - [x] Mobilithek (German NAP) gateway connector — dispatches to the matching
-      inner parser based on a format hint (open mode; subscriber mode planned)
+      inner parser based on a format hint (GTFS, GeoJSON, JSON, CSV)
 - [x] Mobilithek subscriber mode — X.509 client certificate plumbed
       through the inner GTFS/CSV/GeoJSON parsers via the shared
-      `connectors._http.request_kwargs` helper. Supports cert-protected
-      feeds (DATEX II realtime, restricted GTFS-RT)
+      `connectors._http.request_kwargs` helper
+- [ ] Parser for DATEX II feeds
 - [x] OSM templates for daily-life amenities (`kindergartens`, `hospitals`,
       `public_buildings`, `pedestrian_crossings`, `ev_chargers_osm`)
 - [x] Decision-support layer kinds: `ev_charging`, `traffic_counts`,
@@ -261,7 +263,12 @@ These features are **not in the MVP**, but the architecture is already prepared 
       `obstacles` layer kinds; transparent effect factors with sources; space
       budget in parking spaces and traffic lanes). Targets for people killed or
       seriously injured are constrained to zero by the data model
-- [ ] Air quality monitoring (integration with UBA API, Luftdaten.info / Sensor.Community) — unblocked by REST connector + UBA preset
+- [x] Parked cars and walking quality for every street, on the map and in the API
+- [x] Shared mobility (GBFS) with an analysis of where vehicles run out
+- [x] Street card, and one line of evidence on every page
+- [x] National accident registers for Germany (Unfallatlas) and the Netherlands (BRON)
+- [x] Air-quality stations on the map (UBA preset; others through the REST connector)
+- [ ] Air-quality readings over time
 - [ ] openCode / DE-Government platform integration and mirroring
 
 ---
