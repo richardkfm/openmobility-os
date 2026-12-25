@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The README now starts with what you can do**, sorted by who you are:
+  administration and planning, local politics, NGOs and residents, journalists
+  and researchers. It has new screenshots with real Utrecht data.
+- **The README is available in German** ([README.de.md](README.de.md)).
+- New guide [docs/CONNECTORS.md](docs/CONNECTORS.md) lists every data source, what
+  it needs and what is not supported yet.
 - **Street card: tap a street and see everything known about it.** The card
   shows a cross-section drawn to scale, the speed limit, crashes, walking,
   kerbside parking, cycling, proposed measures and the office that is usually
@@ -167,6 +173,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `seed_demo --resync` to refresh the OpenStreetMap layers on purpose.
 
 ### Fixed
+- The documentation no longer says that DATEX II and GTFS-RT feeds from
+  Mobilithek can be read, or that the German charging, climate and traffic-count
+  presets work without a file address. The quickstart now says that crashes are
+  example data at first and where the English pages are.
 - The methodology page no longer lists the CKAN, WFS and REST connectors as
   "planned"; they have been available for a while.
 - **Goals to reduce something were shown the wrong way round.** Traffic deaths

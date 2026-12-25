@@ -377,6 +377,8 @@ the data is real.
 **Responsible offices** (top right) sets which office the street card names for
 which roads; see [STREET_CARD.md](STREET_CARD.md#responsible-offices).
 
+What each connector reads and needs is listed in [CONNECTORS.md](CONNECTORS.md).
+
 **Two ways to add a source:**
 
 - **Browse catalog** (`/<slug>/data/catalog/`) — search a connector's
@@ -403,7 +405,7 @@ which roads; see [STREET_CARD.md](STREET_CARD.md#responsible-offices).
    | **CKAN portal** | `portal_url` + `resource_id` (or `package_id`); works with GovData, opendata.leipzig.de, daten.berlin.de, and any other CKAN instance |
    | **OGC WFS** | `url`, `layer_name`; workspace bbox applied automatically (set `bbox_axis_order: yx` for EPSG:4326 servers that expect lat/lon, e.g. ArcGIS / state geoportals). Long layers are read page by page. Optional: `keep_properties` (list of fields to store — leave personal data out), `property_rename`, `null_values` (codes the source uses for "unknown") |
    | **Generic REST/JSON** | `url`, `list_path` (dot-notation into the JSON), `lat_field`/`lon_field` |
-   | **German federal presets** | `BNetzA EV charging`, `UBA air quality`, `DWD climate`, `BASt traffic` — no config; URL and column mapping are built in |
+   | **German federal presets** | `BNetzA EV charging`, `UBA air quality`, `DWD climate`, `BASt traffic` — column names and encoding are built in; all except UBA need the `url` of the current file |
    | **BRON (Netherlands)** | No config needed; reads the national accident register for the workspace area — see [Adding Dutch accident data](#adding-dutch-accident-data-bron) |
    | **Zensus 2022 grid** | `url` to the Destatis 100 m CSV or ZIP; clips to workspace bbox |
    | **Manual** | For hand-entered KPI values; no network fetch |
