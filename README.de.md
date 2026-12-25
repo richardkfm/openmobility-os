@@ -4,7 +4,7 @@
 
 [English](README.md) · **Deutsch**
 
-**Version:** 0.59.4 (Vorabversion), siehe [CHANGELOG.md](CHANGELOG.md) ·
+**Version:** 0.59.5 (Vorabversion), siehe [CHANGELOG.md](CHANGELOG.md) ·
 **Lizenz:** [GPL-3.0](LICENSE)
 
 > Das offene, kostenlose und selbst betreibbare System zwischen offenen

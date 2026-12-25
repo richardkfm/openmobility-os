@@ -2840,10 +2840,10 @@ msgstr "Weiterhin offen:"
 #, python-format
 msgid ""
 "even with every segment below rebuilt, about %(n)s %(unit)s are still "
-"expected in this area each year."
+"expected in this area."
 msgstr ""
 "selbst wenn jeder Abschnitt unten umgebaut wird, sind in diesem Gebiet "
-"weiterhin rund %(n)s %(unit)s pro Jahr zu erwarten."
+"weiterhin rund %(n)s %(unit)s zu erwarten."
 
 #: templates/workspaces/area_detail.html:89
 msgid ""

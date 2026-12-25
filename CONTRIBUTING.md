@@ -53,7 +53,7 @@ Use the **New connector proposal** template. Before starting:
 1. Fork the repository and create a feature branch from `main`
 2. Make your changes (keep commits small and focused)
 3. Update `CHANGELOG.md` under `[Unreleased]` (see [CLAUDE.md](CLAUDE.md))
-4. Update `README.md` if user-facing behavior changed
+4. Update `README.md` and `README.de.md` if user-facing behavior changed
 5. Bump `VERSION` if warranted (see versioning rules in [CLAUDE.md](CLAUDE.md))
 6. Run `docker compose up --build` and verify core flows still work
 7. Run the test suite: `python manage.py test`

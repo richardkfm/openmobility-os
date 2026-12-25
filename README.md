@@ -4,7 +4,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-**Version:** 0.59.4 (pre-release), see [CHANGELOG.md](CHANGELOG.md) ·
+**Version:** 0.59.5 (pre-release), see [CHANGELOG.md](CHANGELOG.md) ·
 **License:** [GPL-3.0](LICENSE)
 
 > The open, free, self-hostable operating system between open mobility data

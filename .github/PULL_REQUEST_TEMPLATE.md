@@ -14,7 +14,7 @@
 
 - [ ] I have read [CLAUDE.md](../CLAUDE.md) and my changes comply with all core principles
 - [ ] `CHANGELOG.md` has a new entry under `[Unreleased]`
-- [ ] `README.md` is updated if user-facing behavior changed
+- [ ] `README.md` and `README.de.md` are updated together if user-facing behavior changed
 - [ ] `VERSION` is bumped if warranted (see versioning policy in CLAUDE.md)
 - [ ] No logic is hard-wired to a specific city, country, or language
 - [ ] All new user-facing strings use `gettext` / `{% trans %}`
